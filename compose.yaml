@@ -56,6 +56,28 @@ services:
     depends_on: *runtime-dependencies
     restart: unless-stopped
 
+  frontend:
+    build: ./frontend
+    image: curriculumai-frontend:local
+    environment:
+      # Vite proxies /api server-side. This hostname is never shipped to browser JS.
+      DEV_API_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_started
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/auth/csrf/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
   ingestion-worker:
     <<: *django
     command: ["python", "manage.py", "process_ingestion_queue", "--watch"]

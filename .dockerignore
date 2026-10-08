@@ -28,6 +28,9 @@ backend/media/
 .vscode/
 .idea/
 
+# The backend build does not need frontend source, dependencies or browser artifacts.
+frontend/
+
 # Private planning and historical development notes, if recreated locally.
 backend/PHASE_*.md
 backend/BACKEND_FIX_PASS_*.md

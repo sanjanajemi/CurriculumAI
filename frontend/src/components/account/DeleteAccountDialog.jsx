@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import Dialog from '../common/Dialog';
+import Button from '../common/Button';
+import FormField from '../common/FormField';
+import { deleteAccount } from '../../api/chat';
+import { chatError } from '../../utils/chat';
+
+/** Django requires current-password proof and explicit confirmation; no password is retained after closing. */
+export default function DeleteAccountDialog({ onClose, onDeleted }) {
+  const [password, setPassword] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (event) => {
+    event.preventDefault();
+    if (busy || !confirmed || !password) return;
+    setBusy(true); setError('');
+    try { await deleteAccount(password); setPassword(''); await onDeleted(); }
+    catch (failure) { setPassword(''); setError(failure.fields?.current_password || chatError(failure)); setBusy(false); }
+  };
+  return <Dialog title="Permanently delete your account?" onClose={onClose} busy={busy}>
+    <p>Your account and saved conversations will be permanently deleted. This cannot be undone.</p>
+    <form onSubmit={submit}>
+      <FormField name="delete-account-password" label="Current password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} maxLength={1024} disabled={busy} required />
+      <label className="confirmation-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} disabled={busy} /> I understand this permanently deletes my account and chats.</label>
+      {error && <p className="dialog-error" role="alert">{error}</p>}
+      <div className="dialog-actions"><Button type="button" variant="secondary" onClick={onClose} disabled={busy}>Keep account</Button><Button type="submit" className="button-danger" pending={busy} disabled={!confirmed || !password}>Delete my account</Button></div>
+    </form>
+  </Dialog>;
+}

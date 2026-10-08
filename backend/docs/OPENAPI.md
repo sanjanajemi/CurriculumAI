@@ -3,7 +3,7 @@
 The OpenAPI 3 schema describes the implemented backend through Phase 18 and
 Backend Fix Passes 1–2. Documentation adds no student, administrator or RAG
 behaviour. Session authentication, permissions and existing endpoint paths remain
-unchanged. Docker and frontend implementation have not started.
+unchanged. See the root README for full-stack Docker and frontend development setup.
 
 ## Open locally
 

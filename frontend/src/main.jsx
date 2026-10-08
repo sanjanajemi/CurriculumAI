@@ -1,0 +1,12 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/plus-jakarta-sans';
+import './styles/tokens.css';
+import './styles/global.css';
+import './styles/auth.css';
+import './styles/chat.css';
+import './styles/admin.css';
+import App from './App';
+import AppErrorBoundary from './components/common/AppErrorBoundary';
+
+createRoot(document.getElementById('root')).render(<StrictMode><AppErrorBoundary><App /></AppErrorBoundary></StrictMode>);
