@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -86,8 +87,8 @@ class RegistrationTests(TestCase):
         data.update(changes)
         return self.post('complete', data)
 
-    def test_full_flow_creates_student_only_after_verification_then_can_log_in(self):
-        """Verify full flow creates student only after verification then can log in."""
+    def test_full_flow_creates_student_only_after_verification_and_logs_in(self):
+        """Account completion authenticates immediately without a second login request."""
         self.request_code(' New.Student@EXAMPLE.COM ')
         self.assertFalse(get_user_model().objects.exists())
         self.verify()
@@ -101,8 +102,8 @@ class RegistrationTests(TestCase):
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
         self.assertTrue(user.is_active)
-        self.assertIsNone(user.last_activity_at)
-        self.assertIsNone(user.last_login)
+        self.assertIsNotNone(user.last_activity_at)
+        self.assertIsNotNone(user.last_login)
         self.assertEqual(response.json()['user'], {
             'id': user.pk, 'email': self.email, 'role': 'student',
         })
@@ -110,13 +111,35 @@ class RegistrationTests(TestCase):
         self.assertIn('no-store', response['Cache-Control'])
         self.assertFalse(PendingEmailVerification.objects.exists())
         self.assertNotIn(REGISTRATION_SESSION_KEY, self.client.session)
+        self.assertEqual(self.client.session['_auth_user_id'], str(user.pk))
+        self.assertEqual(set(response.json()), {'user', 'detail', 'csrfToken'})
+        self.assertEqual(self.client.get('/api/auth/me/').json(), response.json()['user'])
+
+    def test_completion_rotates_session_and_csrf_and_allows_student_chat(self):
+        """Old session/CSRF credentials cannot authorize the newly registered account."""
+        self.request_code()
+        self.verify()
+        old_key = self.client.session.session_key
+        old_token = self.client.get('/api/auth/csrf/').json()['csrfToken']
+        response = self.complete()
+        self.assertEqual(response.status_code, 201)
+        self.assertNotEqual(self.client.session.session_key, old_key)
+        self.assertEqual(self.client.post('/api/chat/conversations/', {}, format='json',
+                                          HTTP_X_CSRFTOKEN=old_token).status_code, 403)
+        created = self.client.post('/api/chat/conversations/', {}, format='json',
+                                    HTTP_X_CSRFTOKEN=response.json()['csrfToken'])
+        self.assertEqual(created.status_code, 201)
+        stranger = APIClient(enforce_csrf_checks=True)
+        stranger.cookies[settings.SESSION_COOKIE_NAME] = old_key
+        self.assertEqual(stranger.get('/api/auth/me/').status_code, 403)
+        self.assertNotIn(REGISTRATION_SESSION_KEY, self.client.session)
+
+    def test_failed_completion_never_authenticates_an_unverified_user(self):
+        """Registration errors must not establish identity before the verification gate."""
+        self.assertEqual(self.complete().status_code, 400)
         self.assertNotIn('_auth_user_id', self.client.session)
-        token = self.client.get('/api/auth/csrf/').json()['csrfToken']
-        login = self.client.post('/api/auth/login/', {
-            'email': self.email.upper(), 'password': self.password,
-        }, format='json', HTTP_X_CSRFTOKEN=token)
-        self.assertEqual(login.status_code, 200)
-        self.assertEqual(self.client.get('/api/auth/me/').status_code, 200)
+        self.assertEqual(self.client.get('/api/auth/me/').status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
 
     def test_code_is_hashed_only_and_expires_after_ten_minutes(self):
         """Verify code is hashed only and expires after ten minutes."""

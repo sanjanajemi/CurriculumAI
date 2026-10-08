@@ -12,6 +12,10 @@ from cryptography.fernet import Fernet
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from .environment import (boolean_env, integer_env, list_env, login_rate_env,
+                          origins_env, proxy_ssl_header_env)
+from .openapi_settings import SPECTACULAR_SETTINGS
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -45,13 +49,20 @@ except (ValueError, TypeError):
     raise ImproperlyConfigured('CHAT_ENCRYPTION_KEY must be a valid Fernet key.') from None
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
+DEBUG = boolean_env('DJANGO_DEBUG', False)
 
-ALLOWED_HOSTS = [
-    host.strip() for host in os.environ.get(
-        'DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1'
-    ).split(',') if host.strip()
-]
+ALLOWED_HOSTS = list_env('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
+
+# Origins include scheme/port; host validation above deliberately uses hostnames.
+# A blank production allowlist grants no cross-origin access.
+CORS_ALLOWED_ORIGINS = origins_env('CORS_ALLOWED_ORIGINS', 'http://localhost:5173' if DEBUG else '')
+CSRF_TRUSTED_ORIGINS = origins_env('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173' if DEBUG else '')
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = True
+CORS_URLS_REGEX = r'^/api/'
+
+# Login budgets use cache-backed IP identifiers, never submitted credentials.
+LOGIN_THROTTLE_RATE = login_rate_env()
 
 
 # Application definition
@@ -64,6 +75,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
+    'corsheaders',
     'accounts.apps.AccountsConfig',
     'knowledge.apps.KnowledgeConfig',
     'chat.apps.ChatConfig',
@@ -73,8 +87,10 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = 'accounts.User'
 
 REST_FRAMEWORK = {
-    # Direct local requests: do not trust a client-supplied X-Forwarded-For header.
-    'NUM_PROXIES': 0,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Zero is the safe direct-connection default. A nonzero count requires
+    # trusted proxies that strip/overwrite client-supplied forwarding headers.
+    'NUM_PROXIES': integer_env('DRF_NUM_PROXIES', 0),
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
     ],
@@ -91,11 +107,22 @@ REST_FRAMEWORK = {
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = boolean_env('SESSION_COOKIE_SECURE', not DEBUG)
+CSRF_COOKIE_SECURE = boolean_env('CSRF_COOKIE_SECURE', not DEBUG)
+SECURE_SSL_REDIRECT = boolean_env('SECURE_SSL_REDIRECT', not DEBUG)
+SECURE_PROXY_SSL_HEADER = proxy_ssl_header_env()
+USE_X_FORWARDED_HOST = boolean_env('USE_X_FORWARDED_HOST', False)
+# Start HSTS only after HTTPS is verified; subdomain/preload commitments need
+# deliberate deployment decisions rather than development defaults.
+SECURE_HSTS_SECONDS = integer_env('SECURE_HSTS_SECONDS', 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = boolean_env('SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+SECURE_HSTS_PRELOAD = boolean_env('SECURE_HSTS_PRELOAD', False)
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Must wrap API/error responses and precede CommonMiddleware for preflights.
+    'corsheaders.middleware.CorsMiddleware',
+    'config.middleware.ApiFailureResponseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

@@ -19,6 +19,9 @@ from django.test.utils import setup_test_environment, teardown_test_environment
 
 from accounts.tests import UserModelTests
 from accounts.test_auth import AuthenticationTests
+from accounts.test_errors import AccountErrorTests
+from accounts.test_login_throttle import LoginThrottleTests
+from config.test_environment import EnvironmentConfigurationTests, BrowserOriginTests
 from accounts.models import PendingEmailVerification
 from accounts.test_registration import RegistrationTests
 from accounts.test_account_management import AccountManagementTests, PasswordRecoveryTests
@@ -41,6 +44,8 @@ from qa.test_routing import (RoutingConfigurationTests, EvidenceRoutingTests,
 from qa.test_generation import GenerationPromptTests, Tier1ProviderTests, GroundedGenerationTests
 from qa.test_fallback import FallbackPromptTests, Tier2ProviderTests, FallbackGenerationTests, RoutedAnswerTests
 from qa.test_multiturn import ConversationContextTests, MultiTurnRAGTests
+from qa.test_api import AnswerAPITests
+from config.test_openapi import OpenAPITests
 
 
 def main():
@@ -55,7 +60,8 @@ def main():
         raise SystemExit("Refusing to run: core, verification and session tables must be empty. Use a separate test database.")
     suite = unittest.TestSuite(
         unittest.defaultTestLoader.loadTestsFromTestCase(case)
-        for case in (UserModelTests, CoreRelationshipTests, AuthenticationTests,
+        for case in (UserModelTests, CoreRelationshipTests, AuthenticationTests, AccountErrorTests,
+                     LoginThrottleTests, EnvironmentConfigurationTests, BrowserOriginTests,
                      OwnershipPermissionTests, RegistrationTests,
                      PasswordRecoveryTests, AccountManagementTests,
                      ChatEncryptionTests, ConversationStorageTests,
@@ -70,9 +76,9 @@ def main():
                      QuestionRoutingTests, RoutingIntegrationTests,
                      GenerationPromptTests, Tier1ProviderTests, GroundedGenerationTests,
                      FallbackPromptTests, Tier2ProviderTests, FallbackGenerationTests, RoutedAnswerTests,
-                     ConversationContextTests, MultiTurnRAGTests,
+                     ConversationContextTests, MultiTurnRAGTests, AnswerAPITests,
                      SourceDeletionTests, DeletionCommandTests, DeletionConcurrencyTests,
-                     SourceUsageTests)
+                     SourceUsageTests, OpenAPITests)
     )
     setup_test_environment()
     try:

@@ -104,14 +104,20 @@ def _validate_storage(source):
 
 
 def _verify_vectors(source, count):
-    """Require the expected nonzero chunk count and every stored vector's configured
-    model/dimension before indexing succeeds.
+    """Require complete chunk coverage and vectors eligible for cosine retrieval.
+
+    Repeated under the final source lock so a vector changed after the first
+    verification cannot become published course evidence.
     """
     chunks = DocumentChunk.objects.filter(source=source)
     valid = chunks.annotate(dimensions=models.Func(
         models.F('embedding'), function='vector_dims', output_field=models.IntegerField(),
+    ), vector_length=models.Func(
+        models.F('embedding'), function='vector_norm', output_field=models.FloatField(),
     )).filter(embedding__isnull=False, embedding_model=EMBEDDING_MODEL_ID,
-              dimensions=EMBEDDING_DIMENSIONS)
+              dimensions=EMBEDDING_DIMENSIONS, vector_length__gt=0, text__regex=r'\S')
+    # pgvector rejects non-finite values. Zero vectors are legal storage values
+    # but cannot participate in cosine search, so ingestion must reject them.
     if not count or chunks.count() != count or valid.count() != count:
         raise IngestionFailure()
 

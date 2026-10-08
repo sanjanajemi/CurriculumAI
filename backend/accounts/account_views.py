@@ -7,6 +7,8 @@ Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
 from django.contrib.auth import logout, update_session_auth_hash
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
+from drf_spectacular.utils import extend_schema_view
+from .api_schema import ACCOUNT_SCHEMAS
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -24,6 +26,7 @@ from .throttles import AccountMutationThrottle, PasswordResetConfirmThrottle, Pa
 from .views import AuthenticationView, PublicCsrfView
 
 
+@extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetRequestView'])
 class PasswordResetRequestView(PublicCsrfView):
     """HTTP adapter for Password Reset Request.
 
@@ -46,6 +49,7 @@ class PasswordResetRequestView(PublicCsrfView):
 
 
 @method_decorator(sensitive_post_parameters('password', 'password_confirm', 'token'), name='dispatch')
+@extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetConfirmView'])
 class PasswordResetConfirmView(PublicCsrfView):
     """HTTP adapter for Password Reset Confirm.
 
@@ -91,6 +95,7 @@ class PasswordResetConfirmView(PublicCsrfView):
 
 
 @method_decorator(sensitive_post_parameters('current_password'), name='dispatch')
+@extend_schema_view(**ACCOUNT_SCHEMAS['DeleteAccountView'])
 class DeleteAccountView(AuthenticationView):
     """HTTP adapter for Delete Account.
 
@@ -117,6 +122,7 @@ class DeleteAccountView(AuthenticationView):
 
 
 @method_decorator(sensitive_post_parameters('current_password'), name='dispatch')
+@extend_schema_view(**ACCOUNT_SCHEMAS['AdminProfileView'])
 class AdminProfileView(AuthenticationView):
     """HTTP adapter for Admin Profile.
 
@@ -148,6 +154,7 @@ class AdminProfileView(AuthenticationView):
 
 
 @method_decorator(sensitive_post_parameters('current_password', 'password', 'password_confirm'), name='dispatch')
+@extend_schema_view(**ACCOUNT_SCHEMAS['AdminPasswordView'])
 class AdminPasswordView(AuthenticationView):
     """HTTP adapter for Admin Password.
 
@@ -178,6 +185,7 @@ class StudentListPagination(PageNumberPagination):
     page_size = 50
 
 
+@extend_schema_view(**ACCOUNT_SCHEMAS['AdminStudentListView'])
 class AdminStudentListView(AuthenticationView):
     """HTTP adapter for Admin Student List.
 

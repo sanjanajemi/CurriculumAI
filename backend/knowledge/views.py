@@ -11,6 +11,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from drf_spectacular.utils import extend_schema_view
+from .api_schema import SOURCE_SCHEMAS
 from rest_framework import status
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -113,6 +115,7 @@ class AdministratorSourceView(APIView):
         return super().handle_exception(exc)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['UploadSourceView'])
 class UploadSourceView(AdministratorSourceView):
     """HTTP adapter for Upload Source.
 
@@ -146,6 +149,7 @@ class UploadSourceView(AdministratorSourceView):
         return Response(KnowledgeSourceSerializer(source).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['WebsiteSourceView'])
 class WebsiteSourceView(AdministratorSourceView):
     """HTTP adapter for Website Source.
 
@@ -167,6 +171,7 @@ class SourcePagination(PageNumberPagination):
     page_size = 50
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['SourceListView'])
 class SourceListView(AdministratorSourceView):
     """HTTP adapter for Source List.
 
@@ -182,6 +187,7 @@ class SourceListView(AdministratorSourceView):
         return paginator.get_paginated_response(KnowledgeSourceUsageSerializer(page, many=True).data)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['SourceDetailView'])
 class SourceDetailView(AdministratorSourceView):
     """HTTP adapter for Source Detail.
 
@@ -196,6 +202,7 @@ class SourceDetailView(AdministratorSourceView):
         return Response(KnowledgeSourceUsageSerializer(source).data)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['RetrySourceView'])
 class RetrySourceView(AdministratorSourceView):
     """HTTP adapter for Retry Source.
 
@@ -212,6 +219,7 @@ class RetrySourceView(AdministratorSourceView):
         return Response(KnowledgeSourceSerializer(source).data, status=status.HTTP_202_ACCEPTED)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['DeleteSourceView'])
 class DeleteSourceView(AdministratorSourceView):
     """HTTP adapter for Delete Source.
 
@@ -228,6 +236,7 @@ class DeleteSourceView(AdministratorSourceView):
         return Response(KnowledgeSourceSerializer(source).data, status=status.HTTP_202_ACCEPTED)
 
 
+@extend_schema_view(**SOURCE_SCHEMAS['UndoDeleteSourceView'])
 class UndoDeleteSourceView(AdministratorSourceView):
     """HTTP adapter for Undo Delete Source.
 

@@ -78,7 +78,7 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
     """Safe source metadata response excluding file storage names and paths."""
     undo_available = serializers.SerializerMethodField()
 
-    def get_undo_available(self, source):
+    def get_undo_available(self, source) -> bool:
         """Derive the undo flag from valid pending state and backend time strictly before
         the fixed deadline.
         """

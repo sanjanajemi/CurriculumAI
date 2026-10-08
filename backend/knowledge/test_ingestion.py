@@ -209,6 +209,52 @@ class IngestionPipelineTests(TestCase):
         self.assertTrue(all(chunk.embedding is None for chunk in first.chunks.all()))
         self.assertEqual(second.status, 'INDEXED')
 
+    def test_zero_vector_fails_and_next_source_still_indexes(self):
+        """Legal pgvector zero values must fail ingestion rather than publish unusable evidence."""
+        bad, good = self.source(), self.source()
+        fake = provider()
+        fake.embed_batch.side_effect = [[[0.0] * 1536] * 2, [[0.25] * 1536] * 2]
+        result = IngestionWorker(provider=fake).run()
+        bad.refresh_from_db()
+        good.refresh_from_db()
+        self.assertEqual((result.failed, result.indexed), (1, 1))
+        self.assertEqual((bad.status, bad.failed_stage), ('FAILED', 'VECTOR_INDEXING'))
+        self.assertEqual(bad.error_message, 'Stored vectors did not pass verification.')
+        self.assertEqual(good.status, 'INDEXED')
+
+    def test_one_zero_vector_among_valid_chunks_rejects_entire_source(self):
+        """Every required searchable chunk must pass, not merely one chunk in the source."""
+        source = self.source()
+        fake = provider()
+        fake.embed_batch.side_effect = lambda texts: [[0.25] * 1536, [0.0] * 1536]
+        self.assertEqual(IngestionWorker(provider=fake).run().failed, 1)
+        source.refresh_from_db()
+        self.assertEqual((source.status, source.failed_stage), ('FAILED', 'VECTOR_INDEXING'))
+
+    def test_final_verification_rejects_vector_changed_to_zero(self):
+        """Repeat eligibility validation atomically before publishing INDEXED status."""
+        source = self.source()
+
+        def change_vector(source_id, stage, status):
+            """Simulate a vector mutation between the first and final verification."""
+            if source_id == source.pk and stage == 'FINAL_VERIFICATION' and status == 'PROCESSING':
+                DocumentChunk.objects.filter(source=source).update(embedding=[0.0] * 1536)
+
+        result = IngestionWorker(provider=provider(), on_progress=change_vector).run()
+        source.refresh_from_db()
+        self.assertEqual(result.failed, 1)
+        self.assertEqual((source.status, source.failed_stage), ('FAILED', 'FINAL_VERIFICATION'))
+
+    def test_wrong_dimension_provider_response_never_indexes(self):
+        """Malformed provider dimensions are rejected before vector persistence."""
+        source = self.source()
+        fake = provider()
+        fake.embed_batch.side_effect = lambda texts: [[0.25] * 1535 for _ in texts]
+        self.assertEqual(IngestionWorker(provider=fake).run().failed, 1)
+        source.refresh_from_db()
+        self.assertEqual((source.status, source.failed_stage), ('FAILED', 'EMBEDDING_GENERATION'))
+        self.assertFalse(source.chunks.exclude(embedding=None).exists())
+
     def test_missing_embedding_configuration_is_recorded_at_embedding_stage(self):
         """Verify missing embedding configuration is recorded at embedding stage."""
         source = self.source()

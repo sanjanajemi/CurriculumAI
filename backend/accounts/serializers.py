@@ -40,7 +40,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
         fields = ('id', 'email', 'role')
         read_only_fields = fields
 
-    def get_role(self, user):
+    def get_role(self, user) -> str:
         """Derive the client role label from the account's staff flag, not client-submitted
         data.
         """

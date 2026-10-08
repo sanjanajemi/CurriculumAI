@@ -4,8 +4,14 @@ logging message content.
 Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
 """
 
+import logging
+
 from django.contrib.auth import get_user_model
+from django.db import DatabaseError
 from django.utils import timezone
+
+
+logger = logging.getLogger(__name__)
 
 
 class AuthenticatedActivityMiddleware:
@@ -29,7 +35,12 @@ class AuthenticatedActivityMiddleware:
         response = self.get_response(request)
         user = request.user if request.user.is_authenticated else previous_user
         if 200 <= response.status_code < 400 and user is not None and user.is_active:
-            get_user_model().objects.filter(pk=user.pk, is_active=True).update(
-                last_activity_at=timezone.now()
-            )
+            try:
+                get_user_model().objects.filter(pk=user.pk, is_active=True).update(
+                    last_activity_at=timezone.now()
+                )
+            except DatabaseError:
+                # Activity is supplementary metadata. A failure must not turn an
+                # already committed account action into a misleading retryable error.
+                logger.warning('Account activity timestamp could not be recorded.')
         return response

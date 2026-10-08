@@ -47,6 +47,17 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
     Use isolated fixture data and mocked external dependencies. Assertions
     cover the behaviour named by each test, including rejected failure paths.
     """
+    def test_missing_or_malformed_configuration_is_controlled(self):
+        """Reject missing/non-string key/model settings before constructing an SDK client."""
+        for key, model in (('', EMBEDDING_MODEL_ID), ('test-placeholder', ''),
+                           (None, EMBEDDING_MODEL_ID), ('test-placeholder', None),
+                           ('test-placeholder', 'unsupported-model')):
+            with self.subTest(model=model), override_settings(OPENAI_API_KEY=key, EMBEDDING_MODEL=model):
+                with self.assertRaises(EmbeddingError) as caught:
+                    OpenAIEmbeddingProvider()
+                self.assertEqual(caught.exception.code, 'CONFIGURATION')
+                self.sdk.assert_not_called()
+
     def setUp(self):
         """Prepare isolated OpenAIEmbeddingProviderTests fixtures for repeatable regression
         checks.

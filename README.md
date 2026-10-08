@@ -1,5 +1,163 @@
 # CurriculumAI
 
+The backend is implemented through Phase 18 and Backend Fix Passes 1–2.
+Swagger/OpenAPI documents all 24 REST paths (30 operations), preserving existing
+session authentication and application behaviour. Docker and frontend have not
+started. Existing Git history is unchanged.
+
+With the Django development server running at `http://localhost:8000`, open
+[Swagger UI](http://localhost:8000/api/docs/) or the
+[OpenAPI schema](http://localhost:8000/api/schema/). See the
+[API documentation guide](backend/docs/OPENAPI.md) for session/CSRF usage,
+endpoint roles, Tier 1/Tier 2 examples and schema verification commands.
+Swagger serves its assets locally; Try it out makes real API requests.
+
+[Fix Pass 2 notes](backend/BACKEND_FIX_PASS_2.md) document registration auto-login,
+configurable login throttling and explicit CORS/CSRF and HTTPS/proxy configuration.
+
+## Clean-machine backend setup
+
+Use the existing GitHub backup as the source checkout. The verified environment
+uses Python 3.13, PostgreSQL 17 and the pgvector server extension. Install
+PostgreSQL and a pgvector server package/build matching that PostgreSQL version;
+the Python `pgvector` package alone does not install the server extension.
+Do not recreate an existing database, role, virtual environment or `.env`.
+
+On a fresh checkout at `C:\My_All_Projects\CurriculumAI`:
+
+```powershell
+Set-Location C:\My_All_Projects\CurriculumAI
+if (-not (Test-Path .venv\Scripts\python.exe)) { py -3.13 -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Fill the ignored `.env` locally: unique Django and Fernet keys, database password,
+your OpenAI key, `EMBEDDING_MODEL=text-embedding-3-small` and a compatible chat
+model. Use `DJANGO_DEBUG=True` for local HTTP. Console mail is local preview only.
+No real credentials are supplied in tracked files.
+
+Connect through `psql -U postgres -d postgres` as a database administrator.
+For a **new installation only**, create the application database/role below.
+`\password` prompts securely; never paste passwords into SQL or shell arguments.
+
+```sql
+CREATE ROLE curriculumai_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+\password curriculumai_user
+CREATE DATABASE curriculumai OWNER curriculumai_user;
+\connect curriculumai
+CREATE EXTENSION IF NOT EXISTS vector;
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+```
+
+If the extension is unavailable, install the server extension before proceeding.
+Only a database administrator should enable it; the application does not require
+superuser rights. Then start the backend:
+
+```powershell
+Set-Location C:\My_All_Projects\CurriculumAI\backend
+..\.venv\Scripts\python.exe manage.py migrate
+..\.venv\Scripts\python.exe manage.py check
+..\.venv\Scripts\python.exe manage.py createsuperuser
+..\.venv\Scripts\python.exe manage.py runserver localhost:8000
+```
+
+Keep these two commands running in **separate terminals** for continuous
+ingestion and expiry cleanup; neither depends on an open browser:
+
+```powershell
+..\.venv\Scripts\python.exe manage.py process_ingestion_queue --watch
+..\.venv\Scripts\python.exe manage.py process_pending_deletions --watch
+```
+
+In production, supervise/restart both workers and the web process using the
+deployment platform's service manager. This project does not install a supervisor.
+
+## Isolated test database
+
+Use a dedicated test PostgreSQL instance where possible, especially for the
+concurrency/commit tests. Never run tests or `verify_models.py` against populated
+application tables. A database administrator can provision a test-only login and
+empty base/test databases on that instance:
+
+```sql
+CREATE ROLE curriculumai_test_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+\password curriculumai_test_user
+CREATE DATABASE curriculumai_test_base OWNER curriculumai_test_user;
+CREATE DATABASE test_curriculumai_test_base OWNER curriculumai_test_user;
+\connect test_curriculumai_test_base
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+Open a **separate test terminal** in `backend`. Set its connection variables so
+they override `.env`; use your test instance's actual port, not the application
+connection. The masked prompt below requires PowerShell 7.
+
+```powershell
+$env:DB_HOST='127.0.0.1'
+$env:DB_PORT='55437' # Example dedicated test-instance port; provision it first.
+$env:DB_NAME='curriculumai_test_base'
+$env:DB_USER='curriculumai_test_user'
+$env:DB_PASSWORD=Read-Host 'Test database password' -MaskInput
+..\.venv\Scripts\python.exe manage.py test --keepdb --noinput
+```
+
+The runner uses `test_curriculumai_test_base`, applies migrations and keeps that
+test database. Pre-enabling vector and `--keepdb` avoid granting extension or
+database-creation privileges to the test login. Close this terminal afterward so
+the overrides cannot accidentally affect normal startup. The legacy wrapper
+requires a separately migrated, empty database; prefer normal Django discovery.
+
+## Browser origins and production security
+
+Development defaults allow exactly `http://localhost:5173` for both
+`CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`; configure comma-separated
+exact origins for other environments. No wildcard CORS is enabled. Session
+credentials are allowed. Future browser clients must retain cookies, fetch
+`/api/auth/csrf/` and send `X-CSRFToken` on mutations. Use `localhost` consistently
+for both Vite and the backend; mixing it with `127.0.0.1` changes cookie/site rules.
+Registration/login rotate CSRF, so use the token returned by those responses.
+This config prepares integration without implementing a frontend.
+
+`LOGIN_THROTTLE_RATE` defaults to `10/min` per IP. Production with multiple web
+processes must configure a shared Django cache and infrastructure rate limits;
+the development LocMemCache cannot coordinate budgets between processes.
+
+Production settings are environment-driven: `DJANGO_DEBUG=False`, explicit
+`DJANGO_ALLOWED_HOSTS`, exact origin lists, `SESSION_COOKIE_SECURE=True`,
+`CSRF_COOKIE_SECURE=True`, `SECURE_SSL_REDIRECT=True`, SMTP and an HTTPS
+`PASSWORD_RESET_CONFIRM_URL`. Blank secure-cookie/redirect overrides derive
+safe defaults from DEBUG. HSTS is optional until TLS has been verified; then
+set an appropriate `SECURE_HSTS_SECONDS` and decide subdomain/preload coverage.
+Run `manage.py check --deploy` using the actual production configuration.
+
+`SECURE_PROXY_SSL_HEADER=HTTP_X_FORWARDED_PROTO,https`,
+`USE_X_FORWARDED_HOST` and `DRF_NUM_PROXIES` are opt-in. Enable them only behind
+a trusted proxy that strips/overwrites incoming forwarded headers and blocks
+direct backend access; incorrect trust can bypass HTTPS/address protections.
+Direct local development defaults trust no proxy and do not force HTTPS.
+
+Back up `CHAT_ENCRYPTION_KEY` separately and securely with tested restore
+procedures. Losing it makes stored history unreadable; do not replace it during
+ordinary deployment or store it alongside database backups without access controls.
+Back up the database and private uploaded files too.
+
+Reset links and verification codes are secrets. Keep reset pages/responses
+uncached with no-referrer handling, avoid third-party resources on future reset
+pages, and redact tokens/query strings from proxy/access logs. Console email
+prints these credentials and is **development-only**. Configure real SMTP and
+protect mail/server logs for deployment. No real SMTP/OpenAI calls run in tests.
+
+Backend Fix Pass 1 adds `POST /api/qa/answer/` for guests and authenticated
+students, using the existing multi-turn RAG service and encrypted persistence.
+It also rejects unusable ingestion vectors and provides safe account/QA failures
+and AI configuration validation. See [fix-pass notes](backend/BACKEND_FIX_PASS_1.md)
+for the HTTP contract, CSRF, throttles, retry IDs and isolated-test instructions.
+Swagger, Docker and frontend have not started.
+Verification: **576 tests passed** (541 existing + 35 regression tests) on a
+disposable PostgreSQL server with mocked AI calls. Django, migration drift and
+dependency checks passed; no model or migration changes were needed.
+
 For a marker or viva preparation, start with the
 [backend reading and viva guide](backend/docs/VIVA_GUIDE.md). It explains the
 implemented architecture through Phase 18, security/transaction decisions, code
@@ -55,7 +213,8 @@ Phase 12 retrieval embeds a question and searches pgvector chunks from INDEXED
 sources, returning cosine scores and citation metadata.
 The Phase 11 worker connects validation, extraction, cleaning/chunking and embeddings;
 only final verification marks a source INDEXED. Earlier APIs and encrypted chats
-are preserved. QA HTTP endpoints and frontend integration remain deferred.
+are preserved. The QA HTTP adapter was added in Backend Fix Pass 1;
+frontend integration remains deferred.
 
 ## Local configuration
 
@@ -230,7 +389,8 @@ those services for writes rather than assigning plaintext to binary columns.
 
 See [Phase 2 schema notes](backend/PHASE_2_SCHEMA.md) for relationships, deletion
 semantics, the existing database transition, SQL inspection, and model checks.
-Run these checks while core, verification and session tables are empty:
+System/migration checks are non-destructive. Run the legacy wrapper only on a
+separately migrated test database with empty core, verification and session tables:
 
 ```powershell
 ..\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run

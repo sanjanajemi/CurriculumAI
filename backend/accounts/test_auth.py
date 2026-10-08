@@ -11,6 +11,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -35,6 +36,8 @@ class AuthenticationTests(TestCase):
     def setUp(self):
         """Prepare isolated AuthenticationTests fixtures for repeatable regression checks."""
         self.client = APIClient(enforce_csrf_checks=True)
+        cache.clear()
+        self.addCleanup(cache.clear)
 
     def csrf_token(self):
         """Obtain a real Django CSRF token for the test browser session."""

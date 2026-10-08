@@ -114,8 +114,9 @@ Registration runs in three stages:
 2. Verify the unexpired code and consume it. Retain a challenge-bound grant in the
    server-managed session, rotating the session key.
 3. Submit matching policy-valid passwords and consume that grant/challenge while
-   atomically creating the user. **The implemented completion endpoint requires a
-   separate login afterward; it does not automatically authenticate the account.**
+   atomically creating the user. **Backend Fix Pass 2 now establishes a Django
+   session immediately**, rotates session/CSRF credentials, and returns a fresh
+   CSRF token plus safe student identity. No second manual login is required.
 
 The code expires after ten minutes, resending has a sixty-second cooldown, and
 five incorrect attempts exhaust the code. The verified completion grant has its
@@ -336,11 +337,14 @@ Existing HTTP APIs cover session authentication, verified registration, password
 reset, account management, owner chat storage/history and administrator knowledge
 source management/usage. Exact paths are in `config/urls.py` and app URL modules.
 
-**There is no final student question-answer HTTP endpoint through Phase 18.**
-`qa.multiturn.answer_question()` is the explicit backend service entry point.
-The chat messages POST endpoint stores a student turn; it does not invoke RAG.
-Frontend integration must account for that distinction rather than assuming an
-undocumented endpoint already exists. No endpoint or frontend is added in this audit.
+**Backend Fix Pass 1 adds `POST /api/qa/answer/`.** It validates guest/student
+input, requires CSRF, checks owned student conversations and applies separate
+guest/account throttles before delegating to `qa.multiturn.answer_question()`.
+The chat messages POST endpoint still stores a student turn without invoking
+RAG. Use the QA endpoint for generation and its unanswered-turn retry ID when
+needed. Guests use in-memory history; students use encrypted stored history.
+See `backend/BACKEND_FIX_PASS_1.md` for request/response contracts and limits.
+Frontend integration has not started.
 
 The current settings do not enable a cross-origin frontend CORS policy, although
 the dependency may have existed in an earlier environment. Review browser deployment,

@@ -90,7 +90,7 @@ def answer_question(question, *, user=None, conversation_id=None, student_messag
     Security:
         Owner checks precede decryption. Current question remains the main query;
         prior assistant content is reference context, never course evidence.
-        This service is not yet registered as an HTTP QA endpoint.
+        The QA HTTP adapter validates input and delegates orchestration here.
     """
     turn_id = None
     try:

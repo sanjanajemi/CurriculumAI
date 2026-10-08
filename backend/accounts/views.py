@@ -4,14 +4,20 @@ anonymous-request CSRF checks.
 Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
 """
 
+import logging
+
 from django.contrib.auth import authenticate, login, logout
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from django.http import Http404
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
+from drf_spectacular.utils import extend_schema_view
+from .api_schema import AUTH_SCHEMAS
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.exceptions import Throttled
+from rest_framework.exceptions import APIException, Throttled
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,15 +28,36 @@ from .serializers import (
     RegistrationEmailSerializer, VerifyCodeSerializer,
 )
 from .throttles import (
-    RegistrationCompleteThrottle, RegistrationRequestThrottle, RegistrationVerifyThrottle,
+    LoginThrottle, RegistrationCompleteThrottle, RegistrationRequestThrottle, RegistrationVerifyThrottle,
 )
+
+
+logger = logging.getLogger(__name__)
+
+
+class AccountUnavailable(APIException):
+    """Controlled infrastructure failure without exposing credentials or internals."""
+    status_code = 503
+    default_detail = 'Account services are temporarily unavailable. Please try again later.'
+    default_code = 'account_unavailable'
 
 
 @method_decorator(never_cache, name='dispatch')
 class AuthenticationView(APIView):
     """Shared non-cacheable authentication API base; session/CSRF rules remain explicit."""
 
+    def handle_exception(self, exc):
+        """Preserve expected validation/access errors; redact unexpected service failures.
 
+        Passwords, SQL and exception text must never enter the response or this log.
+        """
+        if not isinstance(exc, (APIException, Http404, DjangoPermissionDenied)):
+            logger.warning('Unexpected account service failure; returning a safe response.')
+            exc = AccountUnavailable()
+        return super().handle_exception(exc)
+
+
+@extend_schema_view(**AUTH_SCHEMAS['CsrfView'])
 class CsrfView(AuthenticationView):
     """HTTP adapter for Csrf.
 
@@ -46,6 +73,7 @@ class CsrfView(AuthenticationView):
 
 
 @method_decorator(sensitive_post_parameters('password'), name='dispatch')
+@extend_schema_view(**AUTH_SCHEMAS['LoginView'])
 class LoginView(AuthenticationView):
     """HTTP adapter for Login.
 
@@ -54,6 +82,7 @@ class LoginView(AuthenticationView):
     """
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LoginThrottle]
 
     def post(self, request):
         # SessionAuthentication skips CSRF for anonymous users. Login must not.
@@ -77,6 +106,7 @@ class LoginView(AuthenticationView):
         })
 
 
+@extend_schema_view(**AUTH_SCHEMAS['LogoutView'])
 class LogoutView(AuthenticationView):
     """HTTP adapter for Logout.
 
@@ -89,6 +119,7 @@ class LogoutView(AuthenticationView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(**AUTH_SCHEMAS['MeView'])
 class MeView(AuthenticationView):
     """HTTP adapter for Me.
 
@@ -122,6 +153,7 @@ class RegistrationView(PublicCsrfView):
     pass
 
 
+@extend_schema_view(**AUTH_SCHEMAS['RequestRegistrationCodeView'])
 class RequestRegistrationCodeView(RegistrationView):
     """HTTP adapter for Request Registration Code.
 
@@ -152,6 +184,7 @@ class RequestRegistrationCodeView(RegistrationView):
         )
 
 
+@extend_schema_view(**AUTH_SCHEMAS['VerifyRegistrationCodeView'])
 class VerifyRegistrationCodeView(RegistrationView):
     """HTTP adapter for Verify Registration Code.
 
@@ -179,6 +212,7 @@ class VerifyRegistrationCodeView(RegistrationView):
 
 
 @method_decorator(sensitive_post_parameters('password', 'password_confirm'), name='dispatch')
+@extend_schema_view(**AUTH_SCHEMAS['CompleteRegistrationView'])
 class CompleteRegistrationView(RegistrationView):
     """HTTP adapter for Complete Registration.
 
@@ -188,8 +222,10 @@ class CompleteRegistrationView(RegistrationView):
     throttle_classes = [RegistrationCompleteThrottle]
 
     def post(self, request):
-        """Consume the verified session grant, create the account and return a login-ready
-        receipt; this endpoint does not automatically log in.
+        """Consume the verified grant, create a student and establish a secure session.
+
+        Django rotates the session/CSRF secrets. Return safe identity and the
+        new CSRF token so the browser can make authenticated requests immediately.
         """
         serializer = CompleteRegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -205,7 +241,11 @@ class CompleteRegistrationView(RegistrationView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         request.session.pop(registration.REGISTRATION_SESSION_KEY, None)
+        # Verification plus password creation already establishes identity. Use
+        # the existing session backend; never bypass the prior verification gate.
+        login(request._request, user)
         return Response(
-            {'user': CurrentUserSerializer(user).data, 'detail': 'Account created. You can now log in.'},
+            {'user': CurrentUserSerializer(user).data, 'detail': 'Account created. You are now signed in.',
+             'csrfToken': get_token(request._request)},
             status=status.HTTP_201_CREATED,
         )

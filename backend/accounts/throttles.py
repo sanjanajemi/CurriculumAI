@@ -4,7 +4,25 @@ rate-limit guarantee.
 Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
 """
 
+from django.conf import settings
 from rest_framework.throttling import SimpleRateThrottle
+
+
+class LoginThrottle(SimpleRateThrottle):
+    """Dedicated IP login budget, compatible with a future shared Django cache.
+
+    No email, password or account-existence lookup enters the key. All attempts
+    count equally; production needs shared cache plus proxy/edge rate controls.
+    """
+    scope = 'login'
+
+    def get_rate(self):
+        """Read the centrally validated rate so deployments can tune the abuse budget."""
+        return settings.LOGIN_THROTTLE_RATE
+
+    def get_cache_key(self, request, view):
+        """Identify a client according to the explicitly configured proxy trust count."""
+        return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
 
 
 class RegistrationRequestThrottle(SimpleRateThrottle):

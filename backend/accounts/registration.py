@@ -148,7 +148,7 @@ def complete_registration(email, password, grant):
     after verification, then consume the challenge.
 
     Returns:
-        The new User, ready for a separate login request.
+        The new User; the HTTP completion adapter establishes the Django session.
 
     Raises:
         InvalidVerification: Grant mismatch, expiry or duplicate account.

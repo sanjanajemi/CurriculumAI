@@ -23,10 +23,12 @@ class OpenAIEmbeddingProvider:
         """Require the configured supported embedding model and a nonblank backend key;
         never include either secret in errors.
         """
-        self.model = settings.EMBEDDING_MODEL.strip()
-        self._api_key = settings.OPENAI_API_KEY.strip()
-        if self.model != EMBEDDING_MODEL_ID or not self._api_key:
+        model = getattr(settings, 'EMBEDDING_MODEL', '')
+        key = getattr(settings, 'OPENAI_API_KEY', '')
+        if (not isinstance(model, str) or model.strip() != EMBEDDING_MODEL_ID
+                or not isinstance(key, str) or not key.strip()):
             raise EmbeddingError('CONFIGURATION')
+        self.model, self._api_key = model.strip(), key.strip()
 
     def embed_batch(self, texts):
         """Submit bounded inputs to the fixed OpenAI endpoint, reorder by provider index

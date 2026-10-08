@@ -12,6 +12,8 @@ from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
+from drf_spectacular.utils import extend_schema_view
+from .api_schema import CHAT_SCHEMAS
 from rest_framework import status
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -82,6 +84,7 @@ class ConversationView(APIView):
         return conversation
 
 
+@extend_schema_view(**CHAT_SCHEMAS['ConversationListView'])
 class ConversationListView(ConversationView):
     """HTTP adapter for Conversation List.
 
@@ -106,6 +109,7 @@ class ConversationListView(ConversationView):
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(**CHAT_SCHEMAS['ConversationDetailView'])
 class ConversationDetailView(ConversationView):
     """HTTP adapter for Conversation Detail.
 
@@ -137,6 +141,7 @@ class ConversationDetailView(ConversationView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(**CHAT_SCHEMAS['ConversationMessagesView'])
 class ConversationMessagesView(ConversationView):
     """HTTP adapter for Conversation Messages.
 

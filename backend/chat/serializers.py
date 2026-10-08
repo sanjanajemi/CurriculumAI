@@ -97,7 +97,7 @@ class ConversationSerializer(serializers.ModelSerializer):
         fields = ('id', 'title', 'created_at', 'updated_at')
         read_only_fields = fields
 
-    def get_title(self, conversation):
+    def get_title(self, conversation) -> str:
         """Decrypt the title of an already owner-authorized conversation for its read
         response.
         """
@@ -124,13 +124,13 @@ class CitationSerializer(serializers.ModelSerializer):
                   'source_availability_message')
         read_only_fields = fields
 
-    def get_source_available(self, citation):
+    def get_source_available(self, citation) -> bool:
         """Report whether the live source link still exists; pending sources exist even
         though new retrieval excludes them.
         """
         return citation.source_id is not None
 
-    def get_source_availability_message(self, citation):
+    def get_source_availability_message(self, citation) -> str:
         """Show a fixed unavailable-source notice after SET_NULL deletion while retaining
         all snapshot details.
         """
@@ -154,6 +154,6 @@ class MessageSerializer(serializers.ModelSerializer):
         fields = ('id', 'sequence', 'role', 'content', 'tier', 'fallback_reason', 'created_at', 'citations')
         read_only_fields = fields
 
-    def get_content(self, message):
+    def get_content(self, message) -> str:
         """Decrypt an already owner-authorized message for its read response."""
         return message_content(message)
