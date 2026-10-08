@@ -1,7 +1,7 @@
 """Student permission plus object ownership; administrator privileges do not grant chat
 access.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 
 from accounts.permissions import IsStudent

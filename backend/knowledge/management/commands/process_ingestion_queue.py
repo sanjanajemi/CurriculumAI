@@ -1,7 +1,7 @@
 """Browser-independent ingestion worker command with drain/watch modes and safe progress
 output.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 from django.core.management.base import BaseCommand, CommandError

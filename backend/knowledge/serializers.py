@@ -1,7 +1,7 @@
 """Safe source read fields, strict upload/URL inputs and annotated aggregate-only usage
 fields.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 from rest_framework import serializers

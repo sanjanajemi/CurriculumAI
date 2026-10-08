@@ -1,7 +1,7 @@
 """Bounded owner-scoped decrypted excerpts and conservative student-only follow-up query
 augmentation.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass, field
 import re

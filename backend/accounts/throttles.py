@@ -1,7 +1,7 @@
 """MVP cache-based request throttles; these are abuse safeguards rather than a distributed
 rate-limit guarantee.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 from django.conf import settings

@@ -1,7 +1,7 @@
 """Shared Responses JSON adapter; strict schema requests, no external tools and no
 provider-side stored state.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 import json
 

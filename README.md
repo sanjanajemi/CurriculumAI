@@ -12,9 +12,6 @@ With the Django development server running at `http://localhost:8000`, open
 endpoint roles, Tier 1/Tier 2 examples and schema verification commands.
 Swagger serves its assets locally; Try it out makes real API requests.
 
-[Fix Pass 2 notes](backend/BACKEND_FIX_PASS_2.md) document registration auto-login,
-configurable login throttling and explicit CORS/CSRF and HTTPS/proxy configuration.
-
 ## Clean-machine backend setup
 
 Use the existing GitHub backup as the source checkout. The verified environment
@@ -151,26 +148,21 @@ protect mail/server logs for deployment. No real SMTP/OpenAI calls run in tests.
 Backend Fix Pass 1 adds `POST /api/qa/answer/` for guests and authenticated
 students, using the existing multi-turn RAG service and encrypted persistence.
 It also rejects unusable ingestion vectors and provides safe account/QA failures
-and AI configuration validation. See [fix-pass notes](backend/BACKEND_FIX_PASS_1.md)
-for the HTTP contract, CSRF, throttles, retry IDs and isolated-test instructions.
+and AI configuration validation. See the [API documentation guide](backend/docs/OPENAPI.md)
+for the HTTP contract, CSRF, throttles and retry IDs; isolated-test instructions appear above.
 Swagger, Docker and frontend have not started.
 Verification: **576 tests passed** (541 existing + 35 regression tests) on a
 disposable PostgreSQL server with mocked AI calls. Django, migration drift and
 dependency checks passed; no model or migration changes were needed.
 
-For a marker or viva preparation, start with the
-[backend reading and viva guide](backend/docs/VIVA_GUIDE.md). It explains the
-implemented architecture through Phase 18, security/transaction decisions, code
-entry points and the limits that still need integration or evaluation. Application
-modules, classes and methods now contain practical docstrings and rationale comments.
-See the [documentation audit](backend/docs/DOCUMENTATION_AUDIT.md) for verification
-and the file manifest. This is documentation work only; frontend work has not started.
+Application modules, classes and methods contain practical docstrings and rationale
+comments for code reading and viva preparation. API contracts and access rules are
+documented in the [API documentation guide](backend/docs/OPENAPI.md).
 
 Phase 18 adds admin-only `distinct_user_count` and `conversation_count` to knowledge
 source list/detail. Counts derive from distinct registered-student owners and
-conversations with Tier 1 assistant citations, without decrypting history. See
-[Phase 18 notes](backend/PHASE_18_USAGE.md) for query design, privacy, deletion
-semantics, files and verification. Frontend implementation has NOT started.
+conversations with Tier 1 assistant citations, without decrypting history.
+Frontend implementation has NOT started.
 All **541 tests passed** (512 previous + 29 Phase 18); external calls were mocked.
 The wrapper's final empty-database guard exited with status 1 after detecting a
 non-fixture administrator account created during verification. The account was
@@ -178,9 +170,8 @@ preserved; use a separate PostgreSQL test database for future runs. System,
 migration and dependency checks passed.
 
 Phase 17 adds administrator source deletion with a two-minute undo window,
-backend permanent cleanup and preserved historical citations. See
-[Phase 17 notes](backend/PHASE_17_DELETION.md) for endpoints, failure recovery,
-files and verification. All **512 tests passed** (471 previous + 41 Phase 17);
+backend permanent cleanup and preserved historical citations.
+All **512 tests passed** (471 previous + 41 Phase 17);
 external calls were mocked. System, migration and dependency checks passed.
 
 Keep a separate cleanup process running alongside ingestion:
@@ -193,19 +184,15 @@ Set-Location C:\My_All_Projects\CurriculumAI\backend
 Phase 16 adds bounded, owner-scoped recent history and a backend multi-turn RAG
 entry point. Tier 1 history remains separate from course evidence; Tier 2 preserves
 its distinct fallback reason. Student and assistant turns use encrypted storage,
-while guest history stays in memory. See [Phase 16 notes](backend/PHASE_16_MULTITURN.md)
-for service use, context limits, retry behaviour, changes, tests and limitations.
+while guest history stays in memory.
 All **471 tests passed** (428 previous + 43 Phase 16); OpenAI calls were mocked.
 
 Phase 15 adds external Tier 2 answers with distinct insufficient-evidence,
 retrieval-failure and empty-corpus notices, encrypted persistence and friendly
-complete-failure results. See [Phase 15 fallback notes](backend/PHASE_15_FALLBACK.md)
-for service use, configuration, file changes, verification and limitations.
+complete-failure results.
 All 428 tests passed, including 38 Phase 15 tests; automated OpenAI calls are mocked.
 Phase 14 adds course-grounded Tier 1 generation, validated `[S#]` citations and
 atomic encrypted persistence for authenticated students. Guest results stay in memory.
-See [Phase 14 generation notes](backend/PHASE_14_GENERATION.md) for configuration,
-the service contract, security boundaries, verification and known limitations.
 Phase 14 added 43 tests covering grounded generation and citation/encryption integrity.
 Phase 13 Tier routing: a backend service evaluates retrieved chunks with a
 provisional evidence threshold and returns Tier 1 or a distinct Tier 2 reason.
@@ -240,7 +227,7 @@ Set these values in `.env` locally:
 - `DB_HOST`: `localhost`.
 - `DB_PORT`: `5432`.
 - `CHAT_ENCRYPTION_KEY`: an independent backend-only Fernet key, kept stable and
-  backed up securely. See the Phase 6 notes for generation without displaying it.
+  backed up securely.
 - `OPENAI_API_KEY`: backend-only provider key, required only for explicit real embedding calls.
 - `EMBEDDING_MODEL`: `text-embedding-3-small`, matching the fixed 1536-dimension schema.
 - `RETRIEVAL_TOP_K`: initial default `5`, adjustable from 1 to 100.
@@ -293,59 +280,37 @@ apply successfully and appear as `[X]`; the development server starts at
 the generated Django admin route remains at `/admin/`. No accounts are created
 by setup. Local HTTP session testing requires `DJANGO_DEBUG=True`.
 
-See [Phase 3 authentication notes](backend/PHASE_3_AUTH.md) for endpoint contracts,
-CSRF/session handling, roles, ownership, activity tracking, tests and a complete
-PowerShell login/logout example.
-
-See [Phase 4 registration notes](backend/PHASE_4_REGISTRATION.md) for registration
-contracts, safeguards, the new verification migration, SMTP configuration and a
-complete PowerShell registration example. Local development previews codes in
+Local development previews registration codes in
 the server terminal; real inbox delivery requires your own SMTP configuration in
 the ignored `.env`. No real email credentials are supplied by setup.
 
-See [Phase 5 account notes](backend/PHASE_5_ACCOUNTS.md) for reset/deletion/admin
-contracts, privacy rules, 72-test verification and manual API checks. Configure
+Configure
 `PASSWORD_RESET_CONFIRM_URL` in `.env` for your trusted reset destination; local
 development defaults to the backend confirmation API, and production requires HTTPS.
 No Phase 5 model or migration change is needed.
 
-See [Phase 6 chat notes](backend/PHASE_6_CHAT.md) for encryption/key setup, chat
-API contracts, the manual-title migration, 107-test verification and complete
-PowerShell/SQL checks. The local key was generated directly in ignored `.env`.
+The local key was generated directly in ignored `.env`.
 Chat endpoints are under `/api/chat/conversations/`; guests/admins cannot use them.
 
-See [Phase 7 source notes](backend/PHASE_7_SOURCES.md) for supported files/URLs,
-one-file multipart requests, the 100 MB limit, private media, 137-test verification,
-and PowerShell/API checks. Sources are registered as QUEUED without processing.
+Sources are registered as QUEUED without processing.
 Endpoints are under `/api/knowledge/sources/`; only enabled staff can access them.
 `backend/media/` is ignored by Git and has no public serving route. No Phase 7
 migrations or new dependencies are required.
 
-See [Phase 8 extractor notes](backend/PHASE_8_EXTRACTORS.md) for the common extraction
-contract, page/slide/document metadata, controlled failures, website DNS/IP/redirect
-and TLS safeguards, extraction dependencies, limits and manual inspection. Extraction
-remains an in-memory service. The Phase 11 worker invokes it after a queued upload;
+Extraction remains an in-memory service. The Phase 11 worker invokes it after a queued upload;
 the upload request itself does not extract or change processing state.
 At the Phase 8 boundary, 169 tests passed. No Phase 8 migration is needed.
 
-See [Phase 9 chunk notes](backend/PHASE_9_CHUNKS.md) for cleaning/code preservation,
-the initial 1200-character size/200-character overlap, metadata and transactional
-replacement behaviour, manual chunk inspection and tuning limitations. The current
-verification wrapper ran 200 tests at the Phase 9 boundary. Chunk storage is explicit; upload/extraction
+The verification wrapper ran 200 tests at the Phase 9 boundary. Chunk storage is explicit; upload/extraction
 does not itself write chunks or change source status. The Phase 11 worker calls
 chunk storage explicitly. No Phase 9 dependency
 or migration change is needed.
 
-See [Phase 10 embedding notes](backend/PHASE_10_EMBEDDINGS.md) for the provider
-contract, batched requests, strict vector validation, re-embedding safeguards,
-environment setup, new migration, tests and SQL/manual verification. Embeddings
-are explicit calls and do not change source status. Automated tests mock OpenAI
+Embeddings are explicit calls and do not change source status. Automated tests mock OpenAI
 and verify actual pgvector storage using rollback fixtures, spending no API credit.
 At the Phase 10 boundary, 234 tests passed: 200 earlier tests plus 34 Phase 10 tests.
 Migration 0003 introduced vector storage.
 
-See [Phase 11 ingestion notes](backend/PHASE_11_INGESTION.md) for queue ownership,
-exact stage tracking, failure/recovery/retry, the new migration and manual checks.
 At the Phase 11 boundary, 270 tests passed: 234 earlier tests plus 36 queue tests. Start a separate worker
 terminal to process future uploads while the browser is closed:
 
@@ -360,16 +325,12 @@ the automated suite uses mocks and spends no provider credit. Admins can retry a
 FAILED source with `POST /api/knowledge/sources/<uuid>/retry/` and an empty JSON body.
 No Celery/Redis or OS service is required/installed by this phase.
 
-See [Phase 12 retrieval notes](backend/PHASE_12_RETRIEVAL.md) for the backend service,
-structured outcomes, exact cosine search, metadata, settings, tests and shell inspection.
 Only INDEXED sources with usable 1536-dimensional vectors participate. Query vectors
 are not saved. Exact search is used for the initial small corpus; no approximate
 index, migration, new dependency or student QA endpoint is added. Automated tests mock
 OpenAI and verify ranking in PostgreSQL. SUCCESS means candidates, not sufficient evidence.
 At the Phase 12 boundary, 310 tests passed: 270 earlier tests plus 40 retrieval tests.
 
-See [Phase 13 routing notes](backend/PHASE_13_ROUTING.md) for evidence assessment,
-four distinct outcomes/reasons, provisional threshold, diagnostics and manual checks.
 `qa.routing.route_retrieval()` routes an existing retrieval result without a new call;
 `route_question()` retrieves once and then routes. The initial rule requires one
 chunk with cosine similarity at least 0.70. It is a heuristic awaiting calibration.
@@ -387,8 +348,6 @@ Conversation titles and message contents have binary ciphertext storage columns.
 Phase 6 services encrypt titles and both message roles before persistence; use
 those services for writes rather than assigning plaintext to binary columns.
 
-See [Phase 2 schema notes](backend/PHASE_2_SCHEMA.md) for relationships, deletion
-semantics, the existing database transition, SQL inspection, and model checks.
 System/migration checks are non-destructive. Run the legacy wrapper only on a
 separately migrated test database with empty core, verification and session tables:
 

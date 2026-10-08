@@ -1,7 +1,7 @@
 """Database-wide PostgreSQL session advisory-lock ownership across stage commits and
 external requests.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from django.db import DatabaseError, connections
 

@@ -1,6 +1,6 @@
 """Shared raw segment contracts, extraction budgets and fixed safe domain errors.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from dataclasses import dataclass, field
 import zipfile

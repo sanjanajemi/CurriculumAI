@@ -1,6 +1,6 @@
 """Root routing for accounts, private chats, administrator sources and student/guest QA.
 
-Belongs to config; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to config.
 """
 from django.contrib import admin
 from django.urls import include, path

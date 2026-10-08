@@ -1,7 +1,7 @@
 """Separate evidence heuristic and routing reasons; technical failure is never labelled
 insufficient evidence.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from copy import deepcopy
 from dataclasses import dataclass

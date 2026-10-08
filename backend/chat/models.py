@@ -1,6 +1,6 @@
 """Encrypted conversation/message storage and independent historical citation snapshots.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 
 import uuid

@@ -1,7 +1,7 @@
 """Backend environment configuration, session/CSRF policy, private media and centrally
 supplied RAG settings.
 
-Belongs to config; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to config.
 """
 
 import os

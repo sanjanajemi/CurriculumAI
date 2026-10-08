@@ -1,7 +1,7 @@
 """Bounded character windows and overlap with segment-span metadata for traceable
 citations.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from bisect import bisect_right
 from dataclasses import dataclass, replace

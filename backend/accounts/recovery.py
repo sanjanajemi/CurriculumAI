@@ -1,7 +1,7 @@
 """Django password-reset tokens and forms; generic receipts avoid disclosing account
 eligibility.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 import logging
 from urllib.parse import urlencode

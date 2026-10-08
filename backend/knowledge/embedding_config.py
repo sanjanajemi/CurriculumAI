@@ -1,6 +1,6 @@
 """One embedding model/dimension contract plus bounded provider and database batches.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 EMBEDDING_MODEL_ID = 'text-embedding-3-small'
 EMBEDDING_DIMENSIONS = 1536

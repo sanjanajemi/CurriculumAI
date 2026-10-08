@@ -1,7 +1,7 @@
 """Tier 1 freshness checks, grounded generation and atomic encrypted answer/citation
 persistence.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import replace
 from uuid import UUID

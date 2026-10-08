@@ -1,6 +1,6 @@
 """Email-only Django identity and a separate hashed-code registration challenge.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 import uuid

@@ -1,7 +1,7 @@
 """Student-only conversation CRUD/history HTTP adapters; this is not a question-answer
 generation endpoint.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 
 import logging

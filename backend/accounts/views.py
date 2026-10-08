@@ -1,7 +1,7 @@
 """Session authentication and email-verification HTTP endpoints with explicit
 anonymous-request CSRF checks.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 import logging

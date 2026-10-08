@@ -1,7 +1,7 @@
 """Legacy guarded-empty-database regression runner; refuses populated application data and
 never flushes it.
 
-Belongs to backend entry points; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to backend entry points.
 """
 import os
 import unittest

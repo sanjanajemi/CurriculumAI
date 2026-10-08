@@ -1,7 +1,7 @@
 """Active-administrator source endpoints with private storage references excluded from
 responses.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 import logging

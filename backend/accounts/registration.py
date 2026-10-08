@@ -1,7 +1,7 @@
 """Three-stage registration: issue a code, verify it, then consume a session-bound grant to
 create a user.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 import math
 import secrets

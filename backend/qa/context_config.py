@@ -1,7 +1,7 @@
 """Validated recent-turn and character budgets; deployment environment may override
 provisional defaults.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass
 

@@ -1,7 +1,7 @@
 """Typed grounded prompt, immutable citation snapshots and generated-answer result
 contracts.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass
 from typing import Protocol

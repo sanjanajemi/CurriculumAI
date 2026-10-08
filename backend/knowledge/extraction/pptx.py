@@ -1,6 +1,6 @@
 """Slide-ordered text, nested groups and tables; one-based slide numbers and no image OCR.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 from pptx import Presentation

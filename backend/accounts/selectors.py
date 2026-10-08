@@ -1,7 +1,7 @@
 """SQL-derived 90-day activity labels; only email and the label enter the administrator
 user list.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 from datetime import timedelta

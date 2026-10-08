@@ -1,7 +1,7 @@
 """Validate drafts before atomic source-locked chunk replacement; old tails cannot
 accumulate.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from django.db import DatabaseError, transaction
 

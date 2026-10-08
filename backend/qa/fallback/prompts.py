@@ -1,7 +1,7 @@
 """General-knowledge Tier 2 prompt and no-course-citation validation; backend supplies the
 reason notice.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 import json
 import re

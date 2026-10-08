@@ -1,7 +1,7 @@
 """Bounded public-page extraction with per-hop DNS validation, IP-pinned sockets and
 verified TLS hostnames.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import ipaddress
 import socket

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Django administrative command entry point using this backend's settings module.
 
-Belongs to backend entry points; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to backend entry points.
 """
 import os
 import sys

@@ -1,7 +1,7 @@
 """Role boundaries: enabled staff administer sources; enabled non-staff/non-superusers own
 student chats.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 from rest_framework.permissions import BasePermission

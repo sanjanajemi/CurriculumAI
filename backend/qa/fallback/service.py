@@ -1,7 +1,7 @@
 """Reason-preserving external generation with encrypted student persistence and in-memory
 guest results.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import replace
 

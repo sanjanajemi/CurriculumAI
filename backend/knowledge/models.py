@@ -1,7 +1,7 @@
 """Source lifecycle, source-owned text chunks and the fixed 1536-dimensional pgvector
 schema contract.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 import uuid

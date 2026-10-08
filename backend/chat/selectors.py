@@ -1,7 +1,7 @@
 """Restrict conversation queries to the enabled student owner before any ciphertext is
 decrypted.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 
 from .models import Conversation

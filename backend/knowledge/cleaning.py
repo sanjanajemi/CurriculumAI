@@ -1,7 +1,7 @@
 """Conservative deterministic whitespace cleaning; programming syntax is preserved without
 LLM rewriting.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import re
 

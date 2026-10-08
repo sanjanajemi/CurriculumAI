@@ -1,7 +1,7 @@
 """Two-minute undo, ingestion cancellation and retryable file/database cleanup with
 preserved citations.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from dataclasses import dataclass
 from datetime import timedelta

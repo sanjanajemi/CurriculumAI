@@ -1,7 +1,7 @@
 """Administrator source registration and failed-source retry; registration queues work
 without processing it.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import logging
 from pathlib import PurePosixPath

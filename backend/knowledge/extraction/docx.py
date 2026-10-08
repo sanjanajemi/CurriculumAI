@@ -1,6 +1,6 @@
 """Document-order paragraph/table traversal with headings and merged-cell deduplication.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 import re

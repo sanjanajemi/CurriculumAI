@@ -1,7 +1,7 @@
 """Distinct fallback reasons, fixed origin notices and friendly safe complete-failure
 results.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass
 from enum import StrEnum

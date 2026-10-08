@@ -1,7 +1,7 @@
 """Own-account mutations: account locks, current-password checks and administrator
 restrictions.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm

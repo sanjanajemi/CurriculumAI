@@ -1,7 +1,7 @@
 """HTTP adapters for password recovery, student deletion and safe administrator account
 information.
 
-Belongs to accounts; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to accounts.
 """
 
 from django.contrib.auth import logout, update_session_auth_hash

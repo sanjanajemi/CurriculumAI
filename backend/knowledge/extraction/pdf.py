@@ -1,7 +1,7 @@
 """Page-ordered PDF text extraction with one-based page numbers; scanned-image OCR is
 unsupported.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 from pypdf import PdfReader

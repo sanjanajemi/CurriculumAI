@@ -1,7 +1,7 @@
 """Reject multi-file requests and excessive actual received bytes before downstream storage
 proceeds.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 
 from django.conf import settings

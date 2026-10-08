@@ -1,7 +1,7 @@
 """Shared generation limits and backend-owned origin labels; models are configured
 separately in the environment.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 MAX_EVIDENCE_CHUNKS = 20
 MAX_CONTEXT_BYTES = 64 * 1024

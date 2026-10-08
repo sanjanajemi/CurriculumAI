@@ -1,7 +1,7 @@
 """Upload/URL registration checks; DNS resolution and network fetching belong to the
 extraction layer.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import ipaddress
 import re

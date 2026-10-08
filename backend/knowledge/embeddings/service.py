@@ -1,7 +1,7 @@
 """Batch generation before locks, followed by stale-state checks and atomic vector
 replacement.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from django.db import DatabaseError, transaction
 

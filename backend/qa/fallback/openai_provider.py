@@ -1,7 +1,7 @@
 """Tier 2 schema name over the shared JSON transport; tier-specific validation remains in
 its own service.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from ..generation.openai_provider import OpenAIJSONProvider
 

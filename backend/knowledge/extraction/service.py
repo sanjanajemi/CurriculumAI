@@ -1,7 +1,7 @@
 """Source-type dispatcher returning structured raw content; no database writes or status
 changes.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from ..models import KnowledgeSource
 from .common import ExtractedContent, ExtractionError

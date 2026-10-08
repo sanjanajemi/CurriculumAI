@@ -1,7 +1,7 @@
 """Live-source Tier 1 assistant citation aggregates; DISTINCT prevents duplicate-citation
 inflation.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from django.db.models import Count, Q
 

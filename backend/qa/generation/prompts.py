@@ -1,7 +1,7 @@
 """Course-only grounding instructions and independent marker/verbatim-quote response
 validation.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 import json
 import re

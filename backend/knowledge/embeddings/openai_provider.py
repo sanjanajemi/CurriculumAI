@@ -1,7 +1,7 @@
 """OpenAI embedding SDK adapter; keys stay in backend memory and SDK errors become fixed
 domain errors.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from django.conf import settings
 from openai import OpenAI

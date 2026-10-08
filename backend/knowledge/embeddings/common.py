@@ -1,7 +1,7 @@
 """Provider-neutral vector contract; float32, finiteness, batch ordering and dimension
 validation.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import math
 from numbers import Real

@@ -1,7 +1,7 @@
 """Fernet authenticated encryption with owner/record/field identity inside the
 authenticated payload.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 import json
 

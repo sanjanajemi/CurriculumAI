@@ -1,7 +1,7 @@
 """Ephemeral question embeddings and exact PostgreSQL cosine-distance search over usable
 INDEXED chunks.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from copy import deepcopy
 from dataclasses import dataclass

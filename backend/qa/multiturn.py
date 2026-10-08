@@ -1,7 +1,7 @@
 """Backend answer orchestration: prepare one student turn, retrieve, route and persist at
 most one assistant reply.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass
 

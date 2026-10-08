@@ -1,7 +1,7 @@
 """Dispatch an existing routing decision; only explicit grounded insufficient-support
 changes to Tier 2.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import replace
 

@@ -1,7 +1,7 @@
 """Owner-checked encrypted writes, deterministic chat titles and serialized message
 sequence allocation.
 
-Belongs to chat; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to chat.
 """
 import re
 

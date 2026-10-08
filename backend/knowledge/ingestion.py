@@ -1,7 +1,7 @@
 """Persistent FIFO source processing across short transactions; only final verification
 promotes INDEXED.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from dataclasses import dataclass
 import time

@@ -1,7 +1,7 @@
 """Validated top-k and optional candidate distance cutoff; neither decides evidence
 sufficiency.
 
-Belongs to qa; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to qa.
 """
 from dataclasses import dataclass
 import math

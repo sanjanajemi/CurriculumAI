@@ -1,7 +1,7 @@
 """Provisional character-based chunk parameters and storage batch size; tune before
 evaluation.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 from dataclasses import dataclass
 

@@ -1,7 +1,7 @@
 """Independent expired-deletion cleanup command with bounded sweeps and optional continuous
 polling.
 
-Belongs to knowledge; see docs/VIVA_GUIDE.md for the end-to-end design.
+Belongs to knowledge.
 """
 import math
 import time
