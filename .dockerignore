@@ -1,0 +1,34 @@
+# Local secrets, source-control state and host Python environment.
+.env
+.env.*
+**/.env
+**/.env.*
+.venv/
+**/.venv/
+.git/
+.gitignore
+
+# Private uploaded files and generated verification artifacts.
+backend/media/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+**/*.log
+**/test-results/
+**/htmlcov/
+**/.coverage
+**/.coverage.*
+**/coverage.xml
+**/junit*.xml
+**/*.tmp
+.vscode/
+.idea/
+
+# Private planning and historical development notes, if recreated locally.
+backend/PHASE_*.md
+backend/BACKEND_FIX_PASS_*.md
+backend/docs/DOCUMENTATION_AUDIT.md

@@ -1,0 +1,75 @@
+name: curriculumai
+
+x-django: &django
+  build: .
+  image: curriculumai-backend:local
+  env_file:
+    - .env
+  environment:
+    # Container networking overrides the host-only connection in the local .env.
+    DB_HOST: db
+    DB_PORT: "5432"
+  volumes:
+    - private_media:/app/media
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+x-runtime-dependencies: &runtime-dependencies
+  db:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.6-pg17
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Existing vector migrations assume the extension is already enabled.
+      - ./docker/postgres/init-vector.sql:/docker-entrypoint-initdb.d/10-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  migrate:
+    <<: *django
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *django
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000", "--noreload"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: *runtime-dependencies
+    restart: unless-stopped
+
+  ingestion-worker:
+    <<: *django
+    command: ["python", "manage.py", "process_ingestion_queue", "--watch"]
+    depends_on: *runtime-dependencies
+    scale: 1
+    stop_grace_period: 70s
+    restart: unless-stopped
+
+  deletion-worker:
+    <<: *django
+    command: ["python", "manage.py", "process_pending_deletions", "--watch"]
+    depends_on: *runtime-dependencies
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  private_media:

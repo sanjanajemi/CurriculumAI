@@ -2,8 +2,8 @@
 
 The backend is implemented through Phase 18 and Backend Fix Passes 1–2.
 Swagger/OpenAPI documents all 24 REST paths (30 operations), preserving existing
-session authentication and application behaviour. Docker and frontend have not
-started. Existing Git history is unchanged.
+session authentication and application behaviour. Docker supports local backend
+execution; frontend implementation has not started. Existing Git history is unchanged.
 
 With the Django development server running at `http://localhost:8000`, open
 [Swagger UI](http://localhost:8000/api/docs/) or the
@@ -11,6 +11,74 @@ With the Django development server running at `http://localhost:8000`, open
 [API documentation guide](backend/docs/OPENAPI.md) for session/CSRF usage,
 endpoint roles, Tier 1/Tier 2 examples and schema verification commands.
 Swagger serves its assets locally; Try it out makes real API requests.
+
+## Run the backend with Docker
+
+Install Docker Desktop with Linux containers and Docker Compose v2. Configure the
+existing ignored root `.env` using `.env.example`; do not place secrets in the
+Dockerfile or Compose file. For this local HTTP setup use `DJANGO_DEBUG=True`,
+`DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1` and the existing development cookie,
+CORS and CSRF settings. Quote `.env` values containing `$` with single quotes
+so Compose does not interpolate their contents. Do not share expanded Compose
+configuration or container inspection output, which can contain credentials.
+
+Run these commands from the repository root:
+
+```powershell
+docker compose config --quiet
+docker compose build
+docker compose up -d
+docker compose ps -a
+docker compose logs --tail=100 backend migrate ingestion-worker deletion-worker
+```
+
+Open [Swagger](http://localhost:8000/api/docs/) or the
+[OpenAPI schema](http://localhost:8000/api/schema/). Backend routes use their
+existing `/api/` paths; `/` is not a frontend page. Only localhost port 8000 is
+published; the PostgreSQL container has no host port.
+
+Services are PostgreSQL 17 with pgvector 0.8.6 (`db`), one-shot existing Django
+migrations (`migrate`), the development server (`backend`), one ingestion worker
+and one deletion worker. Django and the workers start only after the database is
+healthy and migrations succeed. Compose loads the same `.env` for all Django
+services and overrides only `DB_HOST=db` and `DB_PORT=5432`. The backend image runs
+as a non-root user. Do not scale the ingestion worker.
+
+The database initializer enables `vector` on the **first initialization of a new
+database volume**, because the existing migrations assume it is available.
+The local PostgreSQL image uses `DB_USER` as its bootstrap database owner; this
+is a local academic setup, not a production database-role design. Production
+should separate database administration from a least-privilege application role.
+
+Named volumes `curriculumai_postgres_data` and `curriculumai_private_media`
+preserve database and private uploaded files across container recreation. Docker
+starts a separate database and media store; existing host PostgreSQL data and
+`backend/media/` are neither imported nor modified. All Django services share the
+media volume, which retains the image's non-root directory ownership on first use.
+Uploaded documents have no public serving route. Back up both volumes and keep
+the existing encryption key stable and backed up separately.
+
+Useful commands:
+
+```powershell
+docker compose exec backend python manage.py check
+docker compose exec backend python manage.py makemigrations --check --dry-run
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\dx vector"'
+docker compose exec backend python manage.py createsuperuser
+docker compose restart
+docker compose down
+docker compose up -d --build
+```
+
+`down` stops/removes containers and the network while retaining named volumes;
+never add the volume-removal flag when data must survive. Changing database
+credentials in `.env` does not change an already initialized PostgreSQL role.
+Apply credential rotations deliberately; do not discard a volume to solve an
+authentication error. The migration service normally exits with code 0. Use
+`ps -a` to see it; the other four services should remain running. Rebuild after
+source or dependency changes, since source code is copied into the image rather
+than bind-mounted. These commands can perform real operations; do not invoke QA
+or upload live sources during infrastructure-only verification.
 
 ## Clean-machine backend setup
 
@@ -150,7 +218,7 @@ students, using the existing multi-turn RAG service and encrypted persistence.
 It also rejects unusable ingestion vectors and provides safe account/QA failures
 and AI configuration validation. See the [API documentation guide](backend/docs/OPENAPI.md)
 for the HTTP contract, CSRF, throttles and retry IDs; isolated-test instructions appear above.
-Swagger, Docker and frontend have not started.
+Swagger and Docker usage are documented above; frontend implementation has not started.
 Verification: **576 tests passed** (541 existing + 35 regression tests) on a
 disposable PostgreSQL server with mocked AI calls. Django, migration drift and
 dependency checks passed; no model or migration changes were needed.
