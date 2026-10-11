@@ -1,5 +1,6 @@
-"""Provisional best-similarity evidence rule; its threshold is an evaluation parameter, not
-a truth score.
+"""Hybrid routing identity and validated legacy similarity metadata.
+
+The retained threshold no longer filters evidence or establishes answerability.
 
 Belongs to qa.
 """
@@ -9,20 +10,19 @@ import math
 from django.conf import settings
 
 DEFAULT_MIN_SIMILARITY = 0.70
-ROUTING_RULE_ID = 'best-similarity-v1'
+ROUTING_RULE_ID = 'semantic-whole-question-v1'
 
 
 @dataclass(frozen=True)
 class RoutingConfig:
-    """Validated provisional minimum cosine similarity for evidence routing.
+    """Legacy threshold retained for configuration compatibility and diagnostics.
 
-    This heuristic is calibrated later; similarity is not a factual-support probability.
+    Changing this value does not change candidate eligibility or semantic routing.
     """
     min_similarity: float = DEFAULT_MIN_SIMILARITY
 
     def __post_init__(self):
-        """Require a finite provisional similarity threshold between zero and one; this is
-        a policy parameter, not a probability.
+        """Keep legacy configuration valid without using it as an answerability gate.
         """
         try:
             valid = (type(self.min_similarity) in (int, float)
@@ -35,8 +35,7 @@ class RoutingConfig:
 
     @classmethod
     def from_settings(cls):
-        """Parse the centrally configured provisional threshold or use the documented
-        initial default.
+        """Parse the legacy environment value, preserving its documented default.
         """
         value = getattr(settings, 'ROUTING_MIN_SIMILARITY', None)
         try:

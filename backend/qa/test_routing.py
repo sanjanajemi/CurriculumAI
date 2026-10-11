@@ -50,8 +50,8 @@ class RoutingConfigurationTests(SimpleTestCase):
     cover the behaviour named by each test, including rejected failure paths.
     """
     @override_settings(ROUTING_MIN_SIMILARITY=None)
-    def test_default_is_provisional_and_centrally_defined(self):
-        """Verify default is provisional and centrally defined."""
+    def test_legacy_diagnostic_default_is_centrally_defined(self):
+        """Preserve the old setting without treating it as a support decision."""
         self.assertEqual(RoutingConfig.from_settings().min_similarity, DEFAULT_MIN_SIMILARITY)
         self.assertEqual(DEFAULT_MIN_SIMILARITY, 0.70)
 
@@ -87,8 +87,8 @@ class EvidenceRoutingTests(SimpleTestCase):
     Use isolated fixture data and mocked external dependencies. Assertions
     cover the behaviour named by each test, including rejected failure paths.
     """
-    def test_supported_question_routes_to_tier1_with_only_qualifying_evidence(self):
-        """Verify supported question routes to tier1 with only qualifying evidence."""
+    def test_success_dispatches_all_candidates_to_semantic_assessment(self):
+        """Availability permits assessment; every candidate survives regardless of score."""
         decision = route_retrieval(result(0.9, 0.6, 0.8))
         self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
         self.assertEqual(decision.tier, 1)
@@ -96,27 +96,27 @@ class EvidenceRoutingTests(SimpleTestCase):
         self.assertIsNone(decision.failure_code)
         self.assertEqual(decision.best_similarity, 0.9)
         self.assertEqual(decision.candidate_count, 3)
-        self.assertEqual([row.chunk_id for row in decision.evidence], [1, 3])
+        self.assertEqual([row.chunk_id for row in decision.evidence], [1, 2, 3])
 
-    def test_threshold_is_inclusive_and_a_lower_score_is_insufficient(self):
-        """Verify threshold is inclusive and a lower score is insufficient."""
+    def test_legacy_threshold_boundary_does_not_decide_answerability(self):
+        """Scores on either side of the old boundary reach the same assessment path."""
         threshold = DEFAULT_MIN_SIMILARITY
         self.assertEqual(route_retrieval(result(threshold)).outcome, RoutingOutcome.TIER_1)
         self.assertEqual(route_retrieval(result(math.nextafter(threshold, 0))).outcome,
-                         RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+                         RoutingOutcome.TIER_1)
 
-    def test_partially_supported_weak_chunks_do_not_sum_into_sufficiency(self):
-        """Verify partially supported weak chunks do not sum into sufficiency."""
+    def test_low_scores_do_not_prejudge_partial_support(self):
+        """The model, rather than a sum or score threshold, evaluates complete support."""
         decision = route_retrieval(result(0.69, 0.65))
-        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
-        self.assertEqual(decision.fallback_reason, FallbackReason.INSUFFICIENT_EVIDENCE)
-        self.assertEqual(decision.evidence, ())
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+        self.assertIsNone(decision.fallback_reason)
+        self.assertEqual([row.similarity for row in decision.evidence], [0.69, 0.65])
         self.assertEqual(decision.candidate_count, 2)
 
-    def test_unsupported_negative_scores_are_insufficient(self):
-        """Verify unsupported negative scores are insufficient."""
+    def test_no_unvalidated_similarity_floor_strips_usable_candidates(self):
+        """Even negative scores are ranking data, not a semantic refusal."""
         self.assertEqual(route_retrieval(result(-0.5, -1)).outcome,
-                         RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+                         RoutingOutcome.TIER_1)
 
     def test_success_without_candidates_is_insufficient(self):
         """Verify success without candidates is insufficient."""
@@ -173,13 +173,13 @@ class EvidenceRoutingTests(SimpleTestCase):
         assessment = evaluate_evidence(result(0.5, 0.95, 0.8).results)
         self.assertTrue(assessment.sufficient)
         self.assertEqual(assessment.best_similarity, 0.95)
-        self.assertEqual([row.chunk_id for row in assessment.qualifying_chunks], [2, 3])
+        self.assertEqual([row.chunk_id for row in assessment.qualifying_chunks], [1, 2, 3])
 
     @override_settings(ROUTING_MIN_SIMILARITY='0.85')
-    def test_settings_and_explicit_experiment_config_change_the_decision(self):
-        """Verify settings and explicit experiment config change the decision."""
+    def test_legacy_setting_and_override_only_change_diagnostic_metadata(self):
+        """Neither a setting nor explicit threshold may silently filter candidates."""
         evidence = result(0.8)
-        self.assertEqual(route_retrieval(evidence).outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+        self.assertEqual(route_retrieval(evidence).outcome, RoutingOutcome.TIER_1)
         decision = route_retrieval(evidence, config=RoutingConfig(min_similarity=0.75))
         self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
         self.assertEqual(decision.threshold, 0.75)
@@ -228,7 +228,7 @@ class EvidenceRoutingTests(SimpleTestCase):
 
     def test_serialized_decisions_include_distinct_fallback_reason_and_no_answer(self):
         """Verify serialized decisions include distinct fallback reason and no answer."""
-        outcomes = [route_retrieval(result(0.9)), route_retrieval(result(0.1)),
+        outcomes = [route_retrieval(result(0.9)), route_retrieval(result()),
                     route_retrieval(result(status=RetrievalStatus.DATABASE_FAILURE)),
                     route_retrieval(result(status=RetrievalStatus.EMPTY_CORPUS))]
         self.assertEqual(len({decision.outcome for decision in outcomes}), 4)
@@ -314,17 +314,17 @@ class RoutingIntegrationTests(TestCase):
         self.assertEqual(decision.evidence[0].slide_number, 4)
         self.fake.embed_batch.assert_called_once()
 
-    def test_partially_supported_question_through_pgvector_is_insufficient(self):
-        """Verify partially supported question through pgvector is insufficient."""
+    def test_low_similarity_through_pgvector_still_reaches_assessment(self):
+        """Low-scoring evidence reaches generation without a similarity support verdict."""
         chunk(source(), values=vector(0.5, math.sqrt(0.75)))
         self.assertEqual(self.route('Compare pattern matching and macros.').outcome,
-                         RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+                         RoutingOutcome.TIER_1)
 
-    def test_unsupported_question_through_pgvector_is_insufficient(self):
-        """Verify unsupported question through pgvector is insufficient."""
+    def test_negative_similarity_through_pgvector_is_left_to_semantic_assessment(self):
+        """The ranking layer does not claim to understand a question's meaning."""
         chunk(source(), values=vector(-1, 0))
         self.assertEqual(self.route('Explain bread fermentation.').outcome,
-                         RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+                         RoutingOutcome.TIER_1)
 
     def test_empty_corpus_routes_empty_without_provider_calls(self):
         """Verify empty corpus routes empty without provider calls."""
@@ -377,12 +377,12 @@ class RoutingIntegrationTests(TestCase):
         self.assertEqual(decision.failure_code, 'CONFIGURATION_ERROR')
         self.sdk.assert_not_called()
 
-    def test_live_score_threshold_override_and_retrieval_cutoff_have_distinct_effects(self):
-        """Verify live score threshold override and retrieval cutoff have distinct effects."""
+    def test_legacy_threshold_override_does_not_change_retrieval_candidates(self):
+        """An explicit retrieval cutoff still works; the legacy routing value is inert."""
         chunk(source(), values=vector(0.75, math.sqrt(1 - 0.75 ** 2)))
         self.assertEqual(self.route().outcome, RoutingOutcome.TIER_1)
         with override_settings(ROUTING_MIN_SIMILARITY='0.8'):
-            self.assertEqual(self.route().outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+            self.assertEqual(self.route().outcome, RoutingOutcome.TIER_1)
         decision = self.route(retrieval_config=RetrievalConfig(max_distance=0.1))
         self.assertEqual(decision.retrieval_status, RetrievalStatus.NO_RESULTS)
         self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)

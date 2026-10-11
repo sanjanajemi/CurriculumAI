@@ -6,6 +6,7 @@ scenarios; isolated PostgreSQL/storage is required for database tests.
 """
 
 import uuid
+from datetime import timedelta
 from unittest.mock import patch
 
 from cryptography.fernet import Fernet
@@ -371,7 +372,12 @@ class ConversationStorageTests(TestCase):
         """Verify account deletion removes encrypted history and invalidates session."""
         self.add_student()
         response = self.mutate('/api/auth/account/', {'confirm': True, 'current_password': self.password}, method='delete')
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(Conversation.objects.filter(owner_id=self.owner.pk).exists())
+        self.assertEqual(self.client.get('/api/chat/conversations/').status_code, 200)
+        from accounts.student_account import process_pending_account_deletions
+        with patch('accounts.student_account.timezone.now', return_value=timezone.now() + timedelta(minutes=2, seconds=1)):
+            self.assertEqual(process_pending_account_deletions(), (1, 0))
         self.assertFalse(Conversation.objects.filter(owner_id=self.owner.pk).exists())
         self.assertFalse(Message.objects.filter(conversation_id=self.conversation.pk).exists())
         self.assertTrue(Conversation.objects.filter(pk=self.other_chat.pk).exists())

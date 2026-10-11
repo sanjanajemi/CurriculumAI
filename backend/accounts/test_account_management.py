@@ -80,6 +80,13 @@ class PhaseFiveTestCase(TestCase):
         data.update(changes)
         return self.mutate('password-reset/confirm/', data)
 
+    def change_admin_email(self, email):
+        """Use both current-password and NEW-mailbox proof; capture only a synthetic code."""
+        self.assertEqual(self.mutate('admin/email/confirm-password/', {'current_password': self.password}).status_code, 200)
+        self.assertEqual(self.mutate('admin/email/request-code/', {'email': email}).status_code, 202)
+        code = re.search(r'\b[0-9]{6}\b', mail.outbox[-1].body).group(0)
+        return self.mutate('admin/email/verify/', {'code': code})
+
 
 class PasswordRecoveryTests(PhaseFiveTestCase):
     """Regression scenarios for Password Recovery Tests.
@@ -249,12 +256,12 @@ class AccountManagementTests(PhaseFiveTestCase):
         """Verify admin profile and phone update are self scoped without privilege fields."""
         self.client.force_login(self.admin)
         response = self.client.get('/api/auth/admin/profile/')
-        self.assertEqual(response.json(), {'email': self.admin.email, 'phone_number': ''})
+        self.assertEqual(response.json(), {'email': self.admin.email, 'phone_number': '', 'password_changed_at': None})
         response = self.mutate('admin/profile/', {
             'phone_number': '+45 12345678', 'id': self.student.pk, 'is_staff': False, 'is_superuser': False,
         }, method='patch')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(set(response.json()), {'email', 'phone_number'})
+        self.assertEqual(set(response.json()), {'email', 'phone_number', 'password_changed_at'})
         self.admin.refresh_from_db()
         self.student.refresh_from_db()
         self.assertEqual(self.admin.phone_number, '+45 12345678')
@@ -271,9 +278,7 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(self.mutate('admin/profile/', {
             'email': 'new.admin@example.com', 'current_password': 'incorrect',
         }, method='patch').status_code, 400)
-        response = self.mutate('admin/profile/', {
-            'email': ' New.Admin@EXAMPLE.COM ', 'current_password': self.password,
-        }, method='patch')
+        response = self.change_admin_email(' New.Admin@EXAMPLE.COM ')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['email'], 'new.admin@example.com')
         self.assertEqual(self.client.get('/api/auth/me/').json()['email'], 'new.admin@example.com')
@@ -318,9 +323,7 @@ class AccountManagementTests(PhaseFiveTestCase):
         """Verify admin email and password changes invalidate previous reset tokens."""
         self.client.force_login(self.admin)
         _, proof = self.issue_reset(self.admin.email)
-        self.assertEqual(self.mutate('admin/profile/', {
-            'email': 'new.admin@example.com', 'current_password': self.password,
-        }, method='patch').status_code, 200)
+        self.assertEqual(self.change_admin_email('new.admin@example.com').status_code, 200)
         self.assertEqual(self.client.get('/api/auth/password-reset/confirm/', proof).status_code, 400)
         _, next_proof = self.issue_reset('new.admin@example.com')
         self.assertEqual(self.mutate('admin/password/', {
@@ -363,7 +366,13 @@ class AccountManagementTests(PhaseFiveTestCase):
         response = self.mutate('account/', {
             'confirm': True, 'current_password': self.password, 'id': self.other.pk,
         }, method='delete')
-        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(get_user_model().objects.filter(pk=self.student.pk).exists())
+        self.assertTrue(Conversation.objects.filter(pk=conversation.pk).exists())
+        self.assertEqual(self.client.get('/api/auth/me/').status_code, 200)
+        from .student_account import process_pending_account_deletions
+        with patch('accounts.student_account.timezone.now', return_value=timezone.now() + timedelta(minutes=2, seconds=1)):
+            self.assertEqual(process_pending_account_deletions(), (1, 0))
         self.assertFalse(get_user_model().objects.filter(pk=self.student.pk).exists())
         self.assertFalse(Conversation.objects.filter(pk=conversation.pk).exists())
         self.assertFalse(Message.objects.filter(pk=message.pk).exists())

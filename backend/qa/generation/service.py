@@ -25,8 +25,10 @@ from .prompts import build_prompt, validate_response
 
 
 def _evidence(decision):
-    """Accept only a consistent Tier 1 decision and revalidate copied qualifying chunk IDs,
-    scores and uniqueness.
+    """Revalidate all assessment candidates, IDs, scores and uniqueness.
+
+    evaluate_evidence validates availability without filtering by the retained
+    threshold. Low-scoring candidates must survive this second validation too.
     """
     if (not isinstance(decision, RoutingDecision) or decision.outcome != RoutingOutcome.TIER_1
             or decision.tier != 1 or decision.fallback_reason is not None
@@ -98,7 +100,7 @@ def _latest_question(user, conversation_id, question, *, lock=False):
 
 def generate_tier1(question, decision, *, provider=None, user=None, conversation_id=None,
                    context=None, expected_student_message_id=None):
-    """Generate from a TIER_1 decision; never retrieve again or attempt Tier 2.
+    """Assess complete evidence support and generate in one call; never attempt Tier 2.
     
     Guests receive an in-memory result. Authenticated students must first append
     the question with the existing chat service to their own conversation. Only
@@ -108,7 +110,7 @@ def generate_tier1(question, decision, *, provider=None, user=None, conversation
 
     Args:
         question: Current student question, separate from reference history.
-        decision: Tier 1 route containing actual retrieved course chunks.
+        decision: Tier-1 assessment route containing actual retrieved candidates.
         provider: Optional adapter; production uses the OpenAI adapter.
         user, conversation_id: Owner context for encrypted persistence, omitted
             for an in-memory guest answer.

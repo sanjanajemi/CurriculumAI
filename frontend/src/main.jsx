@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/auth.css';
 import './styles/chat.css';
 import './styles/admin.css';
+import './styles/account.css';
 import App from './App';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
 

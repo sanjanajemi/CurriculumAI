@@ -32,7 +32,7 @@ function WebsiteSourceForm({ onSubmitted }) {
 export default function UploadPanel({ queue, onClose, onSubmitted, suspended = false }) {
   const [dragging, setDragging] = useState(false);
   return <Dialog title="Add knowledge sources" className="admin-upload-dialog" onClose={onClose} suspended={suspended}>
-    <p className="admin-dialog-intro">Add course materials for students to learn from. Each source is submitted separately.</p>
+    <p className="admin-dialog-intro">Add course materials for users to learn from. Each source is submitted separately.</p>
     <section aria-labelledby="file-upload-title"><h3 id="file-upload-title"><FileUp size={18} aria-hidden="true" />Upload documents</h3>
       <div className={`admin-dropzone ${dragging ? 'dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); queue.add(event.dataTransfer.files); }}>
         <UploadCloud size={32} aria-hidden="true" /><strong>Course materials, ready to share</strong><span>PDF, PowerPoint (.pptx) or Word (.docx) · Up to 100 MB each</span>

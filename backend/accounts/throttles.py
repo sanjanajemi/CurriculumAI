@@ -97,3 +97,23 @@ class AccountMutationThrottle(RegistrationRequestThrottle):
         if request.method in ('GET', 'HEAD', 'OPTIONS'):
             return None
         return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
+
+
+class PasswordChangeCodeThrottle(AccountMutationThrottle):
+    """Limit mailbox sends per authenticated account, in addition to resend cooldown."""
+    scope = 'account_password_code'
+    rate = '10/hour'
+
+
+class AdminEmailCodeThrottle(AccountMutationThrottle):
+    """Limit replacement-mailbox sends per administrator alongside the durable cooldown."""
+    scope = 'admin_email_code'
+    rate = '10/hour'
+
+
+class StudentEmailCodeThrottle(PasswordChangeCodeThrottle):
+    """Reuse the existing student verification send budget for replacement email proof.
+
+    Keeping its account-scoped cache key preserves the budget during deployment.
+    The retired password-code endpoint cannot send mail or bypass password checks.
+    """

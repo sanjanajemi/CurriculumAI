@@ -94,6 +94,8 @@ test('registration requests email, verifies six digits, creates account and redi
   await page.getByLabel('Confirm password', { exact: true }).fill('synthetic-password-only');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.getByRole('heading', { name: 'Ask about your programming course.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reload CurriculumAI' })).toHaveCount(0);
   const posts = state.calls.filter((call) => call.method === 'POST');
   expect(posts.map((call) => call.path)).toEqual(['/api/auth/register/request-code/', '/api/auth/register/verify-code/', '/api/auth/register/complete/']);
   expect(posts[1].body).toEqual({ email: 'student@example.com', code: '654321' });

@@ -17,14 +17,14 @@ export const sampleSources = () => [
 ];
 const pageOf = (items, page, path) => ({ count: items.length, next: page * 50 < items.length ? `http://localhost:8000${path}?page=${page + 1}` : null, previous: page > 1 ? `http://localhost:8000${path}?page=${page - 1}` : null, results: items.slice((page - 1) * 50, page * 50) });
 export async function adminBackend(page, options = {}) {
-  const state = { user: options.user === undefined ? administrator : options.user, sources: options.sources ?? sampleSources(), users: options.users ?? [{ email: 'student.alpha@example.com', status: 'Active' }, { email: 'student.beta@example.com', status: 'Inactive' }], profile: { email: administrator.email, phone_number: '+45 1234 5678' }, calls: [], csrf: 0 };
+  const state = { user: options.user === undefined ? administrator : options.user, sources: options.sources ?? sampleSources(), users: options.users ?? [{ email: 'student.alpha@example.com', status: 'Active' }, { email: 'student.beta@example.com', status: 'Inactive' }], profile: { email: administrator.email, phone_number: '+45 1234 5678', password_changed_at: null, ...options.profile }, calls: [], csrf: 0 };
   await page.addInitScript(() => sessionStorage.setItem('curriculumai.startup-seen', '1'));
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const request = route.request(); const url = new URL(request.url()); const path = url.pathname; const method = request.method();
     const multipart = request.headers()['content-type']?.startsWith('multipart/form-data');
     state.calls.push({ path, method, body: multipart ? null : request.postDataJSON(), headers: request.headers() });
     const custom = await options.handler?.({ request, state, url });
-    if (custom) return route.fulfill({ status: custom.status ?? 200, contentType: 'application/json', ...(custom.status === 204 ? {} : { body: JSON.stringify(custom.body ?? {}) }) });
+    if (custom) return route.fulfill({ status: custom.status ?? 200, contentType: 'application/json', headers: custom.headers, ...(custom.status === 204 ? {} : { body: JSON.stringify(custom.body ?? {}) }) });
     let body; let status = 200;
     if (path === '/api/auth/me/') { status = state.user ? 200 : 403; body = state.user ?? {}; }
     else if (path === '/api/auth/csrf/') body = { csrfToken: `synthetic-admin-${++state.csrf}` };
@@ -32,7 +32,16 @@ export async function adminBackend(page, options = {}) {
     else if (path === '/api/auth/admin/profile/') {
       if (method === 'PATCH') { const { email, phone_number } = request.postDataJSON(); state.profile = { email, phone_number }; state.user = { ...state.user, email }; }
       body = state.profile;
-    } else if (path === '/api/auth/admin/password/') body = { detail: 'Password changed.' };
+    } else if (path === '/api/auth/admin/password/') { state.profile.password_changed_at = '2026-10-09T14:32:00Z'; body = { detail: 'Password changed.' }; }
+    else if (path === '/api/auth/admin/email/confirm-password/') { state.emailConfirmed = true; body = { detail: 'Password confirmed.' }; }
+    else if (path === '/api/auth/admin/email/request-code/') {
+      if (!state.emailConfirmed) { status = 409; body = {}; }
+      else { state.newEmail = request.postDataJSON().email.trim().toLowerCase(); status = 202; body = { detail: 'Code sent.', server_time: new Date().toISOString(), resend_after: new Date(Date.now() + 60000).toISOString(), expires_at: new Date(Date.now() + 600000).toISOString() }; }
+    }
+    else if (path === '/api/auth/admin/email/verify/') {
+      if (!state.emailConfirmed || !state.newEmail) { status = 409; body = {}; }
+      else { state.profile.email = state.newEmail; state.user = { ...state.user, email: state.newEmail }; state.emailConfirmed = false; state.newEmail = null; body = state.profile; }
+    }
     else if (path === '/api/auth/admin/users/') body = pageOf(state.users, Number(url.searchParams.get('page') || 1), path);
     else if (path === '/api/knowledge/sources/') body = pageOf(state.sources, Number(url.searchParams.get('page') || 1), path);
     else if (path === '/api/chat/conversations/' && state.user?.role === 'student') body = { count: 0, next: null, previous: null, results: [] };

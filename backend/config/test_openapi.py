@@ -65,7 +65,7 @@ class OpenAPITests(SimpleTestCase):
                             expected.add((path, method))
         visit(get_resolver().url_patterns)
         self.assertEqual(documented, expected)
-        self.assertEqual(len(documented), 30)
+        self.assertEqual(len(documented), 41)
 
     def test_all_operations_have_role_and_unique_identifier(self):
         """Role information is explicit; operation identifiers are stable and unique."""
@@ -130,7 +130,7 @@ class OpenAPITests(SimpleTestCase):
             for field_name, field in schema.get('properties', {}).items():
                 self.assertNotIn('ciphertext', field_name)
                 self.assertNotIn(field_name, ('api_key', 'encryption_key', 'file_path'))
-                if 'password' in field_name:
+                if field_name in ('password', 'password_confirm', 'current_password'):
                     self.assertTrue(field['writeOnly'], (name, field_name))
                     self.assertEqual(field['format'], 'password')
 

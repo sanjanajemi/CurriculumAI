@@ -224,7 +224,8 @@ OPENAI_CHAT_MODEL = os.environ.get('OPENAI_CHAT_MODEL', '')
 RETRIEVAL_TOP_K = os.environ.get('RETRIEVAL_TOP_K')
 RETRIEVAL_MAX_DISTANCE = os.environ.get('RETRIEVAL_MAX_DISTANCE', '')
 
-# Provisional evidence threshold, validated centrally by qa.routing_config.
+# Legacy diagnostic threshold, validated by qa.routing_config for compatibility.
+# All usable top-k candidates reach the model's whole-question support decision.
 ROUTING_MIN_SIMILARITY = os.environ.get('ROUTING_MIN_SIMILARITY')
 
 # Bounded multi-turn excerpts. Parsed and validated centrally by qa.context_config.

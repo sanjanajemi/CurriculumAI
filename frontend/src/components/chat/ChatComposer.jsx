@@ -12,7 +12,7 @@ export default function ChatComposer({ value, onChange, onSend, pending, disable
   const overLimit = byteLength(value) > QUESTION_BYTES;
   return <div className="composer-area"><form className={`chat-composer ${error || overLimit ? 'composer-invalid' : ''}`} onSubmit={(event) => { event.preventDefault(); if (!disabled && !pending) onSend(); }}>
     <label className="sr-only" htmlFor="chat-question">Your programming question</label>
-    <textarea ref={input} id="chat-question" rows={1} value={value} placeholder="Ask a programming question…" disabled={disabled} readOnly={pending} aria-invalid={Boolean(error || overLimit)} aria-describedby="composer-help composer-error"
+    <textarea ref={input} id="chat-question" rows={1} value={value} placeholder="Ask a question…" disabled={disabled} readOnly={pending} aria-invalid={Boolean(error || overLimit)} aria-describedby="composer-help composer-error"
       onChange={(event) => onChange(event.target.value)} onKeyDown={(event) => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (!disabled && !pending) onSend(); }
       }} />

@@ -111,8 +111,10 @@ class AnswerAPITests(TestCase):
         self.assertFalse(Message.objects.exists())
 
     def test_insufficient_evidence_is_distinct_from_retrieval_failure(self):
-        """Weak course evidence and technical failure keep distinct HTTP explanations."""
+        """Semantic refusal and technical retrieval failure keep distinct HTTP notices."""
         chunk(source(), values=vector(0, 1))
+        self.grounded.generate.return_value = {'supported': False, 'answer': 'Not covered.',
+                                              'citations': []}
         weak = self.ask().json()
         self.assertEqual(weak['fallback_reason'], 'INSUFFICIENT_EVIDENCE')
         self.assertEqual(weak['notice'], NOTICES[FallbackReason.INSUFFICIENT_EVIDENCE])

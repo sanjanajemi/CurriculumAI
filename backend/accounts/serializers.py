@@ -159,27 +159,35 @@ class AdminProfileSerializer(serializers.ModelSerializer):
         of the application contract.
         """
         model = get_user_model()
-        fields = ('email', 'phone_number')
+        fields = ('email', 'phone_number', 'password_changed_at')
         read_only_fields = fields
 
 
-class AdminProfileUpdateSerializer(RegistrationEmailSerializer):
+class AdminProfileUpdateSerializer(serializers.Serializer):
     """Explicit API field contract for Admin Profile Update.
 
     Declared fields limit accepted or returned data; service logic enforces the business
     operation.
     """
-    email = serializers.EmailField(max_length=254, required=False)
     phone_number = serializers.CharField(max_length=32, allow_blank=True, required=False)
-    current_password = serializers.CharField(
-        write_only=True, trim_whitespace=False, max_length=1024, required=False,
-    )
 
     def validate(self, attrs):
-        """Reject empty profile mutations that supply neither an email nor a phone number."""
+        """Block the old email-update bypass while retaining backend phone support."""
+        if 'email' in self.initial_data:
+            raise serializers.ValidationError({'email': 'Use Change email address to verify your new email first.'})
         if not {'email', 'phone_number'}.intersection(attrs):
-            raise serializers.ValidationError('Provide email or phone_number to update.')
+            raise serializers.ValidationError('Provide phone_number to update.')
         return attrs
+
+
+class AdminCurrentPasswordSerializer(serializers.Serializer):
+    """Password proof is input-only; the server establishes a bounded session grant."""
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
+
+
+class AdminEmailCodeSerializer(serializers.Serializer):
+    """Recipient comes from the password-confirmed challenge, never this request."""
+    code = serializers.RegexField(r'\A[0-9]{6}\Z', trim_whitespace=False, write_only=True)
 
 
 class StudentStatusSerializer(serializers.ModelSerializer):
@@ -197,3 +205,41 @@ class StudentStatusSerializer(serializers.ModelSerializer):
         model = get_user_model()
         fields = ('email', 'status')
         read_only_fields = fields
+
+
+class StudentEmailUpdateSerializer(RegistrationEmailSerializer):
+    """Compatibility input for the blocked legacy password-only email endpoint."""
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
+
+    def validate(self, attrs):
+        """A valid-looking legacy request still cannot skip new-mailbox verification."""
+        raise serializers.ValidationError({'email': 'Use Change email address to verify your new email first.'})
+
+
+class StudentPasswordChangeSerializer(PasswordPairSerializer):
+    """Authenticated password changes require current-password proof, never an email code."""
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
+
+
+class StudentAccountSerializer(serializers.Serializer):
+    """Safe owner profile with authoritative server timing for the undo countdown."""
+    email = serializers.EmailField()
+    password_changed_at = serializers.DateTimeField(allow_null=True, read_only=True)
+    deletion_requested_at = serializers.DateTimeField(allow_null=True)
+    delete_after = serializers.DateTimeField(allow_null=True)
+    can_undo = serializers.BooleanField()
+    server_time = serializers.DateTimeField()
+
+
+class PasswordCodeReceiptSerializer(serializers.Serializer):
+    """Receipt contains timing only; neither the code nor its hash is returned."""
+    detail = serializers.CharField()
+    resend_after = serializers.DateTimeField()
+    expires_at = serializers.DateTimeField()
+    server_time = serializers.DateTimeField()
+
+
+class StudentPasswordChangedSerializer(serializers.Serializer):
+    """Return the committed owner snapshot so the UI need not replay after a failed read."""
+    detail = serializers.CharField()
+    account = StudentAccountSerializer(read_only=True)

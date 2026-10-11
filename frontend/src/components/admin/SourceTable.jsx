@@ -1,4 +1,4 @@
-/** Source actions are lifecycle-aware; aggregate usage never identifies a student. */
+/** Source actions are lifecycle-aware; aggregate usage never identifies a user. */
 import { FileText, Globe, ArrowUpRight, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import SourceStatusBadge from './SourceStatusBadge';
@@ -19,7 +19,7 @@ export default function SourceTable({ sources, onDetails, onDelete, onRetry, onU
   return <div className="admin-table-wrap"><table className="admin-table source-table"><caption className="sr-only">Knowledge sources and aggregate course usage</caption><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Course usage</th><th scope="col">Actions</th></tr></thead><tbody>{sources.map((source) => <tr key={source.id}>
     <td data-label="Source"><div className="admin-source-name"><span className="admin-file-icon">{source.source_type === 'WEBSITE' ? <Globe size={21} aria-hidden="true" /> : <FileText size={21} aria-hidden="true" />}</span><div><button className="admin-source-link" onClick={() => onDetails(source)}>{sourceName(source)}</button><span className="admin-source-type">{source.source_type === 'WEBSITE' ? 'Website' : source.source_type}</span></div></div></td>
     <td data-label="Status"><SourceStatusBadge status={source.status} />{source.status === 'PROCESSING' && <small className="admin-stage-label">{stageLabel(source.current_stage) || 'Preparing source'}</small>}{source.status === 'FAILED' && <small className="admin-stage-label">{stageLabel(source.failed_stage) || 'Processing stopped'}</small>}{source.status === 'PENDING_DELETION' && <UndoDeletion source={source} onUndo={onUndo} busy={busyId === source.id} />}</td>
-    <td data-label="Course usage"><div className="admin-usage"><span><strong>{source.distinct_user_count ?? '—'}</strong> students</span><span><strong>{source.conversation_count ?? '—'}</strong> conversations</span></div></td>
+    <td data-label="Course usage"><div className="admin-usage"><span><strong>{source.distinct_user_count ?? '—'}</strong> users</span><span><strong>{source.conversation_count ?? '—'}</strong> conversations</span></div></td>
     <td data-label="Actions"><div className="admin-row-actions"><button className="icon-button" aria-label={`View ${sourceName(source)}`} onClick={() => onDetails(source)}><ArrowUpRight size={18} /></button>{source.status === 'FAILED' && <button className="icon-button" aria-label={`Retry ${sourceName(source)}`} disabled={busyId === source.id} onClick={() => onRetry(source)}><RotateCcw size={18} /></button>}{source.status !== 'PENDING_DELETION' && <button className="icon-button admin-delete" aria-label={`Delete ${sourceName(source)}`} disabled={busyId === source.id} onClick={() => onDelete(source)}><Trash2 size={17} /></button>}</div></td>
   </tr>)}</tbody></table></div>;
 }

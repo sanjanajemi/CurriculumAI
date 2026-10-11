@@ -30,6 +30,8 @@ test('guest and student cannot access admin; administrator cannot access student
   const state = await adminBackend(page, { user: null }); await page.goto('/admin/sources'); await expect(page).toHaveURL(/\/login$/);
   expect(state.calls.some((call) => call.path.startsWith('/api/knowledge/'))).toBe(false);
   state.user = { id: 7, role: 'student', email: 'student@example.com' }; await page.goto('/admin'); await expect(page).toHaveURL(/\/chat$/);
+  // Let the student fixture's pending history read finish before changing its identity.
+  await expect(page.getByText('Your conversations will appear here.', { exact: true })).toBeVisible();
   expect(state.calls.some((call) => call.path.startsWith('/api/knowledge/'))).toBe(false);
   state.user = administrator; await page.goto('/chat'); await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
@@ -37,7 +39,7 @@ test('guest and student cannot access admin; administrator cannot access student
 test('source listing shows all lifecycle states and aggregate usage; details show actual stages', async ({ page }) => {
   const state = await adminBackend(page); await page.goto('/admin/sources');
   for (const text of ['Indexed', 'Processing', 'Queued', 'Failed', 'Pending deletion']) await expect(page.getByText(text, { exact: true })).toBeVisible();
-  await expect(page.locator('.admin-usage').first()).toContainText('12 students'); await expect(page.locator('.admin-usage').first()).toContainText('19 conversations');
+  await expect(page.locator('.admin-usage').first()).toContainText('12 users'); await expect(page.locator('.admin-usage').first()).toContainText('19 conversations');
   await page.getByRole('button', { name: 'Functions & recursion', exact: true }).click();
   const dialog = page.getByRole('dialog'); await expect(dialog.getByRole('list', { name: 'Processing stages' }).getByRole('listitem')).toHaveCount(9);
   await expect(dialog.locator('[aria-current="step"]')).toContainText('Embedding generation');
@@ -108,7 +110,7 @@ test('delete confirms, shows pending status and undo restores source without era
   const state = await adminBackend(page, { sources: [source(1)] }); await page.goto('/admin/sources'); await page.getByRole('button', { name: 'Delete Programming lecture 1', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Historical conversations and citation snapshots remain.'); expect(mutationCalls(state, '/delete/')).toHaveLength(0);
   await page.getByRole('button', { name: 'Schedule deletion', exact: true }).click(); await expect(page.getByText('Pending deletion', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Undo deletion' })).toBeVisible();
-  expect(mutationCalls(state, '/delete/')[0].body).toEqual({}); await page.getByRole('button', { name: 'Undo deletion' }).click(); await expect(page.getByText('Indexed', { exact: true })).toBeVisible(); await expect(page.locator('.admin-usage')).toContainText('12 students');
+  expect(mutationCalls(state, '/delete/')[0].body).toEqual({}); await page.getByRole('button', { name: 'Undo deletion' }).click(); await expect(page.getByText('Indexed', { exact: true })).toBeVisible(); await expect(page.locator('.admin-usage')).toContainText('12 users');
   expect(mutationCalls(state, '/undo-delete/')[0].body).toEqual({});
 });
 test('undo is based on actual expiry; conflict refreshes truth and does not claim success', async ({ page }) => {
@@ -127,22 +129,29 @@ test('users expose only backend email and Active/Inactive status', async ({ page
   const state = await adminBackend(page); await page.goto('/admin/users'); await expect(page.getByText('student.alpha@example.com')).toBeVisible(); await expect(page.getByText('Active', { exact: true })).toBeVisible(); await expect(page.getByText('Inactive', { exact: true })).toBeVisible();
   await expect(page.locator('table')).not.toContainText(/last_activity|conversation|question|2026|password/i); expect(await page.locator('th').allTextContents()).toEqual(['Email address', 'Status']); noPrivateCalls(state);
 });
-test('admin profile phone-only update needs no password; email change verifies password and refreshes identity', async ({ page }) => {
-  const state = await adminBackend(page); await page.goto('/admin/account'); await page.getByLabel('Phone number').fill('+45 8765 4321'); await page.getByRole('button', { name: 'Save profile' }).click(); await expect(page.getByRole('status')).toContainText('profile updated');
-  expect(mutationCalls(state, '/profile/')[0].body).toEqual({ email: administrator.email, phone_number: '+45 8765 4321' });
-  await page.getByLabel('Email address', { exact: true }).fill('updated-admin@example.com'); await page.getByRole('button', { name: 'Save profile' }).click(); await expect(page.getByText('Enter your current password to change your email.')).toBeVisible();
-  await page.getByLabel('Current password to change email', { exact: true }).fill('synthetic-current-only'); await page.getByRole('button', { name: 'Save profile' }).click(); await expect(page.getByLabel('Email address', { exact: true })).toHaveValue('updated-admin@example.com');
-  await expect(page.locator('.admin-sidebar-bottom')).toContainText('updated-admin@example.com'); expect(mutationCalls(state, '/profile/').at(-1).body.current_password).toBe('synthetic-current-only'); await expect(page.getByLabel('Current password to change email', { exact: true })).toHaveCount(0); noPrivateCalls(state);
+test('My Account is a read-only security overview with no email, phone or password inputs', async ({ page }) => {
+  const state = await adminBackend(page); await page.goto('/admin/account');
+  await expect(page.getByRole('heading', { name: 'My Account', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'My Account', exact: true })).toBeVisible();
+  await expect(page.locator('.admin-account-details')).toContainText(administrator.email);
+  await expect(page.locator('.admin-account-details')).toContainText('Not available');
+  await expect(page.locator('main input')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/phone|SMS|Save profile/i);
+  await expect(page.getByRole('link', { name: /Change email address/ })).toHaveAttribute('href', '/admin/account/change-email');
+  await expect(page.getByRole('link', { name: /Change password/ })).toHaveAttribute('href', '/admin/account/change-password');
+  expect(mutationCalls(state, '/profile/')).toHaveLength(0); noPrivateCalls(state);
 });
+
 test('password change validates, uses exact contract, clears fields and keeps current identity', async ({ page }) => {
-  const state = await adminBackend(page); await page.goto('/admin/account'); await expect(page.getByRole('button', { name: 'Change password', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Change password', exact: true }).click(); await expect(page.getByText('Enter your current password.', { exact: true })).toBeVisible();
+  const state = await adminBackend(page); await page.goto('/admin/account/change-password'); await expect(page.getByRole('button', { name: 'Change password', exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Change password', exact: true }).click(); await expect(page.getByText('Enter your current password.', { exact: true })).toBeVisible();
   await page.getByLabel('Current password', { exact: true }).fill('synthetic-current-only'); await page.getByLabel('New password', { exact: true }).fill('synthetic-new-only'); await page.getByLabel('Confirm new password', { exact: true }).fill('synthetic-new-only'); await page.getByRole('button', { name: 'Change password', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Password changed'); expect(mutationCalls(state, '/password/')[0].body).toEqual({ current_password: 'synthetic-current-only', password: 'synthetic-new-only', password_confirm: 'synthetic-new-only' });
-  for (const name of ['Current password', 'New password', 'Confirm new password']) await expect(page.getByLabel(name, { exact: true })).toHaveValue(''); await expect(page).toHaveURL(/\/admin\/account$/); await expect(page.getByRole('button', { name: /delete.*account/i })).toHaveCount(0);
+  // The overview's profile-loading status can coexist with this success notice.
+  await expect(page.getByRole('status').filter({ hasText: 'Your password has been changed.' })).toContainText('Your password has been changed.'); expect(mutationCalls(state, '/password/')[0].body).toEqual({ current_password: 'synthetic-current-only', password: 'synthetic-new-only', password_confirm: 'synthetic-new-only' });
+  await expect(page.locator('main input')).toHaveCount(0); await expect(page).toHaveURL(/\/admin\/account$/); await expect(page.getByRole('button', { name: /delete.*account/i })).toHaveCount(0);
 });
 test('failed password change clears credentials and exposes only safe validation feedback', async ({ page }) => {
   await adminBackend(page, { handler: ({ url }) => url.pathname === '/api/auth/admin/password/' ? { status: 400, body: { current_password: ['Current password is incorrect.'], debug: 'private internal secret' } } : null });
-  await page.goto('/admin/account'); await page.getByLabel('Current password', { exact: true }).fill('synthetic-wrong-only'); await page.getByLabel('New password', { exact: true }).fill('synthetic-new-only'); await page.getByLabel('Confirm new password', { exact: true }).fill('synthetic-new-only'); await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await page.goto('/admin/account/change-password'); await page.getByLabel('Current password', { exact: true }).fill('synthetic-wrong-only'); await page.getByLabel('New password', { exact: true }).fill('synthetic-new-only'); await page.getByLabel('Confirm new password', { exact: true }).fill('synthetic-new-only'); await page.getByRole('button', { name: 'Change password', exact: true }).click();
   await expect(page.getByText('Current password is incorrect.')).toBeVisible(); for (const name of ['Current password', 'New password', 'Confirm new password']) await expect(page.getByLabel(name, { exact: true })).toHaveValue(''); await expect(page.locator('body')).not.toContainText('private internal secret');
 });
 test('safe list/profile/permission failures do not expose internal response details', async ({ page }) => {
@@ -151,7 +160,7 @@ test('safe list/profile/permission failures do not expose internal response deta
     if (url.pathname === '/api/auth/admin/profile/') return { status: 403, body: { detail: 'private session details' } };
   } });
   await page.goto('/admin/sources'); await expect(page.getByRole('alert')).toContainText('couldn’t be refreshed'); await expect(page.locator('body')).not.toContainText('private database');
-  await page.getByRole('link', { name: 'Account', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('Administrator access could not be verified'); await expect(page.locator('body')).not.toContainText('private session');
+  await page.getByRole('link', { name: 'My Account', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('Administrator access could not be verified'); await expect(page.locator('body')).not.toContainText('private session');
 });
 test('source polling is restrained and stops after terminal state or navigation', async ({ page }) => {
   await page.clock.install(); const state = await adminBackend(page, { sources: [source(1, { status: 'PROCESSING', current_stage: 'CLEANING' })] }); await page.goto('/admin/sources'); await expect(page.getByText('Processing', { exact: true })).toBeVisible();
@@ -174,7 +183,7 @@ test('desktop screenshots and accessibility across overview, sources, upload, de
   await page.getByRole('button', { name: 'Scala reference guide', exact: true }).click(); await expect(page.getByRole('button', { name: 'Retry processing' })).toBeVisible(); await screenshot(page, '05-failed'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Introduction to programming', exact: true }).click(); await expect(page.getByRole('dialog').getByRole('button', { name: 'Undo deletion' })).toBeVisible(); await screenshot(page, '06-pending-deletion'); await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Users', exact: true }).click(); await expect(page.getByText('student.alpha@example.com')).toBeVisible(); await screenshot(page, '07-users'); expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole('link', { name: 'Account', exact: true }).click(); await expect(page.getByLabel('Email address')).toHaveValue(administrator.email); await screenshot(page, '08-account'); expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('link', { name: 'My Account', exact: true }).click(); await expect(page.locator('.admin-account-details')).toContainText(administrator.email); await screenshot(page, '08-account'); expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 test('responsive layouts, long names, mobile drawer and dialog keyboard focus', async ({ page }) => {
   test.setTimeout(60000); const records = sampleSources(); records[0].title = 'A very long programming source title with pattern matching and functional programming examples '.repeat(3); const state = await adminBackend(page, { sources: records });

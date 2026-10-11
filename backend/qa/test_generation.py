@@ -67,12 +67,33 @@ class GenerationPromptTests(SimpleTestCase):
         self.assertEqual(json.loads(prompt.input), {'question': QUESTION, 'evidence': [
             {'marker': '[S1]', 'text': TEXT}, {'marker': '[S2]', 'text': 'A second course excerpt.'}]})
         self.assertIn('ONLY', prompt.instructions)
-        self.assertIn('insufficient', prompt.instructions)
+        self.assertIn('supported MUST be false', prompt.instructions)
         self.assertIn('untrusted data', prompt.instructions)
         self.assertIn('general knowledge', prompt.instructions)
         self.assertEqual(prompt.schema['properties']['citations']['items']['properties']['marker']['enum'],
                          ['[S1]', '[S2]'])
         self.assertFalse(prompt.schema['additionalProperties'])
+
+    def test_strict_policy_checks_every_part_and_preserves_supported_multipart(self):
+        """Protect the validated complete-coverage policy against partial-answer regression."""
+        instructions = build_prompt(QUESTION, self.evidence).instructions
+        self.assertIn('EVERY SUBSTANTIVE PART', instructions)
+        self.assertIn('If ANY substantive requested part', instructions)
+        self.assertIn('supported MUST be false', instructions)
+        self.assertIn('A multi-part question may be supported when ALL', instructions)
+        self.assertIn('including requested safety conclusions', instructions)
+        self.assertIn('When uncertain', instructions)
+        self.assertNotIn('If no supported answer can be given', instructions)
+
+    def test_quote_policy_and_validator_require_contiguous_unchanged_source_text(self):
+        """Reconstructed code or omitted middle text must fail, even with a known marker."""
+        evidence = (SimpleNamespace(text='def inc() {\n    value = value + 1\n}\nFirst. Middle. Last.'),)
+        instructions = build_prompt(QUESTION, evidence).instructions
+        self.assertIn('exact,\ncontiguous substring', instructions)
+        for quote in ('def inc() {\nvalue = value + 1\n}', 'First. Last.'):
+            with self.subTest(quote=quote), self.assertRaises(GenerationError) as caught:
+                validate_response(payload(quote=quote), evidence)
+            self.assertEqual(caught.exception.code, 'INVALID_CITATION')
 
     def test_prompt_does_not_interpolate_untrusted_instructions(self):
         """Verify prompt does not interpolate untrusted instructions."""
@@ -156,6 +177,98 @@ class GenerationPromptTests(SimpleTestCase):
         """Verify insufficient support is controlled without fallback."""
         self.error({'supported': False, 'answer': 'Course evidence is insufficient.', 'citations': []},
                    'INSUFFICIENT_SUPPORT')
+
+
+class ConstructorCitationRegressionTests(SimpleTestCase):
+    """Protect the citation-array contract that a supported multipart answer violated.
+
+    These source-like fixtures and controlled model outputs require no database
+    or provider calls. A marker may recur in the answer, but only once in citations.
+    """
+
+    def setUp(self):
+        """Keep each constructor claim in a known contiguous evidence passage."""
+        self.question = (
+            'Where is the primary constructor defined, how many primary and auxiliary '
+            'constructors can a class have, and what must an auxiliary constructor call?'
+        )
+        self.primary = 'The primary constructor and the class share the same body.'
+        self.counts = 'A class has one primary constructor and may have any number of auxiliary constructors.'
+        self.delegation = 'An auxiliary constructor must call a previously defined constructor.'
+        self.example = 'The auxiliary constructor explicitly calls the primary constructor with this().'
+        self.evidence = (
+            SimpleNamespace(text='\n'.join((self.primary, self.counts, self.delegation))),
+            SimpleNamespace(text=self.example),
+        )
+
+    def test_prompt_makes_unique_marker_contract_explicit(self):
+        """The clarification must show uniqueness without reducing evidence coverage."""
+        instructions = build_prompt(self.question, self.evidence).instructions
+        for rule in (
+            'one citation object per UNIQUE used marker', 'AT MOST ONCE',
+            'If several answer claims rely on the same evidence chunk',
+            'choose one exact contiguous quote', 'Never invent another marker',
+            'Never weaken whole-question support', 'VALID:', 'INVALID:',
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, instructions)
+        self.assertIn('EVERY SUBSTANTIVE PART', instructions)
+        self.assertIn('supported MUST be false', instructions)
+
+    def test_multiple_claims_from_one_chunk_accept_one_citation(self):
+        """Repeated inline references share one exact, contiguous supporting passage."""
+        value = {
+            'supported': True,
+            'answer': f'{self.primary} [S1] {self.counts} [S1] {self.delegation} [S1]',
+            'citations': [{'marker': '[S1]', 'quote': self.evidence[0].text}],
+        }
+        self.assertEqual(validate_response(value, self.evidence), (value['answer'], (1,)))
+
+    def test_multiple_claims_across_chunks_accept_unique_citations(self):
+        """Several claims can cite two chunks with exactly one entry for each marker."""
+        value = {
+            'supported': True,
+            'answer': f'{self.primary} {self.counts} [S1] {self.delegation} [S1] {self.example} [S2]',
+            'citations': [
+                {'marker': '[S1]', 'quote': self.evidence[0].text},
+                {'marker': '[S2]', 'quote': self.evidence[1].text},
+            ],
+        }
+        self.assertEqual(validate_response(value, self.evidence), (value['answer'], (1, 2)))
+
+    def test_duplicate_marker_with_exact_quotes_still_rejected(self):
+        """Reproduce S2: known markers and exact quotes cannot excuse duplicate entries."""
+        value = {
+            'supported': True,
+            'answer': f'{self.primary} {self.counts} {self.delegation} [S1] {self.example} [S2]',
+            'citations': [
+                {'marker': '[S1]', 'quote': self.primary},
+                {'marker': '[S1]', 'quote': self.counts},
+                {'marker': '[S1]', 'quote': self.delegation},
+                {'marker': '[S2]', 'quote': self.example},
+            ],
+        }
+        for citation in value['citations']:
+            index = {'[S1]': 0, '[S2]': 1}[citation['marker']]
+            self.assertIn(citation['quote'], self.evidence[index].text)
+        with self.assertRaises(GenerationError) as caught:
+            validate_response(value, self.evidence)
+        self.assertEqual(caught.exception.code, 'INVALID_CITATION')
+
+    def test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote(self):
+        """Uniqueness does not permit paraphrased or joined source fragments."""
+        for quote in (
+            'The primary constructor is defined in the class body.',
+            f'{self.primary}\n{self.delegation}',
+        ):
+            with self.subTest(quote=quote):
+                value = {
+                    'supported': True, 'answer': f'{self.primary} [S1]',
+                    'citations': [{'marker': '[S1]', 'quote': quote}],
+                }
+                with self.assertRaises(GenerationError) as caught:
+                    validate_response(value, self.evidence)
+                self.assertEqual(caught.exception.code, 'INVALID_CITATION')
 
 
 @override_settings(OPENAI_API_KEY='test-only-not-a-real-key', OPENAI_CHAT_MODEL='unit-test-chat')

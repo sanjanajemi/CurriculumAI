@@ -1,8 +1,44 @@
 /** Full-system UI regressions use synthetic API responses; no live credentials or AI calls. */
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chatBackend, citation, conversation, storedMessage, tier1 } from './chat-fixtures';
+import { chatBackend, citation, conversation, storedMessage, student, tier1 } from './chat-fixtures';
 import { adminBackend, source } from './admin-fixtures';
+
+test('verified registration opens the dashboard even when an old deferred chat bundle is unavailable', async ({ page }) => {
+  const errors = [];
+  let documents = 0;
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1; });
+  const state = await chatBackend(page, { user: null, handler: ({ url, state }) => {
+    if (url.pathname === '/api/auth/register/request-code/') return { status: 202 };
+    if (url.pathname === '/api/auth/register/verify-code/') return { body: { detail: 'Email verified.' } };
+    if (url.pathname === '/api/auth/register/complete/') {
+      state.user = student;
+      return { status: 201, body: { user: student, csrfToken: 'synthetic-rotated' } };
+    }
+  } });
+  // A replaced Vite preview image returns the SPA HTML for a removed asset.
+  // Reproduce that response without creating an account or sending real email.
+  await page.route(/\/(?:src\/pages\/chat\/ChatPage\.jsx|assets\/ChatPage-[^/]+\.js)/,
+    (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html></html>' }));
+  await page.goto('/register');
+  await page.getByLabel('Email address').fill(student.email);
+  await page.getByRole('button', { name: 'Send verification code' }).click();
+  await page.getByLabel('6-digit verification code').fill('654321');
+  await page.getByRole('button', { name: 'Verify email' }).click();
+  await page.getByLabel('Password', { exact: true }).fill('synthetic-password-only');
+  await page.getByLabel('Confirm password', { exact: true }).fill('synthetic-password-only');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.getByRole('heading', { name: 'Ask about your programming course.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reload CurriculumAI' })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Your programming question' })).toBeEnabled();
+  expect(documents, 'Registration must not require a document reload').toBe(1);
+  expect(state.calls.filter((call) => call.path === '/api/auth/register/complete/')).toHaveLength(1);
+  expect(state.calls.some((call) => call.path.startsWith('/api/qa/'))).toBe(false);
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: '.tmp/registration-fix/dashboard.png', fullPage: true });
+});
 
 test('a denied student request rechecks identity without focus and clears private history', async ({ page }) => {
   const item = conversation(1, 'Private saved conversation');
@@ -38,14 +74,14 @@ test('malformed list responses stay in the normal recoverable error state', asyn
 });
 
 test('a missing lazy module shows safe application recovery instead of a blank screen', async ({ page }) => {
-  await chatBackend(page, { user: null });
-  await page.route(/\/(?:src\/pages\/chat\/ChatPage\.jsx|assets\/ChatPage-[^/]+\.js)/, (route) => route.abort('failed'));
-  await page.goto('/chat'); await expect(page.getByRole('button', { name: 'Reload CurriculumAI' })).toBeVisible();
+  await adminBackend(page);
+  await page.route(/\/(?:src\/components\/admin\/AdminShell\.jsx|assets\/AdminShell-[^/]+\.js)/, (route) => route.abort('failed'));
+  await page.goto('/admin'); await expect(page.getByRole('button', { name: 'Reload CurriculumAI' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/TypeError|Failed to fetch|stack|\.jsx/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.unroute(/\/(?:src\/pages\/chat\/ChatPage\.jsx|assets\/ChatPage-[^/]+\.js)/);
+  await page.unroute(/\/(?:src\/components\/admin\/AdminShell\.jsx|assets\/AdminShell-[^/]+\.js)/);
   await page.getByRole('button', { name: 'Reload CurriculumAI' }).click();
-  await expect(page.getByText('Guest workspace', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
 });
 
 test('direct public routes and hard refresh retain safe route decisions', async ({ page }) => {

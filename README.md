@@ -158,8 +158,12 @@ Set-Location backend
 ```
 
 Only INDEXED sources with usable 1536-dimensional vectors participate in retrieval.
-The current exact cosine search, chunk overlap, top-k and routing threshold are
-centrally configured and provisional; they require later evaluation. Uploaded media
+Exact cosine search ranks the normal top-five candidates. One constrained Tier-1
+call assesses whether every substantive part of the question is course-supported
+and generates an answer when sufficient. A valid `supported=false` response uses
+the existing labelled Tier-2 fallback. `ROUTING_MIN_SIMILARITY` is retained as legacy
+diagnostic metadata; it no longer filters candidates or proves answerability.
+Chunking and retrieval settings remain centrally configured. Uploaded media
 is private and has no public serving route. Account creation/setup does not require
 real OpenAI calls; live answer generation and embeddings do.
 
@@ -201,6 +205,17 @@ creation privileges. Close the terminal afterwards to clear its connection overr
 The legacy `verify_models.py` wrapper requires an already migrated, separately isolated,
 empty database; prefer ordinary Django discovery. Never run it on application data.
 
+Administrator **My Account** is a read-only overview at `/admin/account`.
+Email changes use `/admin/account/change-email`: confirm the current password,
+then verify a code sent only to the replacement mailbox. Codes expire after ten
+minutes, allow five incorrect attempts and have a sixty-second resend cooldown;
+the browser-bound password proof expires after twenty minutes. No old-mailbox or
+SMS proof is required. `/admin/account/change-password` uses the current password
+and Django password policy without an email code. Both flows keep the same account
+and preserve the current session. A real administrator password change records
+`password_changed_at`; older unknown dates stay unavailable. Forgot Password
+remains separate. Backend phone support is retained but absent from this UI.
+
 System and migration consistency checks are non-destructive:
 
 ```powershell
@@ -209,6 +224,27 @@ docker compose exec backend python manage.py makemigrations --check --dry-run
 ```
 
 ## Security and operational notes
+
+Registered users open **My Account** from the chat sidebar (`/account`). Its
+centred, read-only overview shows the current email and the last genuine password
+change (unknown history stays unavailable). `/account/change-email` requires the
+current password followed by a six-digit code sent only to the **new** mailbox:
+ten-minute code expiry, five incorrect attempts and a sixty-second resend cooldown.
+The twenty-minute password proof stays in the server session. `/account/change-password`
+uses the current password and Django policy without email verification. The current
+browser stays signed in; other sessions are invalidated. Forgot Password remains
+email-based. The old password-code request route returns 410 and sends no mail;
+legacy password-only email PATCH requests are rejected to prevent bypass. No account
+or conversation is recreated by changing credentials.
+
+Account deletion is scheduled, rather than immediate: explicit confirmation and
+the current password start a two-minute undo window. `GET /api/auth/account/` returns
+the server deadline; `POST /api/auth/account/undo-delete/` cancels it only before
+expiry. The existing `process_pending_deletions --watch` worker now also removes
+expired non-admin accounts and their owned chat history. Keep that worker supervised;
+without it, permanent cleanup is delayed (the undo deadline still expires). Pending
+deletion survives restarts and refreshes; email/password mutations are paused until
+undo. No administrator can use these student account endpoints.
 
 Back up the PostgreSQL/media volumes and `CHAT_ENCRYPTION_KEY` separately with
 appropriate access controls. Losing the stable Fernet key makes encrypted history

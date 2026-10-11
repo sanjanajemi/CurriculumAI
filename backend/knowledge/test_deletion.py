@@ -559,6 +559,14 @@ class DeletionCommandTests(SimpleTestCase):
     Use isolated fixture data and mocked external dependencies. Assertions
     cover the behaviour named by each test, including rejected failure paths.
     """
+    def setUp(self):
+        """Mock the account sweep too: these command tests must remain database-free."""
+        self.account_cleanup = patch(
+            'knowledge.management.commands.process_pending_deletions.process_pending_account_deletions',
+            return_value=(0, 0),
+        ).start()
+        self.addCleanup(patch.stopall)
+
     def test_single_pass_dispatch_and_summary(self):
         """Verify single pass dispatch and summary."""
         output = io.StringIO()
@@ -566,6 +574,7 @@ class DeletionCommandTests(SimpleTestCase):
                    return_value=DeletionResult(deleted=2)) as cleanup:
             call_command('process_pending_deletions', stdout=output)
         cleanup.assert_called_once_with()
+        self.account_cleanup.assert_called_once_with()
         self.assertIn('2 deleted', output.getvalue())
 
     def test_watch_polls_and_stops_cleanly(self):

@@ -249,7 +249,26 @@ The old password is never revealed.
 
 A registered student may permanently delete their own account.
 
-Account deletion must require explicit confirmation.
+The centred **My Account** page is a read-only overview of email and genuine
+password-change time, with separate security pages and a compact Danger zone.
+Unknown historical times display **Not available**; destructive actions must not
+appear in the chat sidebar dropdown.
+
+- Changing the sign-in email requires current-password confirmation and
+  verification of the **new** mailbox. Old-mailbox access is not required. Browser-
+  bound password proof expires after twenty minutes; six-digit codes are hashed,
+  expire after ten minutes, allow five incorrect attempts and enforce a sixty-
+  second resend cooldown. Only completion updates the existing account.
+- Normal authenticated password changes require the current password and a
+  matching, different new password satisfying Django policy, without an email
+  code. They record the actual password-change time and retain the current
+  session. Forgot Password remains a separate email-based recovery process.
+- Account deletion requires explicit confirmation and the current password.
+- Deletion has a two-minute, server-timed grace period with a clear red warning
+  and an Undo action. Repeated requests do not extend the deadline.
+- After expiry, the backend cleanup worker removes the account and owned history,
+  even if the browser has closed. Undo is rejected at or after the deadline.
+- Email/password changes are paused while deletion is pending; undo restores them.
 
 Deleting the account must remove the student's account-owned persistent conversation data according to the application's deletion policy.
 
@@ -326,12 +345,24 @@ The administrator area is protected and unavailable to normal student accounts.
 
 ### 9.2 Administrator Account Settings
 
-The administrator may change:
-- email address;
-- phone number;
-- password.
+**My Account** is a read-only overview of the current email and the last real
+password-change time. Unknown historical dates display **Not available**.
+Separate security pages handle changes to the authenticated administrator's own account:
 
-Password changes should require the current password before a new password is accepted.
+- Email changes require the current password followed by verification of the
+  **new** mailbox. Access to the old mailbox is not required. The six-digit code
+  is hashed, expires after ten minutes, has a sixty-second resend cooldown and
+  permits five incorrect attempts. Password proof is browser-bound and expires
+  after twenty minutes. Only verified completion updates the existing account.
+- Password changes require the current password and a matching, different new
+  password that passes Django validators. No email code is required. The real
+  password-change timestamp is recorded; the current session stays signed in.
+- Forgot Password remains a separate email-based recovery flow. Losing both
+  mailbox access and the password has no self-service recovery in this MVP.
+
+Phone data remains supported by the backend but is not displayed in My Account
+and is never used for SMS, verification or recovery. Role and permissions remain
+unchanged by these own-account operations.
 
 ### 9.3 Administrator Account Deletion
 
@@ -783,9 +814,9 @@ Primary areas:
 - Active/Inactive status.
 
 ### Admin Account
-- change email;
-- change phone number;
-- change password.
+- read-only My Account overview;
+- password-confirmed change of email with new-mailbox verification;
+- authenticated password change on a separate page.
 
 ---
 

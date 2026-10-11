@@ -15,6 +15,121 @@ const send = async (page, question = 'What is pattern matching?') => { await inp
 const qaCalls = (state) => state.calls.filter((call) => call.path === '/api/qa/answer/');
 const open = async (page, title) => { await page.getByRole('button', { name: title, exact: true }).click(); };
 
+for (const user of [student, null]) test(`${user ? 'student' : 'guest'} Scala shortcuts send the selected question immediately, rather than a stale draft`, async ({ page }) => {
+  const state = await chatBackend(page, { user });
+  await page.goto('/chat');
+  const suggestions = page.getByRole('group', { name: 'Suggested Scala questions' });
+  await expect(suggestions.getByRole('button')).toHaveCount(2);
+  for (const question of ['What is the difference between val and var in Scala?', 'How does pattern matching work in Scala?']) {
+    await input(page).fill('This draft must not be sent by the shortcut.');
+    await suggestions.getByRole('button', { name: question, exact: true }).click();
+    await expect(page.getByLabel('Your question', { exact: true }).filter({ hasText: question })).toBeVisible();
+    await expect(suggestions).toHaveCount(0);
+    await expect(page.getByText('Course Materials · Tier 1')).toBeVisible();
+    await expect(input(page)).toHaveValue('');
+    await page.getByRole('button', { name: 'New chat', exact: true }).click();
+    await expect(suggestions.getByRole('button')).toHaveCount(2);
+  }
+  expect(qaCalls(state).map((call) => call.body.question)).toEqual([
+    'What is the difference between val and var in Scala?', 'How does pattern matching work in Scala?',
+  ]);
+  expect(qaCalls(state).every((call) => !!call.headers['x-csrftoken'])).toBe(true);
+  await expect(input(page)).toHaveValue('');
+  if (user) {
+    expect(state.conversations).toHaveLength(2);
+    expect(Object.values(state.messages).map((messages) => messages.length)).toEqual([2, 2]);
+  }
+  else expect(state.calls.some((call) => call.path.startsWith('/api/chat/'))).toBe(false);
+});
+
+test('suggestion keyboard activation uses the normal pending guard and blocks duplicate generation', async ({ page }) => {
+  const state = await chatBackend(page, { handler: async ({ url }) => {
+    if (url.pathname === '/api/qa/answer/') { await new Promise((resolve) => setTimeout(resolve, 500)); return { body: tier1() }; }
+  } });
+  await page.goto('/chat');
+  const suggestions = page.getByRole('group', { name: 'Suggested Scala questions' });
+  await suggestions.getByRole('button').first().focus();
+  await suggestions.getByRole('button').first().press('Enter');
+  await expect(suggestions).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Send question' })).toBeDisabled();
+  await expect(page.getByText('Course Materials · Tier 1')).toBeVisible();
+  expect(qaCalls(state)).toHaveLength(1);
+});
+
+for (const size of [{ width: 1280, height: 800 }, { width: 1150, height: 690 }, { width: 390, height: 844 }]) {
+  test(`guest welcome stays fully visible and compact at ${size.width}×${size.height}`, async ({ page }) => {
+    await chatBackend(page, { user: null });
+    await page.setViewportSize(size);
+    await page.goto('/chat');
+    if (size.width > 900) await page.getByRole('button', { name: 'Hide sidebar' }).click();
+    await expect(input(page)).toHaveAttribute('placeholder', 'Ask a question…');
+    await expect(page.locator('.empty-emblem')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { name: 'Ask about your programming course.' })).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.chat-scroll').evaluate((element) => element.scrollTop)).toBe(0);
+    const suggestions = page.getByRole('group', { name: 'Suggested Scala questions' }).getByRole('button');
+    const first = await suggestions.first().boundingBox();
+    const second = await suggestions.last().boundingBox();
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+    expect(first.height).toBeLessThanOrEqual(40);
+    expect(second.height).toBeLessThanOrEqual(50); // Wrapped labels remain readable on phones.
+    const composer = await page.locator('.chat-composer').boundingBox();
+    expect(size.height - (composer.y + composer.height)).toBeLessThan(70);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `.tmp/chat-welcome-${size.width}.png`, fullPage: true });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.empty-emblem')).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.chat-scroll').evaluate((element) => element.scrollTop)).toBe(0);
+  });
+}
+
+test('typing the first question hides starters while pending and gives readable Q&A more room', async ({ page }) => {
+  await chatBackend(page, { user: null, handler: async ({ url }) => {
+    if (url.pathname === '/api/qa/answer/') { await new Promise((resolve) => setTimeout(resolve, 500)); return { body: tier1() }; }
+  } });
+  await page.goto('/chat');
+  const before = await page.locator('.chat-scroll').boundingBox();
+  await send(page);
+  await expect(page.getByRole('group', { name: 'Suggested Scala questions' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Send question' })).toBeDisabled();
+  const after = await page.locator('.chat-scroll').boundingBox();
+  expect(after.height).toBeGreaterThan(before.height + 70);
+  await expect(page.locator('.answer-markdown')).toBeVisible();
+  await expect(page.locator('.answer-markdown')).toHaveCSS('font-size', '16px');
+  await expect(page.locator('.user-message-text')).toHaveCSS('font-size', '16px');
+  await expect(page.locator('.answer-markdown')).toHaveCSS('font-family', /Segoe UI/);
+  await expect(page.locator('.answer-markdown pre code')).toHaveCSS('font-family', /monospace/);
+  await page.screenshot({ path: '.tmp/chat-answer-desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.answer-markdown')).toHaveCSS('font-size', '16px');
+  await expect(page.locator('.chat-composer')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: '.tmp/chat-answer-mobile.png', fullPage: true });
+});
+
+test('composer gradient moves around the outline, respects reduced motion, and keeps a red validation state', async ({ page }) => {
+  await chatBackend(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/chat');
+  const composer = page.locator('.chat-composer');
+  await expect(composer).toHaveCSS('animation-name', 'composer-outline');
+  const angle = await composer.evaluate((element) => getComputedStyle(element).getPropertyValue('--composer-angle'));
+  await expect.poll(() => composer.evaluate((element) => getComputedStyle(element).getPropertyValue('--composer-angle'))).not.toBe(angle);
+  await expect(page.locator('.empty-emblem')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: '.tmp/student-chat-suggestions-desktop.png', fullPage: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(composer).toHaveCSS('animation-name', 'none');
+  await expect.poll(() => composer.evaluate((element) => getComputedStyle(element).getPropertyValue('--composer-angle').trim())).toBe('35deg');
+  await input(page).press('Enter');
+  await expect(page.getByRole('alert')).toContainText('question');
+  await expect(composer).toHaveCSS('animation-name', 'none');
+  expect(await composer.evaluate((element) => getComputedStyle(element).backgroundImage)).not.toContain('conic-gradient');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await input(page).fill('temporary');
+  await input(page).fill('');
+  await expect(page.getByRole('group', { name: 'Suggested Scala questions' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: '.tmp/student-chat-suggestions-mobile.png', fullPage: true });
+});
+
 test('student empty workspace, new chat, deterministic title and encrypted-backend persistence contract', async ({ page }) => {
   const state = await chatBackend(page);
   await page.goto('/chat');
@@ -28,6 +143,7 @@ test('student empty workspace, new chat, deterministic title and encrypted-backe
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ask about your programming course.' })).toBeVisible();
   await open(page, 'Pattern matching basics');
+  await expect(page.getByRole('group', { name: 'Suggested Scala questions' })).toHaveCount(0);
   await expect(page.getByLabel('Your question', { exact: true })).toContainText('What is pattern matching?');
   expect(state.messages[state.conversations[0].id]).toHaveLength(2);
 });
@@ -80,6 +196,7 @@ test('failed guest answer retains question, hides raw details and can be retried
   await expect(page.getByRole('alert')).toContainText('Your question is still here');
   await expect(page.getByRole('alert')).not.toContainText('secret');
   await expect(page.getByLabel('Your question', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Suggested Scala questions' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Try answering again' }).click();
   await expect(page.getByText('Course Materials · Tier 1')).toBeVisible();
   expect(qaCalls(state)[1].body.guest_history).toEqual([]);
@@ -261,24 +378,28 @@ test('logout clears private workspace and account deletion requires password plu
   expect(state.user).toBeNull();
   state.user = student;
   await page.goto('/chat');
-  await page.getByText('Student account', { exact: true }).click();
+  await page.getByRole('link', { name: /My Account/ }).click();
+  await expect(page).toHaveURL(/\/account$/);
   await page.getByRole('button', { name: 'Delete my account', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('button', { name: 'Delete my account', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Delete account', exact: true })).toBeDisabled();
   await dialog.getByLabel('Current password', { exact: true }).fill('synthetic-password-only');
   await dialog.getByRole('checkbox').check();
-  await dialog.getByRole('button', { name: 'Delete my account', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  expect(state.calls.find((call) => call.path === '/api/auth/account/').body).toEqual({ confirm: true, current_password: 'synthetic-password-only' });
-  await expect(page.locator('.chat-shell')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Delete account', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Undo deletion — keep my account' })).toBeVisible();
+  expect(state.calls.find((call) => call.path === '/api/auth/account/' && call.method === 'DELETE').body).toEqual({ confirm: true, current_password: 'synthetic-password-only' });
+  expect(state.user).toEqual(student);
+  await expect(page.locator('.account-workspace')).toBeVisible();
+  await expect(page.locator('.chat-main')).toHaveCount(0);
+  await expect(page.locator('.chat-sidebar')).toBeVisible();
 });
 
 test('wrong account password is useful, while unexpected failures stay safe', async ({ page }) => {
-  await chatBackend(page, { handler: ({ url }) => url.pathname === '/api/auth/account/' ? { status: 400, body: { current_password: ['Current password is incorrect.'], debug: 'secret' } } : undefined });
-  await page.goto('/chat'); await page.getByText('Student account', { exact: true }).click(); await page.getByRole('button', { name: 'Delete my account', exact: true }).click();
+  await chatBackend(page, { handler: ({ url, request }) => url.pathname === '/api/auth/account/' && request.method() === 'DELETE' ? { status: 400, body: { current_password: ['Current password is incorrect.'], debug: 'secret' } } : undefined });
+  await page.goto('/chat'); await page.getByRole('link', { name: /My Account/ }).click(); await page.getByRole('button', { name: 'Delete my account', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Current password', { exact: true }).fill('synthetic-wrong-password'); await dialog.getByRole('checkbox').check();
-  await dialog.getByRole('button', { name: 'Delete my account', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete account', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Current password is incorrect.');
   await expect(dialog.getByLabel('Current password', { exact: true })).toHaveValue('');
   await expect(dialog).not.toContainText('secret');
@@ -332,6 +453,31 @@ test('safe Markdown blocks raw HTML/tracking images and long code never overflow
   for (const width of [1440, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('compact chat header keeps a readable title, course and private label across widths', async ({ page }) => {
+  const title = 'How does pattern matching work when using nested case classes, guards, immutable collections and recursive Scala functions?';
+  const saved = conversation(1, title);
+  await chatBackend(page, { conversations: [saved], messages: { [saved.id]: [storedMessage(1, 'Explain nested pattern matching.')] } });
+  await page.goto('/chat'); await open(page, title);
+  for (const width of [1440, 1024, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const header = page.locator('.chat-header');
+    const heading = header.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(title); await expect(heading).toHaveAttribute('title', title);
+    await expect(heading).toHaveCSS('white-space', 'nowrap'); await expect(heading).toHaveCSS('text-overflow', 'ellipsis');
+    await expect(header.getByText('Computer Programming · Scala', { exact: true })).toBeVisible();
+    const mode = header.getByRole('group', { name: 'Private workspace', exact: true });
+    await expect(mode).toBeVisible(); await expect(mode.locator('svg')).toBeVisible();
+    if (width > 900) await expect(mode.locator('.workspace-mode-label')).toBeVisible();
+    else await expect(mode.locator('.workspace-mode-label')).toBeHidden();
+    const bounds = await header.boundingBox(); const text = await heading.boundingBox(); const badge = await mode.boundingBox();
+    expect(bounds.height).toBeGreaterThanOrEqual(60); expect(bounds.height).toBeLessThanOrEqual(80);
+    expect(text.x + text.width).toBeLessThanOrEqual(badge.x);
+    expect(badge.x + badge.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 1440 || width === 390) await page.screenshot({ path: `.tmp/chat-compact-header-${width}.png`, fullPage: true });
   }
 });
 

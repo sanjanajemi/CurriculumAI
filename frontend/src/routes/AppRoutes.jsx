@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { homeFor } from '../utils/validation';
 import AuthLayout from '../components/layout/AuthLayout';
@@ -12,7 +12,15 @@ import RegisterPage from '../pages/auth/RegisterPage';
 import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
-const ChatPage = lazy(() => import('../pages/chat/ChatPage'));
+// Load workspace code with the application: a registration tab can outlive a
+// deployment, whose new image no longer contains the old deferred chat asset.
+// Account data is still fetched only after StudentEntry verifies the session.
+import ChatPage from '../pages/chat/ChatPage';
+import AccountPage from '../pages/account/AccountPage';
+import AccountLayout from '../pages/account/AccountLayout';
+import StudentEmailChangePage from '../pages/account/StudentEmailChangePage';
+import StudentPasswordChangePage from '../pages/account/StudentPasswordChangePage';
+import StudentWorkspace from '../components/chat/StudentWorkspace';
 const AdminShell = lazy(() => import('../components/admin/AdminShell'));
 
 function SessionGate() {
@@ -33,6 +41,7 @@ function Home() {
 }
 
 function StudentEntry() {
+  const account = useLocation().pathname.startsWith('/account');
   const { status, user, refreshIdentity } = useAuth();
   const [identity, setIdentity] = useState(null);
   const key = status === 'student' ? `student-${user.id}` : status === 'guest' ? 'guest' : null;
@@ -40,8 +49,9 @@ function StudentEntry() {
   // fresh workspace immediately when the verified account/role changes.
   if (key && (identity?.key !== key || identity?.user?.email !== user?.email)) setIdentity({ key, user });
   if (status === 'administrator') return <Navigate to="/admin" replace />;
+  if (account && status === 'guest') return <Navigate to="/login" replace />;
   if (!identity) return <main className="chat-session-check" id="main">{status === 'checking' ? <LoadingIndicator /> : <><h1>Let’s try that again.</h1><p>Your session couldn’t be checked.</p><Button onClick={() => refreshIdentity().catch(() => {})}>Try again</Button></>}</main>;
-  return <Suspense fallback={<LoadingIndicator />}><ChatPage key={identity.key} user={identity.user} sessionReady={key === identity.key} sessionStatus={status} /></Suspense>;
+  return <StudentWorkspace key={identity.key} user={identity.user} sessionReady={key === identity.key} sessionStatus={status} />;
 }
 
 function AdminEntry() {
@@ -56,7 +66,16 @@ function AdminEntry() {
 
 export default function AppRoutes() {
   return <Routes>
-    <Route path="/chat" element={<StudentEntry />} />
+    <Route element={<StudentEntry />}>
+    <Route path="/chat" element={<ChatPage />} />
+    <Route path="/account" element={<AccountLayout />}>
+      <Route index element={<AccountPage />} />
+      <Route path="change-email" element={<StudentEmailChangePage />} />
+      <Route path="change-email/*" element={<Navigate to="/account/change-email" replace />} />
+      <Route path="change-password" element={<StudentPasswordChangePage />} />
+      <Route path="*" element={<Navigate to="/account" replace />} />
+    </Route>
+    </Route>
     <Route path="/admin/*" element={<AdminEntry />} />
     <Route element={<AuthLayout><Outlet /></AuthLayout>}>
     {/* Recovery stays accessible even if an existing session cannot be checked. */}

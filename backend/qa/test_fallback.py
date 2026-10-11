@@ -473,16 +473,18 @@ class RoutedAnswerTests(TestCase):
         embed.embed_batch.assert_not_called()
         external.generate.assert_called_once()
 
-    def test_actual_low_similarity_routes_to_external_insufficient_evidence(self):
-        """Verify actual low similarity routes to external insufficient evidence."""
+    def test_actual_low_similarity_is_assessed_before_semantic_insufficiency_fallback(self):
+        """Only supported=false, rather than the low score, dispatches external fallback."""
         material = source()
         chunk(material, values=[0, 1] + [0] * 1534)
         route = route_question(QUESTION, provider=embedding_provider())
-        grounded, external = provider(), provider()
+        grounded = Mock(generate=Mock(return_value={'supported': False, 'answer': 'Not covered.',
+                                                   'citations': []}))
+        external = provider()
         result = generate_routed_answer(QUESTION, route, tier1_provider=grounded, tier2_provider=external)
         self.assertEqual(result.status, FallbackStatus.SUCCESS)
         self.assertEqual(result.fallback_reason, FallbackReason.INSUFFICIENT_EVIDENCE)
-        grounded.generate.assert_not_called()
+        grounded.generate.assert_called_once()
         external.generate.assert_called_once()
 
     def test_actual_vector_query_failure_attempts_external_preserving_retrieval_failure(self):

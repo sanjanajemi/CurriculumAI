@@ -103,9 +103,11 @@ export default function useChat(user) {
     } finally { controllers.current.delete(request); }
   };
 
-  const send = async (retry = false) => {
+  const send = async (retry = false, suggestedQuestion) => {
     if (busy.current || thread.loading) return;
-    const question = retry ? thread.failedTurn?.question : thread.draft;
+    // Pass a shortcut directly: setting React draft state then sending in the
+    // same click would read the previous draft instead of the selected prompt.
+    const question = retry ? thread.failedTurn?.question : suggestedQuestion ?? thread.draft;
     if (typeof question !== 'string') return;
     const validation = questionError(question);
     if (validation) { setThread((old) => ({ ...old, validation })); return; }

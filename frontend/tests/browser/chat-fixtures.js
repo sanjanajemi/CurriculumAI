@@ -23,7 +23,8 @@ export const tier2 = (reason = 'INSUFFICIENT_EVIDENCE') => ({ answer: `External 
 export const storedMessage = (id, content, assistant = false, extra = {}) => ({ id, sequence: id, role: assistant ? 'ASSISTANT' : 'STUDENT', content, tier: assistant ? 'TIER_1' : '', fallback_reason: '', citations: assistant ? [citation({ marker: undefined, source_available: true, source_availability_message: '' })] : [], created_at: '2026-10-08T10:00:00Z', ...extra });
 
 export async function chatBackend(page, options = {}) {
-  const state = { user: options.user === undefined ? student : options.user, conversations: options.conversations ?? [], messages: options.messages ?? {}, calls: [], csrf: 0 };
+  const state = { user: options.user === undefined ? student : options.user, conversations: options.conversations ?? [], messages: options.messages ?? {}, calls: [], csrf: 0,
+    account: { email: student.email, password_changed_at: null, deletion_requested_at: null, delete_after: null, can_undo: false, ...options.account }, emailStage: 'password', replacementEmail: '' };
   await page.addInitScript(() => sessionStorage.setItem('curriculumai.startup-seen', '1'));
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const request = route.request();
@@ -39,7 +40,30 @@ export async function chatBackend(page, options = {}) {
     if (path === '/api/auth/me/') { status = state.user ? 200 : 403; body = state.user ?? {}; }
     else if (path === '/api/auth/csrf/') body = { csrfToken: `synthetic-${++state.csrf}` };
     else if (path === '/api/knowledge/sources/' || path === '/api/auth/admin/users/') body = { count: 0, next: null, previous: null, results: [] };
-    else if (path === '/api/auth/logout/' || path === '/api/auth/account/') { state.user = null; status = 204; }
+    else if (path === '/api/auth/logout/') { state.user = null; status = 204; }
+    else if (path.startsWith('/api/auth/account/')) {
+      if (!state.user || state.user.role !== 'student') { status = 403; body = {}; }
+      else if (path === '/api/auth/account/email/confirm-password/') { state.emailStage = 'email'; body = { detail: 'Password confirmed.' }; }
+      else if (path === '/api/auth/account/email/request-code/') {
+        if (state.emailStage === 'password') { status = 409; body = {}; }
+        else { state.emailStage = 'verify'; state.replacementEmail = request.postDataJSON().email.trim().toLowerCase(); status = 202; body = { detail: 'Code sent.', server_time: new Date().toISOString(), resend_after: new Date(Date.now() + 60000).toISOString(), expires_at: new Date(Date.now() + 600000).toISOString() }; }
+      }
+      else if (path === '/api/auth/account/email/verify/') {
+        if (state.emailStage !== 'verify') { status = 409; body = {}; }
+        else { state.user = { ...state.user, email: state.replacementEmail }; state.account.email = state.user.email; state.emailStage = 'password'; body = { ...state.account, server_time: new Date().toISOString() }; }
+      }
+      else if (path === '/api/auth/account/password/request-code/') { status = 410; body = {}; }
+      else if (path === '/api/auth/account/password/') {
+        state.account.password_changed_at = '2026-10-09T18:42:00Z';
+        body = { detail: 'Password changed.', account: { ...state.account, email: state.user.email, server_time: new Date().toISOString() } };
+      }
+      else {
+        if (method === 'PATCH') { status = 400; }
+        if (method === 'DELETE') { status = 202; state.account.deletion_requested_at = new Date().toISOString(); state.account.delete_after = new Date(Date.now() + 120000).toISOString(); state.account.can_undo = true; }
+        if (path.endsWith('/undo-delete/')) { state.account.deletion_requested_at = null; state.account.delete_after = null; state.account.can_undo = false; }
+        body = { ...state.account, email: state.user.email, server_time: new Date().toISOString() };
+      }
+    }
     else if (path === '/api/chat/conversations/' && method === 'GET') {
       const number = Number(url.searchParams.get('page') ?? 1);
       body = { count: state.conversations.length, next: number * 50 < state.conversations.length ? `http://localhost:8000${path}?page=${number + 1}` : null, previous: null, results: state.conversations.slice((number - 1) * 50, number * 50) };

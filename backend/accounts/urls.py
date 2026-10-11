@@ -8,12 +8,15 @@ from django.urls import path
 from .account_views import (
     AdminPasswordView, AdminProfileView, AdminStudentListView, DeleteAccountView,
     PasswordResetConfirmView, PasswordResetRequestView,
+    StudentPasswordCodeView, StudentPasswordView, UndoAccountDeletionView,
 )
 
 from .views import (
     CompleteRegistrationView, CsrfView, LoginView, LogoutView, MeView,
     RequestRegistrationCodeView, VerifyRegistrationCodeView,
 )
+from .admin_views import AdminEmailConfirmPasswordView, AdminEmailRequestCodeView, AdminEmailVerifyView
+from .student_views import StudentEmailConfirmPasswordView, StudentEmailRequestCodeView, StudentEmailVerifyView
 
 app_name = 'accounts'
 
@@ -28,7 +31,16 @@ urlpatterns = [
     path('password-reset/request/', PasswordResetRequestView.as_view(), name='password-reset-request'),
     path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='password-reset-confirm'),
     path('account/', DeleteAccountView.as_view(), name='account'),
+    path('account/undo-delete/', UndoAccountDeletionView.as_view(), name='account-undo-delete'),
+    path('account/password/request-code/', StudentPasswordCodeView.as_view(), name='account-password-code'),
+    path('account/password/', StudentPasswordView.as_view(), name='account-password'),
+    path('account/email/confirm-password/', StudentEmailConfirmPasswordView.as_view(), name='account-email-confirm-password'),
+    path('account/email/request-code/', StudentEmailRequestCodeView.as_view(), name='account-email-request-code'),
+    path('account/email/verify/', StudentEmailVerifyView.as_view(), name='account-email-verify'),
     path('admin/profile/', AdminProfileView.as_view(), name='admin-profile'),
     path('admin/password/', AdminPasswordView.as_view(), name='admin-password'),
+    path('admin/email/confirm-password/', AdminEmailConfirmPasswordView.as_view(), name='admin-email-confirm-password'),
+    path('admin/email/request-code/', AdminEmailRequestCodeView.as_view(), name='admin-email-request-code'),
+    path('admin/email/verify/', AdminEmailVerifyView.as_view(), name='admin-email-verify'),
     path('admin/users/', AdminStudentListView.as_view(), name='admin-users'),
 ]

@@ -71,11 +71,15 @@ class User(AbstractBaseUser, PermissionsMixin):
     """
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=32, blank=True)
+    # Unknown historical password changes stay NULL; ordinary profile saves never backfill this.
+    password_changed_at = models.DateTimeField(null=True, blank=True, editable=False)
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
     # Internal metadata, never an administrator-facing activity timestamp.
     last_activity_at = models.DateTimeField(null=True, blank=True)
+    # A durable deadline lets the cleanup worker enforce deletion even offline.
+    deletion_requested_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     objects = UserManager()
 
@@ -102,6 +106,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         covers bypassed save paths.
         """
         self.email = UserManager.normalize_email(self.email)
+        # Django forms/reset/change-password commands call set_password, which marks
+        # _password until save. Record only a real persisted change to an existing account.
+        # Django clears this marker during hash upgrades, so login alone never invents a date.
+        update_fields = kwargs.get('update_fields')
+        if (self.pk and self._password is not None
+                and (update_fields is None or 'password' in update_fields)):
+            self.password_changed_at = timezone.now()
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'password_changed_at'}
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -149,3 +162,62 @@ class PendingEmailVerification(models.Model):
     def __str__(self):
         """Display a challenge identifier without exposing its code hash or mailbox."""
         return f'Pending verification {self.pk}'
+
+
+class PasswordChangeVerification(models.Model):
+    """Legacy hashed password-code challenges retained for safe schema compatibility.
+
+    New authenticated password changes use current-password proof. Old challenges
+    cannot authorize that flow and are cleared on identity/password changes or deletion.
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='password_change_verification')
+    email = models.EmailField()
+    auth_hash = models.CharField(max_length=128)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    resend_after = models.DateTimeField()
+    attempt_count = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class AdminEmailChangeVerification(models.Model):
+    """Short-lived password proof and replacement-mailbox challenge for one admin.
+
+    The grant is bound to a server-managed browser session and the current password
+    hash. Codes use Django hashing; neither raw passwords nor codes are stored here.
+    The account row serializes all challenge mutations, including failed attempts.
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_email_verification')
+    current_email = models.EmailField()
+    auth_hash = models.CharField(max_length=128)
+    grant_hash = models.CharField(max_length=64)
+    password_verified_until = models.DateTimeField()
+    email = models.EmailField(blank=True)
+    code_hash = models.CharField(max_length=128, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    resend_after = models.DateTimeField(null=True, blank=True)
+    attempt_count = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class StudentEmailChangeVerification(models.Model):
+    """Student-owned password and replacement-mailbox proof, separate from admin grants.
+
+    The shared email-change service enforces the same expiry/attempt safeguards.
+    Separate owner relations prevent mixing role-specific challenges and sessions.
+    Plaintext codes and passwords never enter this table.
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='student_email_verification')
+    current_email = models.EmailField()
+    auth_hash = models.CharField(max_length=128)
+    grant_hash = models.CharField(max_length=64)
+    password_verified_until = models.DateTimeField()
+    email = models.EmailField(blank=True)
+    code_hash = models.CharField(max_length=128, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    resend_after = models.DateTimeField(null=True, blank=True)
+    attempt_count = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

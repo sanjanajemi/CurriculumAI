@@ -1,5 +1,5 @@
-"""Separate evidence heuristic and routing reasons; technical failure is never labelled
-insufficient evidence.
+"""Validate retrieval candidates and select the generation path. The Tier-1 model
+decides whole-question sufficiency; technical failure is never weak evidence.
 
 Belongs to qa.
 """
@@ -36,8 +36,8 @@ class FallbackReason(StrEnum):
 
 
 _MESSAGES = {
-    RoutingOutcome.TIER_1: 'Course evidence meets the provisional routing rule.',
-    RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE: 'Retrieved course evidence does not meet the provisional routing rule.',
+    RoutingOutcome.TIER_1: 'Retrieved candidates are ready for whole-question evidence assessment.',
+    RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE: 'No usable retrieved course evidence is available.',
     RoutingOutcome.TIER_2_RETRIEVAL_FAILURE: 'Course retrieval or routing could not be completed.',
     RoutingOutcome.TIER_2_EMPTY_CORPUS: 'No usable indexed course material is currently available.',
 }
@@ -64,9 +64,11 @@ class InvalidEvidence(ValueError):
 
 @dataclass(frozen=True)
 class EvidenceAssessment:
-    """Pure heuristic assessment of validated retrieval candidate scores.
+    """Validated candidate availability, not a semantic support verdict.
 
-    Qualifying chunks and the rule/threshold are retained for traceable generation.
+    The existing sufficient/qualifying_chunks names describe readiness for the
+    Tier-1 assessment call. All valid candidates are retained in retrieval order;
+    best_similarity and the legacy threshold remain diagnostic metadata.
     """
     sufficient: bool
     best_similarity: float | None
@@ -78,9 +80,10 @@ class EvidenceAssessment:
 
 @dataclass(frozen=True)
 class RoutingDecision:
-    """Explicit Tier 1/Tier 2 decision preserving the reason for fallback.
+    """Generation dispatch preserving distinct empty/insufficient/failure reasons.
 
-    Empty corpus, insufficient evidence and technical failure remain distinguishable.
+    TIER_1 dispatches candidates to the joint support-and-answer call; only a
+    supported response passing generation validation becomes a Tier-1 answer.
     """
     outcome: RoutingOutcome
     tier: int
@@ -95,8 +98,7 @@ class RoutingDecision:
     rule_id: str = ROUTING_RULE_ID
 
 def _config(config):
-    """Accept only validated RoutingConfig values, loading the central threshold when no
-    explicit override is supplied.
+    """Validate legacy configuration retained for diagnostics and compatibility.
     """
     config = RoutingConfig.from_settings() if config is None else config
     if not isinstance(config, RoutingConfig):
@@ -105,14 +107,14 @@ def _config(config):
 
 
 def evaluate_evidence(chunks, *, config=None) -> EvidenceAssessment:
-    """Require at least one valid candidate at/above the provisional threshold.
+    """Keep every valid candidate available to the semantic assessment call.
 
     Inspect ALL scores, not just the first row. Malformed evidence raises a fixed
     domain error, never an insufficient-evidence result. No database/LLM is used.
 
     Returns:
-        EvidenceAssessment with the best score and independently copied qualifying
-        chunks.
+        EvidenceAssessment with availability, the best score and independently
+        copied candidates in the original retrieval order.
 
     Raises:
         InvalidEvidence: Malformed scores/text/metadata, rather than insufficient
@@ -120,8 +122,8 @@ def evaluate_evidence(chunks, *, config=None) -> EvidenceAssessment:
         ValueError: Invalid routing configuration.
 
     Effects:
-        Pure in-memory validation; no database/provider call. The initial threshold
-        is a provisional heuristic and must be calibrated before formal evaluation.
+        Pure in-memory validation; no database/provider call. Similarity and the
+        legacy threshold never decide whether the question is fully answerable.
     """
     config = _config(config)
     if not isinstance(chunks, (tuple, list)):
@@ -143,16 +145,14 @@ def evaluate_evidence(chunks, *, config=None) -> EvidenceAssessment:
         if not valid:
             raise InvalidEvidence()
         best = chunk.similarity if best is None else max(best, chunk.similarity)
-        # This is a provisional relevance heuristic, not a confidence probability
-        # or proof that the chunk supports every claim in a possible answer.
-        if chunk.similarity >= config.min_similarity:
-            qualifying.append(deepcopy(chunk))
+        # Calibration found overlapping supported/unsupported scores. Preserve
+        # every candidate so the single Tier-1 call can assess complete coverage.
+        qualifying.append(deepcopy(chunk))
     return EvidenceAssessment(bool(qualifying), best, len(chunks), tuple(qualifying), config.min_similarity)
 
 
 def _decision(outcome, *, status=None, threshold=None, assessment=None, failure_code=None):
-    """Construct the structured tier/reason/evidence decision; only Tier 1 retains
-    qualifying course chunks.
+    """Construct the dispatch; only the Tier-1 assessment path retains candidates.
     """
     return RoutingDecision(
         outcome=outcome, tier=1 if outcome == RoutingOutcome.TIER_1 else 2,
@@ -171,15 +171,14 @@ def _decision(outcome, *, status=None, threshold=None, assessment=None, failure_
 
 
 def route_retrieval(result: RetrievalOutcome, *, config=None) -> RoutingDecision:
-    """Route an existing retrieval outcome without searching again or generating.
+    """Dispatch validated retrieval candidates without deciding semantic support.
 
     Returns:
-        RoutingDecision preserving Tier 1, insufficiency, technical failure or empty
-        corpus.
+        RoutingDecision selecting Tier-1 assessment or a distinct fallback reason.
 
     Effects:
         No database, provider or persistence work. Only SUCCESS candidates undergo
-        evidence assessment; failed retrieval cannot be labelled weak evidence.
+        candidate validation; failed retrieval cannot be labelled weak evidence.
     """
     failure = RoutingOutcome.TIER_2_RETRIEVAL_FAILURE
     try:

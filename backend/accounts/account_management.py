@@ -7,8 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm
 from django.db import IntegrityError, transaction
 
-from .models import PendingEmailVerification
-from .recovery import validate_password_form
+from .recovery import PasswordFormInvalid, validate_password_form
 
 
 class AccountAccessDenied(Exception):
@@ -38,6 +37,14 @@ class EmailUnavailable(Exception):
     pass
 
 
+class EmailVerificationRequired(Exception):
+    """The legacy profile update must not bypass replacement-mailbox verification."""
+
+
+class AccountDeletionPending(Exception):
+    """Own-account identity changes are paused until pending deletion is undone."""
+
+
 def _locked_account(user_id, *, admin):
     """Lock the caller's enabled account and enforce the requested student/admin role
     before a mutation.
@@ -51,31 +58,24 @@ def _locked_account(user_id, *, admin):
 
 
 def delete_student_account(user_id, current_password):
-    """Require the student's current password, remove its pending challenge and
-    cascade-delete its owned history.
+    """Schedule owner-confirmed deletion; the worker performs the later cascade.
+
+    Keep this service boundary so callers cannot bypass the undo window.
     """
-    with transaction.atomic():
-        user = _locked_account(user_id, admin=False)
-        if not user.check_password(current_password):
-            raise CurrentPasswordInvalid
-        PendingEmailVerification.objects.filter(email=user.email).delete()
-        user.delete()
+    from .student_account import schedule_deletion
+    return schedule_deletion(user_id, current_password)
 
 
 def update_admin_profile(user_id, data):
-    """Update only this administrator's supplied profile fields; changing email requires
-    the current password and uniqueness.
+    """Retain optional phone updates, but never change an unverified login email.
+
+    Email changes belong exclusively to the password- and mailbox-verified service.
     """
     with transaction.atomic():
         user = _locked_account(user_id, admin=True)
         fields = []
         if 'email' in data and data['email'] != user.email:
-            if not user.check_password(data.get('current_password', '')):
-                raise CurrentPasswordInvalid
-            if get_user_model().objects.filter(email__iexact=data['email']).exclude(pk=user.pk).exists():
-                raise EmailUnavailable
-            user.email = data['email']
-            fields.append('email')
+            raise EmailVerificationRequired
         if 'phone_number' in data:
             user.phone_number = data['phone_number']
             fields.append('phone_number')
@@ -94,10 +94,18 @@ def change_admin_password(user_id, current_password, password, password_confirm)
     """
     with transaction.atomic():
         user = _locked_account(user_id, admin=True)
+        if not user.check_password(current_password):
+            raise PasswordFormInvalid({'current_password': ['The current password is incorrect.']})
+        if password != password_confirm:
+            raise PasswordFormInvalid({'password_confirm': ['The passwords do not match.']})
+        if user.check_password(password):
+            raise PasswordFormInvalid({'password': ['Your new password must be different from your current password.']})
         form = PasswordChangeForm(user, {
             'old_password': current_password,
             'new_password1': password, 'new_password2': password_confirm,
         })
         validate_password_form(form)
         form.save()
+        from .models import AdminEmailChangeVerification
+        AdminEmailChangeVerification.objects.filter(user=user).delete()
         return user

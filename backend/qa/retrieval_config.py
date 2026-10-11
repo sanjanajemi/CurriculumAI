@@ -17,7 +17,7 @@ DEFAULT_MAX_DISTANCE = None
 class RetrievalConfig:
     """Bounded top-k candidate count and optional cosine-distance cutoff.
 
-    Candidate filtering is separate from the routing evidence-sufficiency threshold.
+    An optional retrieval cutoff is separate from semantic support assessment.
     """
     top_k: int = DEFAULT_TOP_K
     max_distance: float | None = DEFAULT_MAX_DISTANCE

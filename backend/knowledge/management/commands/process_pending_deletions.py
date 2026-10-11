@@ -8,6 +8,7 @@ import time
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connection
+from accounts.student_account import process_pending_account_deletions
 
 from ...deletion import DELETION_POLL_SECONDS, process_due_deletions
 
@@ -18,7 +19,7 @@ class Command(BaseCommand):
     Runs outside HTTP requests; service functions own state transitions and safety
     checks.
     """
-    help = 'Delete expired pending sources once, or poll continuously with --watch.'
+    help = 'Delete expired pending sources/accounts once, or poll continuously with --watch.'
 
     def add_arguments(self, parser):
         """Expose one-sweep/watch cleanup modes and the bounded polling interval."""
@@ -39,12 +40,17 @@ class Command(BaseCommand):
         try:
             while True:
                 result = process_due_deletions()
+                # Account deadlines are backend-owned too: closing a browser must
+                # neither cancel deletion nor be necessary to finish it.
+                accounts_deleted, accounts_failed = process_pending_account_deletions()
+                if accounts_deleted or accounts_failed or not options['watch']:
+                    self.stdout.write(f'Account cleanup: {accounts_deleted} deleted, {accounts_failed} failed.')
                 if result.deleted or result.failed or not options['watch']:
                     self.stdout.write(f'Source cleanup: {result.deleted} deleted, '
                                       f'{result.failed} failed, {result.skipped} skipped.')
                 if not options['watch']:
-                    if result.failed:
-                        raise CommandError('Some source deletions failed. Pending sources remain for retry.')
+                    if result.failed or accounts_failed:
+                        raise CommandError('Some deletions failed. Pending records remain for retry.')
                     return
                 time.sleep(interval)
         except DatabaseError:
