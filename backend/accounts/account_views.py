@@ -51,13 +51,8 @@ class PasswordResetRequestView(PublicCsrfView):
 
 
 @method_decorator(sensitive_post_parameters('password', 'password_confirm', 'token'), name='dispatch')
-@extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetConfirmView'])
-class PasswordResetConfirmView(PublicCsrfView):
-    """HTTP adapter for Password Reset Confirm.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+class PasswordResetView(PublicCsrfView):
+    """Shared CSRF, throttle and privacy boundary for body-only reset credentials."""
     throttle_classes = [PasswordResetConfirmThrottle]
 
     def finalize_response(self, request, response, *args, **kwargs):
@@ -68,17 +63,25 @@ class PasswordResetConfirmView(PublicCsrfView):
         response['Referrer-Policy'] = 'no-referrer'
         return response
 
-    def get(self, request):
-        """Validate the supplied reset-link credentials without changing a password or
-        exposing account details.
-        """
-        serializer = ResetLinkSerializer(data=request.query_params)
+
+@extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetValidateView'])
+class PasswordResetValidateView(PasswordResetView):
+    """Check a reset proof without placing its secret in an access-loggable URL."""
+
+    def post(self, request):
+        """Validate body credentials without changing the account or consuming its token."""
+        serializer = ResetLinkSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
             recovery.check_reset_link(**serializer.validated_data)
         except recovery.InvalidResetLink:
             raise ValidationError({'detail': 'Invalid or expired password reset link.'}) from None
         return Response({'detail': 'Reset link is valid. Submit and confirm a new password.'})
+
+
+@extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetConfirmView'])
+class PasswordResetConfirmView(PasswordResetView):
+    """Complete Django password recovery using credentials and passwords in the body."""
 
     def post(self, request):
         """Validate and save a new hashed password, report safe form errors, then clear

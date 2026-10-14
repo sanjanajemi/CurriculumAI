@@ -170,7 +170,7 @@ class IngestionPipelineTests(TestCase):
             IngestionWorker(provider=provider()).run()
         oversized.refresh_from_db()
         self.assertEqual(oversized.failed_stage, 'FILE_VALIDATION')
-        self.assertIn('100 MB', oversized.error_message)
+        self.assertIn('200 MB', oversized.error_message)
 
     def test_missing_stored_file_is_controlled_and_queue_continues(self):
         """Verify missing stored file is controlled and queue continues."""

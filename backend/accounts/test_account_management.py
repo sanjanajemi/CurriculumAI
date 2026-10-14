@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.cache import cache
+from django.core.servers.basehttp import WSGIRequestHandler
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -71,7 +72,7 @@ class PhaseFiveTestCase(TestCase):
         response = self.mutate('password-reset/request/', {'email': email or self.student.email}, **headers)
         self.assertEqual(response.status_code, 202)
         link = re.search(r'https?://\S+', mail.outbox[-1].body).group(0)
-        query = parse_qs(urlsplit(link).query)
+        query = parse_qs(urlsplit(link).fragment)
         return link, {'uid': query['uid'][0], 'token': query['token'][0]}
 
     def confirm_reset(self, proof, **changes):
@@ -100,17 +101,17 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertEqual(response.status_code, 202)
         self.assertEqual(mail.outbox[-1].to, [self.student.email])
         link = re.search(r'https?://\S+', mail.outbox[-1].body).group(0)
-        query = parse_qs(urlsplit(link).query)
+        query = parse_qs(urlsplit(link).fragment)
         proof = {key: query[key][0] for key in ('uid', 'token')}
         self.assertTrue(default_token_generator.check_token(self.student, proof['token']))
         self.assertNotIn(proof['token'], response.content.decode())
         self.assertNotIn(self.password, mail.outbox[-1].body)
-        preview = self.client.get('/api/auth/password-reset/confirm/', proof)
+        preview = self.mutate('password-reset/validate/', proof)
         self.assertEqual(preview.status_code, 200)
         self.assertEqual(preview['Referrer-Policy'], 'no-referrer')
         self.assertIn('no-store', preview['Cache-Control'])
         self.student.refresh_from_db()
-        self.assertTrue(self.student.check_password(self.password))  # GET never resets a password.
+        self.assertTrue(self.student.check_password(self.password))  # Validation never resets a password.
         response = self.confirm_reset(proof)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get('/api/auth/me/').status_code, 403)
@@ -150,7 +151,8 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
     def test_reset_link_uses_configured_destination_instead_of_request_host(self):
         """Verify reset link uses configured destination instead of request host."""
         link, _ = self.issue_reset(HTTP_HOST='untrusted.example')
-        self.assertTrue(link.startswith(settings.PASSWORD_RESET_CONFIRM_URL + '?'))
+        self.assertTrue(link.startswith(settings.PASSWORD_RESET_CONFIRM_URL + '#'))
+        self.assertEqual(urlsplit(link).query, '')
         self.assertNotIn('untrusted.example', link)
 
     def test_invalid_uid_tampered_token_and_wrong_user_cannot_reset_password(self):
@@ -218,6 +220,7 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         """Verify reset posts require csrf and reject foreign origin."""
         for path, payload in (
             ('password-reset/request/', {'email': self.student.email}),
+            ('password-reset/validate/', {'uid': 'abc', 'token': 'abc'}),
             ('password-reset/confirm/', {'uid': 'abc', 'token': 'abc',
              'password': self.new_password, 'password_confirm': self.new_password}),
         ):
@@ -231,6 +234,68 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         reply = self.mutate('password-reset/request/', {'email': self.student.email})
         self.assertEqual(reply.status_code, 429)
         self.assertIn('Retry-After', reply)
+
+    def test_new_email_links_keep_proof_out_of_http_request_target(self):
+        """Fragments retain usable email proof without putting it in the server request URL."""
+        link, proof = self.issue_reset()
+        parts = urlsplit(link)
+        self.assertEqual(parts.query, '')
+        request_target = parts.path + ('?' + parts.query if parts.query else '')
+        self.assertNotIn(proof['token'], request_target)
+        self.assertNotIn('token=', request_target)
+        self.assertEqual(parse_qs(parts.fragment)['token'][0], proof['token'])
+
+    def test_validation_is_repeatable_and_does_not_consume_or_expose_proof(self):
+        """Checking a valid proof is non-mutating; only password completion invalidates it."""
+        _, proof = self.issue_reset()
+        for _ in range(2):
+            response = self.mutate('password-reset/validate/', proof)
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn(proof['token'], response.content.decode())
+            self.assertEqual(response.wsgi_request.get_full_path(), '/api/auth/password-reset/validate/')
+        self.student.refresh_from_db()
+        self.assertTrue(self.student.check_password(self.password))
+        self.assertEqual(self.confirm_reset(proof).status_code, 200)
+        response = self.mutate('password-reset/validate/', proof)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {'detail': 'Invalid or expired password reset link.'})
+
+    def test_validation_rejects_invalid_expired_and_wrong_account_proofs_generically(self):
+        """The body-only check retains Django expiry/account binding and generic failures."""
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        _, proof = self.issue_reset()
+        for changed in ({'uid': 'invalid'}, {'token': 'synthetic-invalid-proof'},
+                        {'uid': urlsafe_base64_encode(force_bytes(self.other.pk))}):
+            response = self.mutate('password-reset/validate/', {**proof, **changed})
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {'detail': 'Invalid or expired password reset link.'})
+        future = datetime.now() + timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT + 2)
+        with patch.object(default_token_generator, '_now', return_value=future):
+            self.assertEqual(self.mutate('password-reset/validate/', proof).status_code, 400)
+
+    def test_reset_credentials_are_not_accepted_through_get(self):
+        """Both reset API steps require CSRF-protected POST bodies rather than URL proof."""
+        for path in ('password-reset/validate/', 'password-reset/confirm/'):
+            self.assertEqual(self.client.get('/api/auth/' + path).status_code, 405)
+            self.assertEqual(self.mutate(path, {}).status_code, 400)
+
+    def test_validation_and_completion_access_logs_do_not_contain_proof(self):
+        """Capture the real Django access-log formatter for body-only fixture requests."""
+        from types import SimpleNamespace
+        _, proof = self.issue_reset()
+        responses = [self.mutate('password-reset/validate/', proof), self.confirm_reset(proof)]
+        with self.assertLogs('django.server', level='INFO') as captured:
+            for response in responses:
+                request = response.wsgi_request
+                self.assertNotIn(proof['token'], request.get_full_path())
+                handler = SimpleNamespace(request=request, log_date_time_string=lambda: 'synthetic-time')
+                WSGIRequestHandler.log_message(handler, '"%s" %s %s',
+                    f'{request.method} {request.get_full_path()} HTTP/1.1', str(response.status_code), '0')
+        self.assertEqual(len(captured.records), 2)
+        self.assertTrue(all(response.status_code == 200 for response in responses))
+        self.assertNotIn(proof['token'], ''.join(captured.output))
+        self.assertNotIn('token=', ''.join(captured.output))
 
 
 class AccountManagementTests(PhaseFiveTestCase):
@@ -324,13 +389,13 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.client.force_login(self.admin)
         _, proof = self.issue_reset(self.admin.email)
         self.assertEqual(self.change_admin_email('new.admin@example.com').status_code, 200)
-        self.assertEqual(self.client.get('/api/auth/password-reset/confirm/', proof).status_code, 400)
+        self.assertEqual(self.mutate('password-reset/validate/', proof).status_code, 400)
         _, next_proof = self.issue_reset('new.admin@example.com')
         self.assertEqual(self.mutate('admin/password/', {
             'current_password': self.password, 'password': self.new_password,
             'password_confirm': self.new_password,
         }).status_code, 200)
-        self.assertEqual(self.client.get('/api/auth/password-reset/confirm/', next_proof).status_code, 400)
+        self.assertEqual(self.mutate('password-reset/validate/', next_proof).status_code, 400)
 
     def test_student_deletion_requires_confirmation_and_current_password(self):
         """Verify student deletion requires confirmation and current password."""

@@ -111,13 +111,20 @@ class SourceValidationTests(SimpleTestCase):
             self.assertEqual(validate_upload(docx)[1], 'DOCX')
 
     def test_file_size_exact_boundary_and_empty_files(self):
-        """Verify file size exact boundary and empty files."""
-        self.assertEqual(settings.KNOWLEDGE_MAX_FILE_BYTES, 104_857_600)
-        upload = UploadedFile(file=io.BytesIO(b'%PDF-1.7\n'), name='boundary.pdf', size=104_857_600)
-        self.assertEqual(validate_upload(upload)[1], 'PDF')
-        upload.size = 104_857_601
-        with self.assertRaises(InvalidSourceInput):
-            validate_upload(upload)
+        """Accept all formats below/at 200 MiB using tiny bytes and synthetic size metadata."""
+        limit = settings.KNOWLEDGE_MAX_FILE_BYTES
+        self.assertEqual(limit, 209_715_200)
+        for name, source_type in (('boundary.pdf', 'PDF'), ('boundary.pptx', 'PPTX'),
+                                  ('boundary.docx', 'DOCX')):
+            for size in (150 * 1024 * 1024, limit - 1, limit):
+                with self.subTest(name=name, size=size):
+                    tiny_file = sample_file(name)
+                    upload = UploadedFile(file=tiny_file.file, name=name, size=size)
+                    self.assertEqual(validate_upload(upload)[1], source_type)
+            upload.size = limit + 1
+            with self.assertRaises(InvalidSourceInput) as rejected:
+                validate_upload(upload)
+            self.assertIn('200 MB', rejected.exception.errors['file'][0])
         with self.assertRaises(InvalidSourceInput):
             validate_upload(SimpleUploadedFile('empty.pdf', b''))
 
@@ -127,9 +134,10 @@ class SourceValidationTests(SimpleTestCase):
         handler = SingleSourceUploadHandler(request)
         handler.new_file('file', 'boundary.pdf', 'application/pdf', 1)
         chunk = b'x' * 65_536
-        for index in range(1600):
+        # Reuse one 64 KiB buffer: exercise the full byte counter without a large fixture.
+        for index in range(settings.KNOWLEDGE_MAX_FILE_BYTES // len(chunk)):
             self.assertEqual(handler.receive_data_chunk(chunk, index * len(chunk)), chunk)
-        self.assertEqual(handler.bytes_seen, 104_857_600)
+        self.assertEqual(handler.bytes_seen, 209_715_200)
         with self.assertRaises(StopUpload):
             handler.receive_data_chunk(b'x', handler.bytes_seen)
         self.assertEqual(request.knowledge_upload_error, 'too_large')
@@ -286,7 +294,7 @@ class SourceUploadTests(TestCase):
         with override_settings(KNOWLEDGE_MAX_FILE_BYTES=32, FILE_UPLOAD_MAX_MEMORY_SIZE=1):
             response = self.upload(SimpleUploadedFile('large.pdf', b'%PDF-1.7\n' + b'x' * 40))
         self.assertEqual(response.status_code, 413)
-        self.assertIn('100 MB', response.json()['detail'])
+        self.assertIn('200 MB', response.json()['detail'])
         self.assertFalse(KnowledgeSource.objects.exists())
         self.assertEqual(self.stored_files(), [])
         self.assertEqual(list(Path(settings.FILE_UPLOAD_TEMP_DIR).iterdir()), [])
@@ -302,19 +310,19 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
         self.assertEqual(list(Path(settings.FILE_UPLOAD_TEMP_DIR).iterdir()), [])
 
-    def test_duplicate_file_and_website_registration_are_allowed(self):
-        """Verify duplicate file and website registration are allowed."""
+    def test_duplicate_file_rejected_and_website_registration_unchanged(self):
+        """Binary identity is reserved; website duplicates remain outside that policy."""
         first = self.upload()
         second = self.upload()
         self.assertEqual(first.status_code, 201)
-        self.assertEqual(second.status_code, 201)
-        self.assertNotEqual(first.json()['id'], second.json()['id'])
+        self.assertEqual(second.status_code, 409)
+        self.assertEqual(second.json()['code'], 'DUPLICATE_SOURCE')
         files = list(KnowledgeSource.objects.values_list('file', flat=True))
-        self.assertEqual(len(set(files)), 2)
+        self.assertEqual(len(set(files)), 1)
         for _ in range(2):
             self.assertEqual(self.mutate('/api/knowledge/sources/website/', {'source_url': 'https://example.com'}).status_code, 201)
-        self.assertEqual(KnowledgeSource.objects.count(), 4)
-        self.assertEqual(len(self.stored_files()), 2)
+        self.assertEqual(KnowledgeSource.objects.count(), 3)
+        self.assertEqual(len(self.stored_files()), 1)
 
     def test_listing_detail_status_fields_pagination_and_no_paths(self):
         """Verify listing detail status fields pagination and no paths."""
@@ -365,7 +373,8 @@ class SourceUploadTests(TestCase):
     def test_status_role_metadata_and_storage_fields_cannot_be_supplied(self):
         """Verify status role metadata and storage fields cannot be supplied."""
         for field, value in (('status', 'INDEXED'), ('source_type', 'PDF'), ('uploaded_by', self.student.pk),
-                             ('current_stage', 'EXTRACTION'), ('metadata', '{}'), ('file_path', '../source.pdf')):
+                             ('current_stage', 'EXTRACTION'), ('metadata', '{}'), ('file_path', '../source.pdf'),
+                             ('content_hash', 'a' * 64)):
             self.assertEqual(self.upload(**{field: value}).status_code, 400)
             response = self.mutate('/api/knowledge/sources/website/', {'source_url': 'https://example.com', field: value})
             self.assertEqual(response.status_code, 400)

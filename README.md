@@ -42,6 +42,14 @@ Expected services: `db` healthy, `migrate` Exited (0), `backend`, `ingestion-wor
 health and successful migrations. The frontend health check also checks its API
 proxy. Startup may briefly show session-check feedback while Django starts.
 
+CurriculumAI's administrator workspace is the React `/admin` page. Django's
+separate backend `/admin/` portal is disabled; `createsuperuser` remains available.
+Password-reset emails use browser-only URL fragments. React removes the proof
+from the address bar, then sends it in JSON bodies to POST
+`/api/auth/password-reset/validate/` and `/api/auth/password-reset/confirm/`.
+Previously issued query links remain readable, but new links and API requests
+keep reset credentials out of HTTP URLs and normal access logs.
+
 The frontend image uses `npm ci`, builds the React app and runs Vite preview as a
 non-root user. This is a simple **local academic setup**, not a production web
 server deployment. Ports 5173/8000 bind to loopback; PostgreSQL has no host port.

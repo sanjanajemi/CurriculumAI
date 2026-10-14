@@ -25,7 +25,7 @@ async function backend(page, { user = null, startup = false, handlers = {} } = {
     const path = new URL(request.url()).pathname;
     const headers = { 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type,x-csrftoken', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS' };
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    state.calls.push({ path, method: request.method(), body: request.postDataJSON(), headers: request.headers() });
+    state.calls.push({ path, url: request.url(), method: request.method(), body: request.postDataJSON(), headers: request.headers() });
     let status = 200;
     let body;
     let extra = {};
@@ -38,6 +38,7 @@ async function backend(page, { user = null, startup = false, handlers = {} } = {
     else if (path === '/api/auth/register/verify-code/') body = { detail: 'Email verified.' };
     else if (path === '/api/auth/register/complete/') { state.user = student; status = 201; body = { user: student, csrfToken: 'rotated-synthetic' }; }
     else if (path === '/api/auth/password-reset/request/') { status = 202; body = { detail: 'If the account is eligible, a password reset link will be emailed.' }; }
+    else if (path === '/api/auth/password-reset/validate/') body = { detail: 'valid' };
     else if (path === '/api/auth/password-reset/confirm/') { if (request.method() === 'POST') state.user = null; body = { detail: 'ok' }; }
     else if (path === '/api/chat/conversations/') body = { count: 0, next: null, previous: null, results: [] };
     else if (path === '/api/knowledge/sources/' || path === '/api/auth/admin/users/') body = { count: 0, next: null, previous: null, results: [] };
@@ -154,10 +155,14 @@ test('forgot password preserves the generic privacy-safe acknowledgement', async
 test('reset validates Django link, strips URL credentials, handles mismatch/policy, then succeeds', async ({ page }) => {
   let saves = 0;
   const state = await backend(page, { handlers: {
-    '/api/auth/password-reset/confirm/': (request) => request.method() === 'GET' ? { body: { detail: 'valid' } }
-      : ++saves === 1 ? { status: 400, body: { password: ['This password is too common.'] } } : { body: { detail: 'ok' } },
+    '/api/auth/password-reset/validate/': () => saves >= 2
+      ? { status: 400, body: { detail: 'Invalid or expired password reset link.' } }
+      : { body: { detail: 'valid' } },
+    '/api/auth/password-reset/confirm/': () => ++saves === 1 ? { status: 400, body: { password: ['This password is too common.'] } } : { body: { detail: 'ok' } },
   } });
-  await page.goto('/reset-password?uid=synthetic-uid&token=synthetic-token');
+  const requestUrls = [];
+  page.on('request', (request) => requestUrls.push(request.url()));
+  await page.goto('/reset-password#uid=synthetic-uid&token=synthetic-token');
   await expect(page).toHaveURL(/\/reset-password$/);
   await page.getByLabel('New password', { exact: true }).fill('synthetic-password-only');
   await page.getByLabel('Confirm new password').fill('different-password');
@@ -169,18 +174,38 @@ test('reset validates Django link, strips URL credentials, handles mismatch/poli
   await expect(page.getByText('This password is too common.')).toBeVisible();
   await page.getByRole('button', { name: 'Reset password', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'A fresh start.' })).toBeVisible();
+  // Reopening the same fragment is same-document navigation: force a new proof
+  // check rather than retaining the successful reset page's previous state.
+  await page.goto('/reset-password#uid=synthetic-uid&token=synthetic-token');
+  await expect(page.getByRole('alert')).toContainText('invalid or has expired');
   const reset = state.calls.find((call) => call.path.endsWith('/confirm/') && call.method === 'POST');
   expect(reset.body.uid).toBe('synthetic-uid');
   expect(reset.body.token).toBe('synthetic-token');
+  const validation = state.calls.find((call) => call.path.endsWith('/validate/'));
+  expect(validation.method).toBe('POST');
+  expect(validation.body).toEqual({ uid: 'synthetic-uid', token: 'synthetic-token' });
+  expect(validation.headers['x-csrftoken']).toBeTruthy();
+  expect(requestUrls.every((url) => !url.includes('synthetic-token') && !url.includes('token='))).toBe(true);
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('synthetic-token');
 });
 
 test('invalid reset links offer recovery without a password form', async ({ page }) => {
-  await backend(page, { handlers: { '/api/auth/password-reset/confirm/': () => ({ status: 400, body: { detail: 'Invalid or expired password reset link.' } }) } });
-  await page.goto('/reset-password?uid=invalid&token=invalid');
+  await backend(page, { handlers: { '/api/auth/password-reset/validate/': () => ({ status: 400, body: { detail: 'Invalid or expired password reset link.' } }) } });
+  await page.goto('/reset-password#uid=invalid&token=invalid');
   await expect(page.getByRole('alert')).toContainText('invalid or has expired');
   await expect(page.getByLabel('New password', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Request a new link' })).toBeVisible();
+});
+
+test('previously emailed query links are scrubbed and validated only through a POST body', async ({ page }) => {
+  const state = await backend(page);
+  await page.goto('/reset-password?uid=legacy-synthetic-uid&token=legacy-synthetic-proof');
+  await expect(page).toHaveURL(/\/reset-password$/);
+  await expect(page.getByLabel('New password', { exact: true })).toBeVisible();
+  const validation = state.calls.find((call) => call.path.endsWith('/validate/'));
+  expect(validation.method).toBe('POST');
+  expect(validation.body).toEqual({ uid: 'legacy-synthetic-uid', token: 'legacy-synthetic-proof' });
+  expect(state.calls.every((call) => !call.url.includes('token='))).toBe(true);
 });
 
 test('admin cannot enter student area and student cannot enter administrator area', async ({ page }) => {
@@ -257,7 +282,7 @@ test('registration and recovery forms retain accessible feedback on mobile', asy
   await page.goto('/forgot-password');
   await expect(page.getByLabel('Email address')).toBeVisible();
   await checkAccessibility(page);
-  await page.goto('/reset-password?uid=synthetic&token=synthetic');
+  await page.goto('/reset-password#uid=synthetic&token=synthetic');
   await expect(page.getByLabel('New password', { exact: true })).toBeVisible();
   await checkAccessibility(page);
 });

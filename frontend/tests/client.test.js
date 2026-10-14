@@ -2,10 +2,23 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apiRequest, ApiError, retryAfterSeconds } from '../src/api/client.js';
+import { adminError } from '../src/utils/admin.js';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+
+test('only the allowlisted duplicate code becomes specific safe upload feedback', async () => {
+  globalThis.fetch = async () => json({ code: 'DUPLICATE_SOURCE', detail: 'private arbitrary detail' }, 409);
+  await assert.rejects(apiRequest('/api/knowledge/sources/upload/'), (error) => {
+    assert.equal(error.code, 'DUPLICATE_SOURCE');
+    assert.equal(adminError(error), 'This file has already been uploaded.');
+    assert.ok(!error.message.includes('private'));
+    return true;
+  });
+  globalThis.fetch = async () => json({ code: 'private_internal_error' }, 409);
+  await assert.rejects(apiRequest('/api/knowledge/sources/upload/'), (error) => error.code === null);
+});
 
 test('each mutation bootstraps a fresh CSRF token and includes browser credentials', async () => {
   const calls = [];

@@ -3,14 +3,14 @@
 Response-only serializers describe manually assembled dictionaries; they never
 participate in authentication, validation or account creation.
 """
-from drf_spectacular.utils import OpenApiExample, OpenApiParameter
+from drf_spectacular.utils import OpenApiExample
 from rest_framework import serializers
 
 from config.schema import DetailSerializer, PAGE, operation, page_serializer
 from .serializers import (
     AdminPasswordSerializer, AdminProfileSerializer, AdminProfileUpdateSerializer,
     CompleteRegistrationSerializer, CurrentUserSerializer, DeleteAccountSerializer,
-    LoginSerializer, RegistrationEmailSerializer, ResetPasswordSerializer,
+    LoginSerializer, RegistrationEmailSerializer, ResetLinkSerializer, ResetPasswordSerializer,
     StudentStatusSerializer, VerifyCodeSerializer,
     StudentAccountSerializer, StudentEmailUpdateSerializer, StudentPasswordChangeSerializer,
     PasswordCodeReceiptSerializer,
@@ -64,21 +64,19 @@ AUTH_SCHEMAS = {
         description='Requires successful email verification in the same browser session. Matching passwords must satisfy Django password policy. Consumes the grant, creates the account and automatically authenticates it; returns safe identity and a fresh CSRF token.')},
 }
 
-RESET_PARAMETERS = [
-    OpenApiParameter('uid', str, required=True, description='Opaque account identifier from the emailed reset link; never log or share the link.'),
-    OpenApiParameter('token', str, required=True, description='Secret reset token from email. Avoid analytics, referrers and access-log disclosure.'),
-]
 ACCOUNT_SCHEMAS = {
     'PasswordResetRequestView': {'post': operation('Accounts', 'Request a password reset email', 'public',
         request=RegistrationEmailSerializer, status=202, write=True, errors=(400, 403, 429, 503), examples=(EMAIL_EXAMPLE,),
-        description='Returns a generic acknowledgement for existing and unknown accounts. Tokens are only delivered through configured email; responses never contain a reset link.')},
+        description='Returns a generic acknowledgement for existing and unknown accounts. Email links carry credentials in a browser-only URL fragment; responses never contain a reset link.')},
+    'PasswordResetValidateView': {
+        'post': operation('Accounts', 'Validate an emailed password reset link', 'public',
+            request=ResetLinkSerializer, write=True, errors=(400, 403, 429, 503),
+            description='Checks body-only uid/token without changing a password or consuming the token. Requires CSRF. Never send reset credentials in query parameters or URL paths. Responses are non-cacheable with no-referrer protection.'),
+    },
     'PasswordResetConfirmView': {
-        'get': operation('Accounts', 'Validate an emailed password reset link', 'public',
-            parameters=RESET_PARAMETERS, errors=(400, 429, 503),
-            description='Checks the uid/token without changing a password. Response is non-cacheable with a no-referrer policy. Tokens must not be published in documentation or logs.'),
         'post': operation('Accounts', 'Set a new password using a reset link', 'public',
             request=ResetPasswordSerializer, write=True, errors=(400, 403, 429, 503),
-            description='Requires the emailed uid/token and matching passwords satisfying policy. Existing sessions are invalidated; log in with the new password afterward.'),
+            description='Requires body-only uid/token and matching passwords satisfying policy. Existing sessions and the used token are invalidated; log in with the new password afterward. GET validation is no longer supported; use POST /api/auth/password-reset/validate/.'),
     },
     'DeleteAccountView': {
         'get': operation('Accounts', 'Read your account settings', 'student',

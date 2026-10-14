@@ -8,8 +8,9 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
+from .file_identity import HASH_CONSTRAINT, binary_already_registered, stream_sha256
 from .models import KnowledgeSource
 from .validation import validate_title, validate_upload, validate_website_url
 
@@ -34,6 +35,11 @@ class SourceRetryConflict(Exception):
     pass
 
 
+class DuplicateSource(Exception):
+    """A surviving file already reserves these bytes, regardless of its name/status."""
+    pass
+
+
 def _locked_administrator(user):
     """Lock and recheck the authenticated enabled staff account before source mutations."""
     if not user.is_authenticated:
@@ -47,34 +53,49 @@ def _locked_administrator(user):
 
 
 def register_file(user, upload, *, title=None):
-    """Validate one upload, save it under a UUID name and create a queued record; clean
-    only this attempt's storage object on failure.
+    """Validate/hash a file, reserve its digest, then store and commit QUEUED.
+
+    Uncommitted reservations are invisible to workers. Database uniqueness closes
+    concurrent-upload races before storage begins; failures roll back the source
+    and clean only storage owned by this attempt. No provider is called here.
     """
     original_name, source_type = validate_upload(upload)
     title = validate_title(title if title is not None else PurePosixPath(original_name).stem)
+    digest = stream_sha256(upload)
     source = KnowledgeSource(title=title, source_type=source_type, original_filename=original_name,
-                             status=KnowledgeSource.Status.QUEUED)
+                             content_hash=digest, status=KnowledgeSource.Status.QUEUED)
     storage = source.file.storage
     candidate = None
     stored_name = None
+    storage_started = False
     try:
         with transaction.atomic():
             source.uploaded_by = _locked_administrator(user)
+            if binary_already_registered(digest, KnowledgeSource.objects.all()):
+                raise DuplicateSource()
             extension = PurePosixPath(original_name).suffix
             generated_name = source.file.field.generate_filename(source, source.pk.hex + extension)
             # Never clean up a preexisting name, even in the unlikely UUID collision case.
             candidate = storage.get_available_name(generated_name)
+            source.file.name = candidate
+            source.save(force_insert=True)  # Reserve uniqueness before writing a permanent file.
+            storage_started = True
             stored_name = storage.save(candidate, upload)
             source.file.name = stored_name
-            source.save()
+            source.save(update_fields=['file'])
         return source
-    except Exception:
+    except Exception as error:
         # File storage and DB transactions are separate. Remove this attempt's file.
-        if stored_name or candidate:
+        if storage_started and (stored_name or candidate):
             try:
                 storage.delete(stored_name or candidate)
             except Exception:
                 logger.warning('Source upload cleanup failed.')
+        # Only this named PostgreSQL constraint means duplicate content. Other
+        # database failures must retain the existing safe unavailable response.
+        if (isinstance(error, IntegrityError)
+                and getattr(getattr(error.__cause__, 'diag', None), 'constraint_name', None) == HASH_CONSTRAINT):
+            raise DuplicateSource() from None
         raise
 
 

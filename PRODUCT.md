@@ -398,19 +398,25 @@ The MVP supports:
 
 Maximum uploaded file size for the MVP:
 
-**100 MB per uploaded file**
+**200 MB per uploaded file** (209,715,200 bytes; binary megabytes)
 
 The administrator source-ingestion interface must clearly display:
 
-`Supported sources: PowerPoint (.pptx), PDF (.pdf), Word (.docx), and website URL — Maximum uploaded file size: 100 MB per file`
+`Supported sources: PowerPoint (.pptx), PDF (.pdf), Word (.docx), and website URL — Maximum uploaded file size: 200 MB per file`
 
 Uploaded files larger than the configured limit must be rejected with a clear administrator-facing message. Website URLs are not subject to the uploaded-file size limit, but must pass source validation and content-extraction checks.
 
 ### 10.4 Duplicate Sources
 
-Duplicate-source detection is not part of the MVP.
+PDF, PowerPoint and Word files are identified by SHA-256 of their binary content.
+Identical bytes are rejected before ingestion, even when the filename changes.
+Different bytes remain uploadable even when filenames match. The upload queue
+also prevents repeated identical file selections within the current batch.
 
-If the administrator uploads the same file or submits the same website URL more than once, each submission may be treated as a separate knowledge source.
+Every surviving file source reserves its binary identity, including queued,
+processing, indexed, failed and pending-deletion sources. Failed sources should
+be retried. Only successful hard deletion releases the file for future upload.
+Website URLs are excluded from this binary-file duplicate rule.
 
 ---
 
@@ -854,7 +860,6 @@ The following are intentionally excluded from the MVP unless later approved:
 
 - knowledge-source editing;
 - manual re-index button;
-- duplicate-file detection;
 - multiple courses;
 - course selection by students;
 - other programming languages;
@@ -876,7 +881,7 @@ The following are intentionally excluded from the MVP unless later approved:
 The MVP is considered functionally complete when all of the following can be demonstrated end-to-end:
 
 1. An administrator can authenticate.
-2. The administrator can add multiple supported knowledge sources: PowerPoint (`.pptx`), PDF (`.pdf`), Word (`.docx`) files up to 100 MB each, and website URLs.
+2. The administrator can add multiple supported knowledge sources: PowerPoint (`.pptx`), PDF (`.pdf`), Word (`.docx`) files up to 200 MB each, and website URLs.
 3. Uploaded sources enter a sequential queue and process one at a time.
 4. The UI visibly reports each active ingestion stage.
 5. An ingestion failure identifies the filename, failed stage, and understandable error without stopping the remaining queue.

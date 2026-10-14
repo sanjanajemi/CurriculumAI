@@ -69,7 +69,7 @@ def validate_upload(upload):
     if not isinstance(upload.size, int) or upload.size <= 0:
         raise InvalidSourceInput('file', 'The uploaded file must not be empty.')
     if upload.size > settings.KNOWLEDGE_MAX_FILE_BYTES:
-        raise InvalidSourceInput('file', 'Maximum uploaded file size is 100 MB per file.')
+        raise InvalidSourceInput('file', 'Maximum uploaded file size is 200 MB per file.')
     extension = PurePosixPath(name).suffix
     try:
         upload.seek(0)

@@ -15,8 +15,10 @@ import LoadingIndicator from '../../components/common/LoadingIndicator';
 export default function ResetPasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [credentials] = useState(() => {
-    const query = new URLSearchParams(location.search);
+  const [credentials, setCredentials] = useState(() => {
+    // New email links use fragments, which are never sent to the frontend server.
+    // Previously issued query links still work, but their proof is scrubbed immediately.
+    const query = new URLSearchParams(location.hash.slice(1) || location.search);
     return { uid: query.get('uid') ?? '', token: query.get('token') ?? '' };
   });
   const [linkState, setLinkState] = useState('checking');
@@ -28,8 +30,16 @@ export default function ResetPasswordPage() {
   const form = useForm();
 
   useEffect(() => {
-    if (location.search) navigate('/reset-password', { replace: true });
-  }, [location.search, navigate]);
+    if (!location.search && !location.hash) return;
+    const incoming = new URLSearchParams(location.hash.slice(1) || location.search);
+    const proof = { uid: incoming.get('uid') ?? '', token: incoming.get('token') ?? '' };
+    setCredentials((current) => current.uid === proof.uid && current.token === proof.token ? current : proof);
+    // Fragment navigation can reuse this component. Recheck even an identical
+    // reopened link so a consumed token cannot retain a stale success screen.
+    if (linkState !== 'checking') setAttempt((value) => value + 1);
+    setLinkState('checking'); setLinkError(''); setPassword(''); setConfirm('');
+    navigate('/reset-password', { replace: true });
+  }, [location.search, location.hash, linkState, navigate]);
 
   useEffect(() => {
     let active = true;

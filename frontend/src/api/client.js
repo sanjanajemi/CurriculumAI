@@ -7,13 +7,14 @@ const UNAVAILABLE = 'We couldn’t connect right now. Please try again shortly.'
 
 /** Only controlled messages leave this layer; response bodies and internal exceptions are never logged. */
 export class ApiError extends Error {
-  constructor(message, { status = 0, fields = {}, retryAfter = null, studentMessageId = null } = {}) {
+  constructor(message, { status = 0, fields = {}, retryAfter = null, studentMessageId = null, code = null } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fields = fields;
     this.retryAfter = retryAfter;
     this.studentMessageId = studentMessageId;
+    this.code = code;
   }
 }
 
@@ -50,7 +51,9 @@ function responseError(response, data) {
   // retained; provider errors and arbitrary response fields remain discarded.
   const studentMessageId = Number.isSafeInteger(data?.student_message_id) && data.student_message_id > 0
     ? data.student_message_id : null;
-  return new ApiError(message, { status, fields, retryAfter, studentMessageId });
+  // Preserve only the named upload conflict; never relay arbitrary internal codes.
+  const code = status === 409 && data?.code === 'DUPLICATE_SOURCE' ? 'DUPLICATE_SOURCE' : null;
+  return new ApiError(message, { status, fields, retryAfter, studentMessageId, code });
 }
 
 async function transport(path, { method = 'GET', body, headers = {}, signal, timeoutMs = 20000 } = {}) {

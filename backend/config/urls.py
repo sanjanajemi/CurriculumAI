@@ -2,12 +2,13 @@
 
 Belongs to config.
 """
-from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # CurriculumAI administration uses React and permission-checked /api/ routes.
+    # Leaving Django's separate portal exposed would bypass the API login throttle.
+    # The installed admin app and terminal createsuperuser command remain available.
     path('api/auth/', include('accounts.urls')),
     path('api/chat/', include('chat.urls')),
     path('api/knowledge/', include('knowledge.urls')),

@@ -37,7 +37,7 @@ test('explicit submission uploads all formats, refreshes the list and resets the
   await page.getByRole('button', { name: 'Add sources' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add knowledge sources' });
   await dialog.getByLabel('Choose course files').setInputFiles(['pdf', 'pptx', 'docx'].map((extension) => ({
-    name: `small.${extension}`, mimeType: 'application/octet-stream', buffer: Buffer.from('synthetic document'),
+    name: `small.${extension}`, mimeType: 'application/octet-stream', buffer: Buffer.from(`synthetic ${extension} document`),
   })));
   await expect(dialog.getByText('Ready to upload', { exact: true })).toHaveCount(3);
   expect(state.calls.filter((call) => call.path.endsWith('/upload/'))).toHaveLength(0);
@@ -72,17 +72,60 @@ test('malformed upload acceptance stays safely retryable instead of clearing the
   expect(state.calls.filter((call) => call.path.endsWith('/upload/'))).toHaveLength(2);
 });
 
-test('reselecting the same filename preserves separate selections and uploads', async ({ page }) => {
+test('identical batch bytes including renamed files are blocked and removable', async ({ page }) => {
   const state = await adminBackend(page, { sources: [] });
   await page.goto('/admin/sources'); await page.getByRole('button', { name: 'Add sources' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add knowledge sources' });
   const same = { name: 'same.pdf', mimeType: 'application/pdf', buffer: Buffer.from('synthetic') };
   await dialog.getByLabel('Choose course files').setInputFiles(same);
-  await dialog.getByLabel('Choose course files').setInputFiles(same);
+  await dialog.getByLabel('Choose course files').setInputFiles({ ...same, name: 'renamed.pdf' });
   await expect(dialog.getByRole('listitem')).toHaveCount(2);
+  await expect(dialog.getByText('Duplicate selected', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('alert')).toHaveText('This file is already selected in this upload batch.');
+  await dialog.getByRole('button', { name: 'Upload files', exact: true }).click();
+  await expect(dialog.getByText('Submitted', { exact: true })).toBeVisible();
+  expect(state.calls.filter((call) => call.path.endsWith('/upload/'))).toHaveLength(1);
+  await dialog.getByRole('button', { name: 'Remove renamed.pdf', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+test('same filename with different bytes remains selectable and submits twice', async ({ page }) => {
+  const state = await adminBackend(page, { sources: [] });
+  await page.goto('/admin/sources'); await page.getByRole('button', { name: 'Add sources' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add knowledge sources' });
+  for (const content of ['first binary', 'different binary']) {
+    await dialog.getByLabel('Choose course files').setInputFiles({ name: 'same.pdf', mimeType: 'application/pdf', buffer: Buffer.from(content) });
+  }
+  await expect(dialog.getByText('Ready to upload', { exact: true })).toHaveCount(2);
+  await expect(dialog.getByText('Duplicate selected', { exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Upload files', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   expect(state.calls.filter((call) => call.path.endsWith('/upload/'))).toHaveLength(2);
+});
+
+test('backend duplicate is specific, never submitted, and does not stop other files', async ({ page }) => {
+  let uploads = 0;
+  const state = await adminBackend(page, { sources: [], handler: ({ url }) => {
+    if (url.pathname.endsWith('/upload/') && ++uploads === 1) return {
+      status: 409, body: { code: 'DUPLICATE_SOURCE', detail: 'This file has already been uploaded.', private_path: 'do not display' },
+    };
+  } });
+  await page.goto('/admin/sources'); await page.getByRole('button', { name: 'Add sources' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add knowledge sources' });
+  await dialog.getByLabel('Choose course files').setInputFiles(['existing', 'new'].map((name) => ({
+    name: `${name}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(name),
+  })));
+  await expect(dialog.getByText('Ready to upload', { exact: true })).toHaveCount(2);
+  await dialog.getByRole('button', { name: 'Upload files', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('This file has already been uploaded.');
+  await expect(dialog.getByText('Already uploaded', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Submitted', { exact: true })).toHaveCount(1);
+  await expect(dialog).not.toContainText('do not display');
+  expect(state.sources).toHaveLength(1);
+  expect(state.calls.filter((call) => call.path.endsWith('/upload/'))).toHaveLength(2);
+  await dialog.getByRole('button', { name: 'Remove existing.pdf', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
 });
 
 test('a changed administrator identity discards selected files before any upload', async ({ page }) => {

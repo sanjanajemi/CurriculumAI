@@ -1,5 +1,6 @@
 """Schemas for administrator knowledge lifecycle and privacy-preserving aggregate usage."""
 from drf_spectacular.utils import OpenApiExample
+from rest_framework import serializers
 from config.schema import EmptySerializer, PAGE, operation, page_serializer
 from .serializers import FileSourceSerializer, KnowledgeSourceSerializer, KnowledgeSourceUsageSerializer, WebsiteSourceSerializer
 from .models import KnowledgeSource
@@ -8,6 +9,12 @@ from .models import KnowledgeSource
 SOURCE_TYPES = KnowledgeSource.SourceType.choices
 SOURCE_STATUSES = KnowledgeSource.Status.choices
 PROCESSING_STAGES = KnowledgeSource.Stage.choices
+
+
+class DuplicateSourceResponseSerializer(serializers.Serializer):
+    """Public file conflict contract; hashes and private storage paths are excluded."""
+    code = serializers.ChoiceField(choices=['DUPLICATE_SOURCE'])
+    detail = serializers.CharField()
 
 SOURCE_EXAMPLE = OpenApiExample('Queued PDF source', response_only=True, status_codes=['201'], value={
     'id': '11111111-1111-4111-8111-111111111111', 'title': 'Programming lecture',
@@ -19,8 +26,11 @@ SOURCE_EXAMPLE = OpenApiExample('Queued PDF source', response_only=True, status_
 SOURCE_SCHEMAS = {
     'UploadSourceView': {'post': operation('Knowledge sources', 'Upload one course document', 'administrator',
         request={'multipart/form-data': FileSourceSerializer}, response=KnowledgeSourceSerializer, status=201, write=True,
-        errors=(400, 403, 413, 415, 503), examples=(SOURCE_EXAMPLE,),
-        description='Use the binary file picker with one real .pdf, .pptx or .docx (maximum 100 MB) and an optional title. Extension, signature/package and filename are validated. Duplicate uploads are allowed. Returns QUEUED; a backend worker performs extraction and indexing later. Files are private, not public media URLs.')},
+        errors=(400, 403, 409, 413, 415, 503), examples=(SOURCE_EXAMPLE, OpenApiExample(
+            'Duplicate binary file', response_only=True, status_codes=['409'], value={
+                'code': 'DUPLICATE_SOURCE', 'detail': 'This file has already been uploaded.'})),
+        responses={409: DuplicateSourceResponseSerializer},
+        description='Use the binary file picker with one real .pdf, .pptx or .docx (maximum 200 MB = 209715200 bytes, inclusive) and an optional title. Extension, signature/package and filename are validated. Independent expanded-package/parser safety limits still apply. SHA-256 identifies file bytes independently of names. An existing binary returns 409 DUPLICATE_SOURCE before storage/ingestion. Returns QUEUED for a new file; a backend worker performs extraction and indexing later. Files are private, not public media URLs.')},
     'WebsiteSourceView': {'post': operation('Knowledge sources', 'Register a website for later ingestion', 'administrator',
         request=WebsiteSourceSerializer, response=KnowledgeSourceSerializer, status=201, write=True,
         errors=(400, 403, 415, 503), examples=(OpenApiExample('Public website', request_only=True,

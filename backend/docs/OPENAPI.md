@@ -1,9 +1,9 @@
 # CurriculumAI API documentation
 
 The OpenAPI 3 schema describes the implemented backend through Phase 18 and
-Backend Fix Passes 1–2. Documentation adds no student, administrator or RAG
-behaviour. Session authentication, permissions and existing endpoint paths remain
-unchanged. See the root README for full-stack Docker and frontend development setup.
+Backend Fix Passes 1–2 and subsequent account/security changes. Session
+authentication and permissions remain unchanged. Reset-link validation now uses
+a CSRF-protected POST body. See the root README for full-stack setup.
 
 ## Open locally
 
@@ -72,7 +72,8 @@ POST/PATCH/DELETE retain the existing mutation and validation semantics.
 | `/api/auth/register/verify-code/` | POST | Public code verification, browser-bound grant |
 | `/api/auth/register/complete/` | POST | Public verified account creation and automatic login |
 | `/api/auth/password-reset/request/` | POST | Public generic reset acknowledgement |
-| `/api/auth/password-reset/confirm/` | GET, POST | Public reset-link validation / new password |
+| `/api/auth/password-reset/validate/` | POST | Public CSRF-protected validation; uid/token in JSON body |
+| `/api/auth/password-reset/confirm/` | POST | Public CSRF-protected new password; credentials in JSON body |
 | `/api/auth/account/` | DELETE | Student's own account, confirmation and password |
 | `/api/auth/admin/profile/` | GET, PATCH | Administrator's own profile |
 | `/api/auth/admin/password/` | POST | Administrator password change |
@@ -81,7 +82,7 @@ POST/PATCH/DELETE retain the existing mutation and validation semantics.
 | `/api/chat/conversations/{conversation_id}/` | GET, PATCH, DELETE | Student owner; detail / rename / delete |
 | `/api/chat/conversations/{conversation_id}/messages/` | GET, POST | Student owner; history / store student message |
 | `/api/qa/answer/` | POST | Guest or student; existing multi-turn RAG service |
-| `/api/knowledge/sources/upload/` | POST | Administrator; one PDF, PPTX or DOCX, max 100 MB |
+| `/api/knowledge/sources/upload/` | POST | Administrator; one PDF, PPTX or DOCX, max 200 MB (209715200 bytes, inclusive) |
 | `/api/knowledge/sources/website/` | POST | Administrator; register a public HTTP/HTTPS URL |
 | `/api/knowledge/sources/` | GET | Administrator; source list and aggregate usage |
 | `/api/knowledge/sources/{source_id}/` | GET | Administrator; detail and aggregate usage |

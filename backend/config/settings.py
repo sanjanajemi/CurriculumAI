@@ -119,10 +119,12 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = boolean_env('SECURE_HSTS_INCLUDE_SUBDOMAINS', F
 SECURE_HSTS_PRELOAD = boolean_env('SECURE_HSTS_PRELOAD', False)
 
 MIDDLEWARE = [
+    # Outermost so failures in any API middleware cannot reach clients as debug HTML.
+    # The boundary retains CORS/security headers already present on a failed response.
+    'config.middleware.ApiFailureResponseMiddleware',
     'django.middleware.security.SecurityMiddleware',
     # Must wrap API/error responses and precede CommonMiddleware for preflights.
     'corsheaders.middleware.CorsMiddleware',
-    'config.middleware.ApiFailureResponseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -208,7 +210,8 @@ STATIC_URL = 'static/'
 # Private source storage. MEDIA_URL is configuration only; no public serving route.
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/private-media/'
-KNOWLEDGE_MAX_FILE_BYTES = 100 * 1024 * 1024
+# Inclusive raw upload cap in binary megabytes; archive/parser budgets are separate.
+KNOWLEDGE_MAX_FILE_BYTES = 200 * 1024 * 1024
 
 # Backend-only embedding inputs, validated when the service is explicitly called.
 # Earlier APIs and mocked tests can run without an OpenAI key.

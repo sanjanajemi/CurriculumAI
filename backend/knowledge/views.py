@@ -52,7 +52,7 @@ class UploadTooLarge(APIException):
     errors.
     """
     status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
-    default_detail = 'Maximum uploaded file size is 100 MB per file.'
+    default_detail = 'Maximum uploaded file size is 200 MB per file.'
     default_code = 'upload_too_large'
 
 
@@ -99,6 +99,9 @@ class AdministratorSourceView(APIView):
         """Translate domain errors to safe HTTP failures without returning raw
         database/provider paths or exception text.
         """
+        if isinstance(exc, services.DuplicateSource):
+            return Response({'code': 'DUPLICATE_SOURCE',
+                             'detail': 'This file has already been uploaded.'}, status=409)
         if isinstance(exc, services.SourceAccessDenied):
             exc = PermissionDenied()
         elif isinstance(exc, services.SourceRetryConflict):

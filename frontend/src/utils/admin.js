@@ -1,6 +1,6 @@
 /** Presentation policy shared by admin views; backend permissions/validation are authoritative. */
-export const MAX_SOURCE_BYTES = 100 * 1024 * 1024;
-export const SOURCE_POLL_MS = 8000;
+export const MAX_SOURCE_BYTES = 200 * 1024 * 1024;
+export const SOURCE_POLL_MS = 2000;
 export const SOURCE_STATUS = { QUEUED: 'Queued', PROCESSING: 'Processing', INDEXED: 'Indexed', FAILED: 'Failed', PENDING_DELETION: 'Pending deletion' };
 export const PROCESSING_STAGES = [
   ['FILE_VALIDATION', 'File validation'], ['FILE_STORAGE', 'File storage'],
@@ -14,7 +14,7 @@ export const sourceName = (source) => source.title || source.original_filename |
 export const needsSourceRefresh = (data) => data?.results?.some((source) => ['QUEUED', 'PROCESSING', 'PENDING_DELETION'].includes(source.status)) ?? false;
 export function validateSourceFile(file) {
   if (!/\.(pdf|pptx|docx)$/i.test(file.name)) return 'Choose a PDF, PPTX or DOCX file.';
-  if (file.size > MAX_SOURCE_BYTES) return 'Each file must be 100 MB or smaller.';
+  if (file.size > MAX_SOURCE_BYTES) return 'Each file must be 200 MB or smaller.';
   if (file.size === 0) return 'This file is empty.';
   return '';
 }
@@ -32,9 +32,10 @@ export function undoSeconds(source, now = Date.now()) {
     ? Math.max(0, Math.ceil((deadline - now) / 1000)) : 0;
 }
 export function adminError(error, fallback = 'This action couldn’t be completed. Please try again.') {
+  if (error.status === 409 && error.code === 'DUPLICATE_SOURCE') return 'This file has already been uploaded.';
   if (error.status === 403 || error.status === 401) return 'Administrator access could not be verified. Refresh your session and try again.';
   if (error.status === 429) return error.message;
-  if (error.status === 413) return 'Each file must be 100 MB or smaller.';
+  if (error.status === 413) return 'Each file must be 200 MB or smaller.';
   if (error.status === 404) return 'This source is no longer available. Refresh the list.';
   if (error.status === 409) return 'The source state has changed or the undo window has ended. Refresh and try again.';
   return fallback;

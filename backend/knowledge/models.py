@@ -67,6 +67,8 @@ class KnowledgeSource(models.Model):
     source_type = models.CharField(max_length=16, choices=SourceType.choices)
     original_filename = models.CharField(max_length=255, blank=True)
     file = models.FileField(upload_to="knowledge_sources/%Y/%m/", blank=True)
+    # NULL keeps redundant legacy rows intact; every new file is hashed by the service.
+    content_hash = models.CharField(max_length=64, null=True, blank=True, editable=False)
     source_url = models.URLField(max_length=2048, blank=True)
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
@@ -94,6 +96,16 @@ class KnowledgeSource(models.Model):
         ordering = ["uploaded_at", "id"]
         indexes = [models.Index(fields=["status", "uploaded_at"], name="source_queue_idx")]
         constraints = [
+            models.UniqueConstraint(
+                fields=['content_hash'],
+                condition=models.Q(source_type__in=['PDF', 'PPTX', 'DOCX'], content_hash__isnull=False),
+                name='source_binary_hash_unique',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(content_hash__isnull=True) | models.Q(
+                    source_type__in=['PDF', 'PPTX', 'DOCX'], content_hash__regex=r'^[0-9a-f]{64}$'),
+                name='source_binary_hash_valid',
+            ),
             models.UniqueConstraint(
                 fields=['status'], condition=models.Q(status='PROCESSING'),
                 name='single_processing_source',

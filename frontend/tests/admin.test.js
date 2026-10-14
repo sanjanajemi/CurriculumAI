@@ -1,11 +1,15 @@
 /** Pure presentation boundaries; no files are read and no backend is contacted. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_SOURCE_BYTES, validateSourceFile, websiteError, undoSeconds, needsSourceRefresh, pageFromLink, stageLabel } from '../src/utils/admin.js';
+import { MAX_SOURCE_BYTES, validateSourceFile, websiteError, undoSeconds, needsSourceRefresh, pageFromLink, stageLabel, adminError } from '../src/utils/admin.js';
 
 test('metadata-only document validation accepts the supported formats at the size boundary', () => {
-  for (const name of ['notes.pdf', 'slides.PPTX', 'exercise.docx']) assert.equal(validateSourceFile({ name, size: MAX_SOURCE_BYTES }), '');
-  assert.match(validateSourceFile({ name: 'large.pdf', size: MAX_SOURCE_BYTES + 1 }), /100 MB/);
+  assert.equal(MAX_SOURCE_BYTES, 209_715_200);
+  for (const name of ['notes.pdf', 'slides.PPTX', 'exercise.docx']) {
+    for (const size of [150 * 1024 * 1024, MAX_SOURCE_BYTES - 1, MAX_SOURCE_BYTES]) assert.equal(validateSourceFile({ name, size }), '');
+    assert.match(validateSourceFile({ name, size: MAX_SOURCE_BYTES + 1 }), /200 MB/);
+  }
+  assert.match(adminError({ status: 413 }), /200 MB/);
   assert.match(validateSourceFile({ name: 'notes.txt', size: 12 }), /PDF/);
   assert.match(validateSourceFile({ name: 'empty.pdf', size: 0 }), /empty/);
 });

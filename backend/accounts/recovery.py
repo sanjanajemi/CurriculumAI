@@ -66,7 +66,9 @@ def request_password_reset(email):
     for user in PasswordResetForm().get_users(email):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
-        link = settings.PASSWORD_RESET_CONFIRM_URL + '?' + urlencode({'uid': uid, 'token': token})
+        # Fragments reach the browser but are omitted from HTTP requests/access logs.
+        # React captures this proof in memory and sends it only in API request bodies.
+        link = settings.PASSWORD_RESET_CONFIRM_URL + '#' + urlencode({'uid': uid, 'token': token})
         try:
             sent = send_mail(
                 'CurriculumAI password reset',

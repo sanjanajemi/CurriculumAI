@@ -12,7 +12,7 @@ const test = base.extend({ page: async ({ page }, use) => {
 } });
 const mutationCalls = (state, suffix) => state.calls.filter((call) => call.method !== 'GET' && call.path.endsWith(suffix));
 const openUpload = async (page) => { await page.getByRole('button', { name: 'Add sources' }).click(); return page.getByRole('dialog', { name: 'Add knowledge sources' }); };
-const file = (name) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from('synthetic test document') });
+const file = (name) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(`synthetic test document ${name}`) });
 const noPrivateCalls = (state) => expect(state.calls.some((call) => /^\/api\/(chat|qa)\//.test(call.path))).toBe(false);
 const screenshot = async (page, name) => { await mkdir('.tmp/screenshots20', { recursive: true }); await page.screenshot({ path: `.tmp/screenshots20/${name}.png`, fullPage: true }); };
 
@@ -61,12 +61,30 @@ test('cleanup removing the last page returns safely to the previous source page'
 test('file metadata validation rejects unsupported/oversized documents without reading contents', async ({ page }) => {
   const state = await adminBackend(page); await page.goto('/admin/sources'); const dialog = await openUpload(page);
   await dialog.getByLabel('Choose course files').setInputFiles(file('notes.txt')); await expect(dialog.getByText('Choose a PDF, PPTX or DOCX file.')).toBeVisible();
-  // Supply File metadata via drop without allocating a real 100 MB fixture.
+  // Supply File metadata via drop without allocating a real 200 MB fixture.
   await page.locator('.admin-dropzone').evaluate((element) => {
-    const large = new File(['x'], 'large.pdf', { type: 'application/pdf' }); Object.defineProperty(large, 'size', { value: 100 * 1024 * 1024 + 1 });
+    const large = new File(['x'], 'large.pdf', { type: 'application/pdf' }); Object.defineProperty(large, 'size', { value: 200 * 1024 * 1024 + 1 });
     const event = new Event('drop', { bubbles: true }); Object.defineProperty(event, 'dataTransfer', { value: { files: [large] } }); element.dispatchEvent(event);
   });
-  await expect(dialog.getByText('Each file must be 100 MB or smaller.')).toBeVisible(); expect(mutationCalls(state, '/upload/')).toHaveLength(0);
+  await expect(dialog.getByText('Each file must be 200 MB or smaller.')).toBeVisible(); expect(mutationCalls(state, '/upload/')).toHaveLength(0);
+});
+
+test('file selection accepts sizes below and exactly at 200 MB without large fixtures', async ({ page }) => {
+  const state = await adminBackend(page); await page.goto('/admin/sources'); const dialog = await openUpload(page);
+  await expect(dialog.getByText(/Up to 200 MB each/)).toBeVisible();
+  // Actual bytes remain tiny. Override metadata only; hashing reads the fixture's
+  // real bytes and no upload is submitted during this size-policy check.
+  await page.locator('.admin-dropzone').evaluate((element) => {
+    const files = [150 * 1024 * 1024, 200 * 1024 * 1024].map((size, index) => {
+      const selected = new File([`%PDF-1.7\nfixture-${index}`], `boundary-${index}.pdf`, { type: 'application/pdf' });
+      Object.defineProperty(selected, 'size', { value: size }); return selected;
+    });
+    const event = new Event('drop', { bubbles: true });
+    Object.defineProperty(event, 'dataTransfer', { value: { files } }); element.dispatchEvent(event);
+  });
+  await expect(dialog.getByText('Ready to upload', { exact: true })).toHaveCount(2);
+  await expect(dialog.getByText('Each file must be 200 MB or smaller.')).toHaveCount(0);
+  expect(mutationCalls(state, '/upload/')).toHaveLength(0);
 });
 test('multi-file upload is sequential, continues after failure, and retries one item with CSRF', async ({ page }) => {
   let running = 0; let maximum = 0; let attempt = 0;

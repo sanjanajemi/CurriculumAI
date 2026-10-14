@@ -7,7 +7,7 @@ from django.urls import path
 
 from .account_views import (
     AdminPasswordView, AdminProfileView, AdminStudentListView, DeleteAccountView,
-    PasswordResetConfirmView, PasswordResetRequestView,
+    PasswordResetConfirmView, PasswordResetRequestView, PasswordResetValidateView,
     StudentPasswordCodeView, StudentPasswordView, UndoAccountDeletionView,
 )
 
@@ -29,6 +29,7 @@ urlpatterns = [
     path('register/verify-code/', VerifyRegistrationCodeView.as_view(), name='register-verify-code'),
     path('register/complete/', CompleteRegistrationView.as_view(), name='register-complete'),
     path('password-reset/request/', PasswordResetRequestView.as_view(), name='password-reset-request'),
+    path('password-reset/validate/', PasswordResetValidateView.as_view(), name='password-reset-validate'),
     path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='password-reset-confirm'),
     path('account/', DeleteAccountView.as_view(), name='account'),
     path('account/undo-delete/', UndoAccountDeletionView.as_view(), name='account-undo-delete'),

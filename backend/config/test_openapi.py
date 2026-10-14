@@ -96,6 +96,17 @@ class OpenAPITests(SimpleTestCase):
                         self.assertTrue(header['required'])
                         self.assertEqual(header['in'], 'header')
 
+    def test_reset_proof_is_documented_only_in_post_bodies(self):
+        """Documentation must not encourage reset credentials in access-loggable URLs."""
+        for path in ('/api/auth/password-reset/validate/', '/api/auth/password-reset/confirm/'):
+            methods = self.schema['paths'][path]
+            self.assertEqual(set(methods), {'post'})
+            operation = methods['post']
+            self.assertIn('application/json', operation['requestBody']['content'])
+            self.assertFalse(any(parameter['in'] in ('query', 'path')
+                                 and parameter['name'] in ('uid', 'token')
+                                 for parameter in operation.get('parameters', [])))
+
     def test_binary_upload_and_safe_source_outputs(self):
         """Upload is one binary file; source responses contain no storage paths."""
         content = self.schema['paths']['/api/knowledge/sources/upload/']['post']['requestBody']['content']
