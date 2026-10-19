@@ -13,11 +13,6 @@ from .routing_config import ROUTING_RULE_ID, RoutingConfig
 
 
 class RoutingOutcome(StrEnum):
-    """Explicit routing outcome vocabulary shared by validation, persistence and service
-    decisions.
-
-    Distinct values preserve the meaning of each lifecycle or response-origin outcome.
-    """
     TIER_1 = 'TIER_1'
     TIER_2_INSUFFICIENT_EVIDENCE = 'TIER_2_INSUFFICIENT_EVIDENCE'
     TIER_2_RETRIEVAL_FAILURE = 'TIER_2_RETRIEVAL_FAILURE'
@@ -25,11 +20,6 @@ class RoutingOutcome(StrEnum):
 
 
 class FallbackReason(StrEnum):
-    """Explicit fallback reason vocabulary shared by validation, persistence and service
-    decisions.
-
-    Distinct values preserve the meaning of each lifecycle or response-origin outcome.
-    """
     INSUFFICIENT_EVIDENCE = 'INSUFFICIENT_EVIDENCE'
     RETRIEVAL_FAILURE = 'RETRIEVAL_FAILURE'
     EMPTY_CORPUS = 'EMPTY_CORPUS'
@@ -50,11 +40,7 @@ _FAILURE_STATUSES = frozenset((RetrievalStatus.INVALID_QUERY, RetrievalStatus.CO
 
 
 class InvalidEvidence(ValueError):
-    """Controlled Invalid Evidence boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Retrieval candidates violate the routing contract, not evidence sufficiency."""
     def __init__(self):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.
@@ -107,24 +93,11 @@ def _config(config):
 
 
 def evaluate_evidence(chunks, *, config=None) -> EvidenceAssessment:
-    """Keep every valid candidate available to the semantic assessment call.
+    """Validate candidates without a similarity cutoff or a model call.
 
-    Inspect ALL scores, not just the first row. Malformed evidence raises a fixed
-    domain error, never an insufficient-evidence result. No database/LLM is used.
-
-    Returns:
-        EvidenceAssessment with availability, the best score and independently
-        copied candidates in the original retrieval order.
-
-    Raises:
-        InvalidEvidence: Malformed scores/text/metadata, rather than insufficient
-        evidence.
-        ValueError: Invalid routing configuration.
-
-    Effects:
-        Pure in-memory validation; no database/provider call. Similarity and the
-        legacy threshold never decide whether the question is fully answerable.
-    """
+    Return copied candidates and diagnostic scores. Invalid contracts raise
+    InvalidEvidence; invalid configuration raises ValueError. The returned
+    sufficient flag means candidates exist, not that they answer the question."""
     config = _config(config)
     if not isinstance(chunks, (tuple, list)):
         raise InvalidEvidence()
@@ -171,15 +144,10 @@ def _decision(outcome, *, status=None, threshold=None, assessment=None, failure_
 
 
 def route_retrieval(result: RetrievalOutcome, *, config=None) -> RoutingDecision:
-    """Dispatch validated retrieval candidates without deciding semantic support.
+    """Map retrieval to Tier 1 assessment or a reason-specific Tier 2 decision.
 
-    Returns:
-        RoutingDecision selecting Tier-1 assessment or a distinct fallback reason.
-
-    Effects:
-        No database, provider or persistence work. Only SUCCESS candidates undergo
-        candidate validation; failed retrieval cannot be labelled weak evidence.
-    """
+    Empty, failed and candidate-free retrieval remain distinct. This in-memory
+    step does not decide semantic support or persist a routing result."""
     failure = RoutingOutcome.TIER_2_RETRIEVAL_FAILURE
     try:
         config = _config(config)

@@ -29,6 +29,9 @@ function WebsiteSourceForm({ onSubmitted }) {
   </form></section>;
 }
 
+/** Render the shell-owned file queue and independent website submission form.
+ * Closing this dialog does not discard Files or stop accepted backend processing.
+ */
 export default function UploadPanel({ queue, onClose, onSubmitted, suspended = false }) {
   const [dragging, setDragging] = useState(false);
   return <Dialog title="Add knowledge sources" className="admin-upload-dialog" onClose={onClose} suspended={suspended}>

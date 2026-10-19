@@ -11,29 +11,17 @@ from .recovery import PasswordFormInvalid, validate_password_form
 
 
 class AccountAccessDenied(Exception):
-    """Controlled Account Access Denied boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The enabled account does not satisfy the required owner/role boundary."""
     pass
 
 
 class CurrentPasswordInvalid(Exception):
-    """Controlled Current Password Invalid boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The supplied current password does not match the account."""
     pass
 
 
 class EmailUnavailable(Exception):
-    """Controlled Email Unavailable boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The replacement email cannot be committed, including uniqueness races."""
     pass
 
 

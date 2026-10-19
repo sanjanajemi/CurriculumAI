@@ -11,11 +11,7 @@ from rest_framework import serializers
 
 
 class LoginSerializer(serializers.Serializer):
-    """Explicit API field contract for Login.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Canonical email input and an untrimmed, write-only password."""
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
@@ -25,17 +21,10 @@ class LoginSerializer(serializers.Serializer):
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Current User.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Read-only identity with a role derived from the stored staff flag."""
     role = serializers.SerializerMethodField()
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = get_user_model()
         fields = ('id', 'email', 'role')
         read_only_fields = fields
@@ -48,11 +37,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
 
 
 class RegistrationEmailSerializer(serializers.Serializer):
-    """Explicit API field contract for Registration Email.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Validate and canonicalise an email for registration or recovery."""
     email = serializers.EmailField(max_length=254)
 
     def validate_email(self, value):
@@ -61,20 +46,12 @@ class RegistrationEmailSerializer(serializers.Serializer):
 
 
 class VerifyCodeSerializer(RegistrationEmailSerializer):
-    """Explicit API field contract for Verify Code.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Require the canonical mailbox and exactly six ASCII code digits."""
     code = serializers.RegexField(r'\A[0-9]{6}\Z', trim_whitespace=False, write_only=True)
 
 
 class CompleteRegistrationSerializer(RegistrationEmailSerializer):
-    """Explicit API field contract for Complete Registration.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Validate matching passwords against Django policy before account creation."""
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
     password_confirm = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
 
@@ -93,49 +70,29 @@ class CompleteRegistrationSerializer(RegistrationEmailSerializer):
 
 
 class ResetLinkSerializer(serializers.Serializer):
-    """Explicit API field contract for Reset Link.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Accept reset proof only as bounded write-only body fields."""
     uid = serializers.CharField(max_length=64, trim_whitespace=False, write_only=True)
     token = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
 
 
 class PasswordPairSerializer(serializers.Serializer):
-    """Explicit API field contract for Password Pair.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Shared write-only new-password and confirmation fields."""
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
     password_confirm = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
 
 
 class ResetPasswordSerializer(ResetLinkSerializer, PasswordPairSerializer):
-    """Explicit API field contract for Reset Password.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Combine reset proof with the new-password pair."""
     pass
 
 
 class AdminPasswordSerializer(PasswordPairSerializer):
-    """Explicit API field contract for Admin Password.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Require current-password proof alongside the new-password pair."""
     current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
 
 
 class DeleteAccountSerializer(serializers.Serializer):
-    """Explicit API field contract for Delete Account.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Require explicit deletion confirmation and current-password proof."""
     confirm = serializers.BooleanField()
     current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=1024)
 
@@ -149,26 +106,15 @@ class DeleteAccountSerializer(serializers.Serializer):
 
 
 class AdminProfileSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Admin Profile.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Read-only owner profile; password hashes and permission flags are excluded."""
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = get_user_model()
         fields = ('email', 'phone_number', 'password_changed_at')
         read_only_fields = fields
 
 
 class AdminProfileUpdateSerializer(serializers.Serializer):
-    """Explicit API field contract for Admin Profile Update.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Retain phone updates while rejecting the legacy unverified-email path."""
     phone_number = serializers.CharField(max_length=32, allow_blank=True, required=False)
 
     def validate(self, attrs):
@@ -191,17 +137,10 @@ class AdminEmailCodeSerializer(serializers.Serializer):
 
 
 class StudentStatusSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Student Status.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Expose email and the annotated activity label, not its timestamp."""
     status = serializers.CharField(source='activity_status', read_only=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = get_user_model()
         fields = ('email', 'status')
         read_only_fields = fields

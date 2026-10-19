@@ -11,6 +11,7 @@ import FormField from '../../components/common/FormField';
 import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 
+/** Establish a Django session, then verify /me before choosing the role's workspace. */
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

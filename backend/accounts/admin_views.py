@@ -1,8 +1,7 @@
-"""Session/CSRF-protected adapters for the administrator's own email-change flow.
+"""Session/CSRF-protected adapters for the administrator's own email change.
 
-Password checking, mailbox proof, locks and uniqueness live in admin_account.
-The browser receives safe receipts; password grants remain in server sessions.
-"""
+Role-specific wrappers select shared email_change services. Grants stay in
+server sessions; the browser receives timing receipts, never passwords or codes."""
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from drf_spectacular.utils import extend_schema_view

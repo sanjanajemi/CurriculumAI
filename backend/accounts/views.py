@@ -59,11 +59,7 @@ class AuthenticationView(APIView):
 
 @extend_schema_view(**AUTH_SCHEMAS['CsrfView'])
 class CsrfView(AuthenticationView):
-    """HTTP adapter for Csrf.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Bootstrap a browser CSRF token without requiring a login."""
     authentication_classes = []
     permission_classes = [AllowAny]
 
@@ -75,11 +71,7 @@ class CsrfView(AuthenticationView):
 @method_decorator(sensitive_post_parameters('password'), name='dispatch')
 @extend_schema_view(**AUTH_SCHEMAS['LoginView'])
 class LoginView(AuthenticationView):
-    """HTTP adapter for Login.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Authenticate canonical email/password input and establish a Django session."""
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [LoginThrottle]
@@ -108,11 +100,7 @@ class LoginView(AuthenticationView):
 
 @extend_schema_view(**AUTH_SCHEMAS['LogoutView'])
 class LogoutView(AuthenticationView):
-    """HTTP adapter for Logout.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """End the current authenticated session."""
     def post(self, request):
         """Clear the authenticated browser session and return an empty success response."""
         logout(request._request)
@@ -121,11 +109,7 @@ class LogoutView(AuthenticationView):
 
 @extend_schema_view(**AUTH_SCHEMAS['MeView'])
 class MeView(AuthenticationView):
-    """HTTP adapter for Me.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Expose only the current account ID, email and server-derived role."""
     def get(self, request):
         """Return the authenticated caller's safe identity fields."""
         return Response(CurrentUserSerializer(request.user).data)
@@ -145,21 +129,13 @@ class PublicCsrfView(AuthenticationView):
 
 
 class RegistrationView(PublicCsrfView):
-    """HTTP adapter for Registration.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Share anonymous CSRF and safe-error handling across registration steps."""
     pass
 
 
 @extend_schema_view(**AUTH_SCHEMAS['RequestRegistrationCodeView'])
 class RequestRegistrationCodeView(RegistrationView):
-    """HTTP adapter for Request Registration Code.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Issue a registration challenge with a generic receipt and resend safeguards."""
     throttle_classes = [RegistrationRequestThrottle]
 
     def post(self, request):
@@ -186,11 +162,7 @@ class RequestRegistrationCodeView(RegistrationView):
 
 @extend_schema_view(**AUTH_SCHEMAS['VerifyRegistrationCodeView'])
 class VerifyRegistrationCodeView(RegistrationView):
-    """HTTP adapter for Verify Registration Code.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Exchange a valid code for a server-session registration grant."""
     throttle_classes = [RegistrationVerifyThrottle]
 
     def post(self, request):
@@ -214,11 +186,7 @@ class VerifyRegistrationCodeView(RegistrationView):
 @method_decorator(sensitive_post_parameters('password', 'password_confirm'), name='dispatch')
 @extend_schema_view(**AUTH_SCHEMAS['CompleteRegistrationView'])
 class CompleteRegistrationView(RegistrationView):
-    """HTTP adapter for Complete Registration.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Consume verified email proof, create the account and sign it in."""
     throttle_classes = [RegistrationCompleteThrottle]
 
     def post(self, request):

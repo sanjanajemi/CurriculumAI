@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+/** Label one native input and connect its hint/error descriptions.
+ * digitSlots is a visual overlay, retaining one accessible input for paste/editing.
+ */
 export default function FormField({ name, label, error, hint, type = 'text', accessory, digitSlots = false, ...props }) {
   const [visible, setVisible] = useState(false);
   const [digitPosition, setDigitPosition] = useState(0);

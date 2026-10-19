@@ -122,21 +122,13 @@ def _read_response(response, deadline):
 
 
 def fetch_page(original_url):
-    """No cookies, proxy environment, automatic retries, subrequests or redirects.
-    
-    Returns:
-        Body bytes, parsed content type, final URL and redirect count.
-    
-    Raises:
-        ExtractionError: Unsafe destinations/redirects, size, response or timeout
-        failures.
-    
-    Security:
-        Every hop is resolved and validated, then connected by validated IP. Host
-        and
-        TLS hostname remain original. The deadline is checked between operations;
-        DNS/socket timing can exceed it before the next check. No database writes.
-    """
+    """Return body bytes, content type, final URL and redirect count for one public page.
+
+    Validate every redirect and all DNS answers, then pin the socket to a checked IP
+    while retaining Host/TLS verification. Refuse compressed/oversized responses;
+    use no cookies, environment proxies or automatic redirects/retries. Deadlines
+    are checked between operations, not as a hard DNS/socket cancellation. Unsafe,
+    timeout and response failures raise fixed ExtractionError codes."""
     current_url = original_url
     deadline = time.monotonic() + FETCH_DEADLINE_SECONDS
     for redirect_count in range(MAX_REDIRECTS + 1):

@@ -14,11 +14,7 @@ from .context_config import ContextConfig, MAX_GUEST_HISTORY_MESSAGES
 
 
 class ContextError(Exception):
-    """Controlled Context Error boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe invalid-history or context-configuration error identified by a code."""
     def __init__(self, code='INVALID_CONTEXT'):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.

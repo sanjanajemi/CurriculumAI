@@ -15,14 +15,12 @@ from .common import EmbeddingError, validate_text, validate_vectors
 
 class OpenAIEmbeddingProvider:
     """SDK adapter for the single supported embedding model and fixed dimension.
-    
+
     Keys remain backend-only. Provider indices are validated/reordered before vectors
     can cross the business-service boundary.
     """
     def __init__(self):
-        """Require the configured supported embedding model and a nonblank backend key;
-        never include either secret in errors.
-        """
+        """Require the fixed supported model and a nonblank backend key; errors reveal neither value."""
         model = getattr(settings, 'EMBEDDING_MODEL', '')
         key = getattr(settings, 'OPENAI_API_KEY', '')
         if (not isinstance(model, str) or model.strip() != EMBEDDING_MODEL_ID

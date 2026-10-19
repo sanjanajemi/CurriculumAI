@@ -24,31 +24,19 @@ REGISTRATION_SESSION_KEY = 'email_registration'
 
 
 class InvalidVerification(Exception):
-    """Controlled Invalid Verification boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The email challenge is missing, expired, consumed or invalid."""
     pass
 
 
 class ResendTooSoon(Exception):
-    """Controlled Resend Too Soon boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The challenge cooldown is still active; wait carries remaining seconds."""
     def __init__(self, wait):
         """Retain the retry wait in seconds so the API can return a cooldown response."""
         self.wait = wait
 
 
 class EmailDeliveryUnavailable(Exception):
-    """Controlled Email Delivery Unavailable boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Email delivery failed; callers return a fixed safe service error."""
     pass
 
 

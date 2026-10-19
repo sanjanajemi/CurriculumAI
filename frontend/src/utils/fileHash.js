@@ -1,4 +1,6 @@
-/** Hash one File off the UI thread. Only the backend digest is authoritative. */
+/** Resolve one File's SHA-256 digest in a worker, terminating it on completion/abort.
+ * This prevents duplicate selections; the backend recomputes the authoritative hash.
+ */
 export function hashSourceFile(file, signal) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('../workers/fileHash.worker.js', import.meta.url), { type: 'module' });

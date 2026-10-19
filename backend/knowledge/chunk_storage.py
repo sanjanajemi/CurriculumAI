@@ -12,19 +12,11 @@ from .models import DocumentChunk, KnowledgeSource
 
 def store_chunks(source: KnowledgeSource, content, *, config=None) -> tuple[DocumentChunk, ...]:
     # Clean/validate before touching old chunks. Extraction/fetching is a separate call.
-    """Build/validate all chunk drafts before replacing any existing rows atomically.
+    """Build drafts, then replace source chunks under one source-locked transaction.
 
-    Returns:
-        The newly stored DocumentChunk tuple.
-
-    Raises:
-        ChunkingError: Invalid drafts, mismatched source/state or safe storage
-        failure.
-
-    Database:
-        Source-locked delete/bulk-create is one transaction. Failure preserves old
-        chunks; successful replacement clears old citation chunk links via SET_NULL.
-    """
+    Return saved chunks. ChunkingError reports bad content/source state or storage
+    failure. Failed replacement preserves old rows; success clears old citation
+    chunk links through SET_NULL while retaining snapshots."""
     drafts = build_chunks(content, config=config)
     return _store_chunk_drafts(source, content, drafts)
 

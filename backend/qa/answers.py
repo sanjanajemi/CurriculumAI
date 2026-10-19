@@ -14,7 +14,10 @@ from .routing import FallbackReason, RoutingDecision, RoutingOutcome
 def generate_routed_answer(question, decision, *, tier1_provider=None, tier2_provider=None,
                            user=None, conversation_id=None, context=None,
                            expected_student_message_id=None):
-    """Use a previously obtained route; preserve reasons without rerunning retrieval."""
+    """Dispatch once; only explicit INSUFFICIENT_SUPPORT changes a Tier 1 attempt to Tier 2.
+
+    Preserve the original fallback reason. Provider, citation and persistence errors
+    return a safe failure instead of silently changing response origin."""
     if not isinstance(decision, RoutingDecision):
         return failure('INVALID_ROUTING_DECISION')
     if decision.outcome != RoutingOutcome.TIER_1:

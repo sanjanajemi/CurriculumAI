@@ -1,9 +1,4 @@
-"""Regression tests for the accounts backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Isolated password recovery and own-account mutation regressions."""
 
 import re
 from datetime import datetime, timedelta
@@ -32,11 +27,6 @@ from .models import PendingEmailVerification
     }},
 )
 class PhaseFiveTestCase(TestCase):
-    """Regression scenarios for Phase Five Test Case.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     password = 'Original-Orbit!Quartz-47'
     new_password = 'Changed-Orbit!Quartz-86'
 
@@ -49,7 +39,6 @@ class PhaseFiveTestCase(TestCase):
         cls.admin = User.objects.create_superuser('admin@example.com', cls.password)
 
     def setUp(self):
-        """Prepare isolated PhaseFiveTestCase fixtures for repeatable regression checks."""
         cache.clear()
         self.client = APIClient(enforce_csrf_checks=True)
 
@@ -90,13 +79,7 @@ class PhaseFiveTestCase(TestCase):
 
 
 class PasswordRecoveryTests(PhaseFiveTestCase):
-    """Regression scenarios for Password Recovery Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_request_reset_then_new_password_login_and_token_replay_rejected(self):
-        """Verify request reset then new password login and token replay rejected."""
         response = self.mutate('password-reset/request/', {'email': ' Student@EXAMPLE.COM '})
         self.assertEqual(response.status_code, 202)
         self.assertEqual(mail.outbox[-1].to, [self.student.email])
@@ -127,7 +110,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         }).status_code, 200)
 
     def test_unknown_disabled_and_unusable_accounts_share_receipt_without_email(self):
-        """Verify unknown disabled and unusable accounts share receipt without email."""
         User = get_user_model()
         User.objects.create_user('disabled@example.com', self.password, is_active=False)
         User.objects.create_user('unusable@example.com')
@@ -141,7 +123,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertEqual(len(mail.outbox), 2)
 
     def test_duplicate_requests_share_cooldown_without_new_email(self):
-        """Verify duplicate requests share cooldown without new email."""
         self.issue_reset()
         response = self.mutate('password-reset/request/', {'email': self.student.email.upper()})
         self.assertEqual(response.status_code, 202)
@@ -149,14 +130,12 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
 
     @override_settings(ALLOWED_HOSTS=['testserver', 'untrusted.example'])
     def test_reset_link_uses_configured_destination_instead_of_request_host(self):
-        """Verify reset link uses configured destination instead of request host."""
         link, _ = self.issue_reset(HTTP_HOST='untrusted.example')
         self.assertTrue(link.startswith(settings.PASSWORD_RESET_CONFIRM_URL + '#'))
         self.assertEqual(urlsplit(link).query, '')
         self.assertNotIn('untrusted.example', link)
 
     def test_invalid_uid_tampered_token_and_wrong_user_cannot_reset_password(self):
-        """Verify invalid uid tampered token and wrong user cannot reset password."""
         _, proof = self.issue_reset()
         for changed in (
             {'uid': 'invalid'}, {'uid': 'LTU'},
@@ -173,7 +152,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertTrue(self.other.check_password(self.password))
 
     def test_expired_token_is_rejected(self):
-        """Verify expired token is rejected."""
         _, proof = self.issue_reset()
         future = datetime.now() + timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT + 2)
         with patch.object(default_token_generator, '_now', return_value=future):
@@ -182,7 +160,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertTrue(self.student.check_password(self.password))
 
     def test_password_mismatch_and_django_validation_preserve_unused_link(self):
-        """Verify password mismatch and django validation preserve unused link."""
         _, proof = self.issue_reset()
         self.assertEqual(self.confirm_reset(proof, password_confirm='different').status_code, 400)
         for weak in ('12345678', 'short', 'password', self.student.email):
@@ -190,7 +167,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertEqual(self.confirm_reset(proof).status_code, 200)
 
     def test_reset_invalidates_existing_sessions_on_the_next_request(self):
-        """Verify reset invalidates existing sessions on the next request."""
         self.client.force_login(self.student)
         another = APIClient(enforce_csrf_checks=True)
         another.force_login(self.student)
@@ -200,13 +176,11 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertEqual(another.get('/api/auth/me/').status_code, 403)
 
     def test_user_disabled_after_email_cannot_use_link(self):
-        """Verify user disabled after email cannot use link."""
         _, proof = self.issue_reset()
         get_user_model().objects.filter(pk=self.student.pk).update(is_active=False)
         self.assertEqual(self.confirm_reset(proof).status_code, 400)
 
     def test_delivery_failure_is_generic_and_does_not_change_password(self):
-        """Verify delivery failure is generic and does not change password."""
         with patch('accounts.recovery.send_mail', side_effect=RuntimeError('provider-secret')):
             response = self.mutate('password-reset/request/', {'email': self.student.email})
         unknown = self.mutate('password-reset/request/', {'email': 'unknown@example.com'})
@@ -217,7 +191,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
         self.assertTrue(self.student.check_password(self.password))
 
     def test_reset_posts_require_csrf_and_reject_foreign_origin(self):
-        """Verify reset posts require csrf and reject foreign origin."""
         for path, payload in (
             ('password-reset/request/', {'email': self.student.email}),
             ('password-reset/validate/', {'uid': 'abc', 'token': 'abc'}),
@@ -228,7 +201,6 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
             self.assertEqual(self.mutate(path, payload, HTTP_ORIGIN='https://untrusted.example').status_code, 403)
 
     def test_request_ip_throttle_and_email_input_validation(self):
-        """Verify request ip throttle and email input validation."""
         for _ in range(10):
             self.assertEqual(self.mutate('password-reset/request/', {'email': 'invalid'}).status_code, 400)
         reply = self.mutate('password-reset/request/', {'email': self.student.email})
@@ -299,13 +271,7 @@ class PasswordRecoveryTests(PhaseFiveTestCase):
 
 
 class AccountManagementTests(PhaseFiveTestCase):
-    """Regression scenarios for Account Management Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_student_and_anonymous_cannot_access_admin_management(self):
-        """Verify student and anonymous cannot access admin management."""
         for authenticated in (False, True):
             if authenticated:
                 self.client.force_login(self.student)
@@ -318,7 +284,6 @@ class AccountManagementTests(PhaseFiveTestCase):
             }).status_code, 403)
 
     def test_admin_profile_and_phone_update_are_self_scoped_without_privilege_fields(self):
-        """Verify admin profile and phone update are self scoped without privilege fields."""
         self.client.force_login(self.admin)
         response = self.client.get('/api/auth/admin/profile/')
         self.assertEqual(response.json(), {'email': self.admin.email, 'phone_number': '', 'password_changed_at': None})
@@ -335,9 +300,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(self.student.phone_number, '')
 
     def test_admin_email_change_requires_current_password_normalizes_and_changes_login(self):
-        """Verify admin email change requires current password normalizes and changes
-        login.
-        """
         self.client.force_login(self.admin)
         self.assertEqual(self.mutate('admin/profile/', {'email': 'new.admin@example.com'}, method='patch').status_code, 400)
         self.assertEqual(self.mutate('admin/profile/', {
@@ -352,7 +314,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(self.mutate('login/', {'email': 'NEW.ADMIN@example.com', 'password': self.password}).status_code, 200)
 
     def test_duplicate_email_and_invalid_profile_input_do_not_modify_accounts(self):
-        """Verify duplicate email and invalid profile input do not modify accounts."""
         self.client.force_login(self.admin)
         self.assertEqual(self.mutate('admin/profile/', {
             'email': self.student.email.upper(), 'phone_number': '123', 'current_password': self.password,
@@ -364,9 +325,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(self.admin.phone_number, '')
 
     def test_admin_password_change_requires_password_and_confirmation_then_retains_only_current_session(self):
-        """Verify admin password change requires password and confirmation then retains
-        only current session.
-        """
         self.client.force_login(self.admin)
         another = APIClient(enforce_csrf_checks=True)
         another.force_login(self.admin)
@@ -385,7 +343,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertFalse(self.admin.check_password(self.password))
 
     def test_admin_email_and_password_changes_invalidate_previous_reset_tokens(self):
-        """Verify admin email and password changes invalidate previous reset tokens."""
         self.client.force_login(self.admin)
         _, proof = self.issue_reset(self.admin.email)
         self.assertEqual(self.change_admin_email('new.admin@example.com').status_code, 200)
@@ -398,7 +355,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(self.mutate('password-reset/validate/', next_proof).status_code, 400)
 
     def test_student_deletion_requires_confirmation_and_current_password(self):
-        """Verify student deletion requires confirmation and current password."""
         self.client.force_login(self.student)
         for payload in ({'current_password': self.password},
                         {'confirm': False, 'current_password': self.password},
@@ -407,9 +363,6 @@ class AccountManagementTests(PhaseFiveTestCase):
             self.assertTrue(get_user_model().objects.filter(pk=self.student.pk).exists())
 
     def test_student_self_deletion_cascades_only_owned_history_preserves_corpus_and_invalidates_sessions(self):
-        """Verify student self deletion cascades only owned history preserves corpus and
-        invalidates sessions.
-        """
         source = KnowledgeSource.objects.create(
             title='Opaque fixture', source_type='PDF', file='knowledge_sources/fixture.pdf',
             uploaded_by=self.student,
@@ -451,7 +404,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertEqual(another.get('/api/auth/me/').status_code, 403)
 
     def test_staff_and_superuser_cannot_delete_admin_account(self):
-        """Verify staff and superuser cannot delete admin account."""
         staff = get_user_model().objects.create_user('staff@example.com', self.password, is_staff=True)
         super_only = get_user_model().objects.create_user('super@example.com', self.password, is_superuser=True)
         for user in (self.admin, staff, super_only):
@@ -462,9 +414,6 @@ class AccountManagementTests(PhaseFiveTestCase):
             self.assertTrue(get_user_model().objects.filter(pk=user.pk).exists())
 
     def test_admin_user_list_exposes_email_and_activity_status_only_with_90_day_boundary(self):
-        """Verify admin user list exposes email and activity status only with 90 day
-        boundary.
-        """
         now = timezone.now()
         User = get_user_model()
         User.objects.filter(pk=self.student.pk).update(last_activity_at=now - timedelta(days=90))
@@ -488,7 +437,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertNotIn('last_activity_at', response.content.decode())
 
     def test_admin_user_list_paginates_without_changing_student_activity(self):
-        """Verify admin user list paginates without changing student activity."""
         User = get_user_model()
         User.objects.bulk_create([User(email=f'bulk{i:03}@example.com', password='!') for i in range(51)])
         self.client.force_login(self.admin)
@@ -502,7 +450,6 @@ class AccountManagementTests(PhaseFiveTestCase):
         self.assertIsNone(self.student.last_activity_at)
 
     def test_account_mutations_require_csrf_and_disabled_sessions_are_denied(self):
-        """Verify account mutations require csrf and disabled sessions are denied."""
         self.client.force_login(self.admin)
         self.assertEqual(self.client.patch('/api/auth/admin/profile/', {'phone_number': '123'}, format='json').status_code, 403)
         self.assertEqual(self.client.post('/api/auth/admin/password/', {

@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// DEV_API_TARGET is server-side proxy configuration, not a VITE_* browser secret.
 // Keeping browser requests on the frontend origin makes Django cookies and
 // Retry-After readable without changing the backend's CORS response headers.
 export default defineConfig(({ mode }) => {

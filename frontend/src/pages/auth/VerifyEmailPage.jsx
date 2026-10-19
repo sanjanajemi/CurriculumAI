@@ -13,6 +13,7 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import RegistrationSteps from '../../components/common/RegistrationSteps';
 
+/** Exchange a six-digit code for server-side proof; UI progress alone grants no account. */
 export default function VerifyEmailPage() {
   const { progress, setProgress, clear } = useRegistration();
   const [code, setCode] = useState('');

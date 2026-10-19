@@ -2,6 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SOURCE_POLL_MS, adminError } from '../utils/admin';
 
+/** Read fetchPage(page, signal) only while active; return data and paging actions.
+ * shouldPoll examines the loaded page, not other pages. Schedule after each
+ * successful read so slow requests never overlap; hidden tabs wait for visibility.
+ */
 export default function useAdminPage(fetchPage, active, shouldPoll) {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);

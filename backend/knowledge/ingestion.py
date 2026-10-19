@@ -37,11 +37,7 @@ INTERRUPTED_MESSAGE = 'Source processing was interrupted. Retry this source to r
 
 
 class IngestionFailure(Exception):
-    """Controlled Ingestion Failure boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Source state, stored content or vectors failed an ingestion-stage check."""
     pass
 
 
@@ -340,21 +336,13 @@ class IngestionWorker:
             return KnowledgeSource.Status.FAILED
 
     def run(self, *, watch=False, poll_seconds=INGESTION_POLL_SECONDS):
-        """Own the database queue for the whole drain/watch loop, process one source at a
-        time and count each distinct outcome.
+        """Hold the singleton session lock while draining or watching the persistent queue.
 
-        Returns:
-            QueueResult when a non-watch drain reaches an empty queue.
-
-        Raises:
-            QueueError: Busy/lost session lock or unavailable infrastructure.
-            ValueError: Polling configuration is invalid. KeyboardInterrupt stops
-            the loop.
-
-        Database:
-            Owns one PostgreSQL session advisory lock; each source/stage uses short
-            committed transactions so progress survives browser closure and refresh.
-        """
+        Return QueueResult after a non-watch drain; watch mode waits for more sources.
+        Stage transactions are short, but session ownership spans commits and provider
+        calls. Source failures permit the next job; lost locks/database failures stop
+        unsafe continuation. QueueError reports infrastructure failure; ValueError
+        rejects polling intervals and KeyboardInterrupt stops the worker."""
         if not isinstance(poll_seconds, (int, float)) or not 0.1 <= poll_seconds <= 60:
             raise ValueError('Polling interval must be between 0.1 and 60 seconds.')
         indexed = failed = cancelled = 0

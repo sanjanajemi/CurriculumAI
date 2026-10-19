@@ -100,37 +100,18 @@ def _latest_question(user, conversation_id, question, *, lock=False):
 
 def generate_tier1(question, decision, *, provider=None, user=None, conversation_id=None,
                    context=None, expected_student_message_id=None):
-    """Assess complete evidence support and generate in one call; never attempt Tier 2.
-    
-    Guests receive an in-memory result. Authenticated students must first append
-    the question with the existing chat service to their own conversation. Only
-    that unanswered latest turn is inspected. Optional bounded server context is
-    supplied separately from evidence; it never contributes citations.
-    No transaction or row lock is held across the network request.
+    """Assess whole-question support and generate with one provider call.
 
-    Args:
-        question: Current student question, separate from reference history.
-        decision: Tier-1 assessment route containing actual retrieved candidates.
-        provider: Optional adapter; production uses the OpenAI adapter.
-        user, conversation_id: Owner context for encrypted persistence, omitted
-            for an in-memory guest answer.
-        context: Bounded ContextWindow; it is never citation evidence.
-        expected_student_message_id: Retry anchor checked around generation.
-    
-    Returns:
-        GenerationResult with validated citations and, for students, the saved
-        message ID.
-    
-    Raises:
-        GenerationError with safe codes for evidence, provider, citation, access,
-        conversation freshness, encryption or persistence failure.
-    
-    Database:
-        Final answer and citations commit together.
-        Student/conversation/source/chunk
-        freshness is rechecked after the network call; no row lock spans that call.
-        Guest answers/citations are returned in memory without chat persistence.
-    """
+    question stays separate from bounded context; only decision.evidence supplies
+    citation material. provider is injectable for tests. An authenticated caller
+    must supply an owned conversation with the latest unanswered question;
+    expected_student_message_id anchors that turn across the network wait.
+
+    Return GenerationResult, in memory for guests or with an encrypted assistant
+    message and atomically saved citations for students. Recheck turn/evidence
+    freshness after generation; no row lock spans the provider request. Raise
+    GenerationError for rejected support, provider, validation or storage failures;
+    the dispatcher alone decides whether an error permits Tier 2."""
     try:
         evidence = _evidence(decision)
         prompt = build_prompt(question, evidence, context=context)

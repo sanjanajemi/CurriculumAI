@@ -9,11 +9,10 @@ from django.core.files.uploadhandler import FileUploadHandler, StopUpload
 
 
 class SingleSourceUploadHandler(FileUploadHandler):
-    """Early multipart guard for one named file and its actual received bytes.
+    """Limit multipart file count and actual bytes before downstream upload storage.
 
-    Installed before CSRF/body parsing so oversized or unauthorized uploads cannot
-    be accepted merely by lying about a declared file size.
-    """
+    Install before CSRF can parse the body. This guard does not authorise callers;
+    AdministratorSourceView checks the role before session authentication parses it."""
 
     def __init__(self, request):
         """Initialize counters for the number of uploaded files and actual bytes received

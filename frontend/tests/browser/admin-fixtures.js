@@ -16,6 +16,9 @@ export const sampleSources = () => [
   source(5, { title: 'Introduction to programming', status: 'PENDING_DELETION', deletion_requested_at: new Date().toISOString(), delete_after: new Date(Date.now() + 95000).toISOString(), undo_available: true, distinct_user_count: 8, conversation_count: 14 }),
 ];
 const pageOf = (items, page, path) => ({ count: items.length, next: page * 50 < items.length ? `http://localhost:8000${path}?page=${page + 1}` : null, previous: page > 1 ? `http://localhost:8000${path}?page=${page - 1}` : null, results: items.slice((page - 1) * 50, page * 50) });
+/** Intercept API calls and return mutable fixture state plus captured requests.
+ * options.handler overrides individual responses; these mocks do not prove backend permissions.
+ */
 export async function adminBackend(page, options = {}) {
   const state = { user: options.user === undefined ? administrator : options.user, sources: options.sources ?? sampleSources(), users: options.users ?? [{ email: 'student.alpha@example.com', status: 'Active' }, { email: 'student.beta@example.com', status: 'Inactive' }], profile: { email: administrator.email, phone_number: '+45 1234 5678', password_changed_at: null, ...options.profile }, calls: [], csrf: 0 };
   await page.addInitScript(() => sessionStorage.setItem('curriculumai.startup-seen', '1'));

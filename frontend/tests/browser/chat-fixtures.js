@@ -1,4 +1,4 @@
-/** Synthetic network fixtures mirror the live schema, including uppercase stored message roles. */
+/** Synthetic chat/account responses for browser tests, including uppercase stored message roles. */
 export const student = { id: 7, email: 'student@example.com', role: 'student' };
 export const conversation = (number, title = `Programming chat ${number}`) => ({
   id: `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`, title,
@@ -22,6 +22,9 @@ export const tier2 = (reason = 'INSUFFICIENT_EVIDENCE') => ({ answer: `External 
 });
 export const storedMessage = (id, content, assistant = false, extra = {}) => ({ id, sequence: id, role: assistant ? 'ASSISTANT' : 'STUDENT', content, tier: assistant ? 'TIER_1' : '', fallback_reason: '', citations: assistant ? [citation({ marker: undefined, source_available: true, source_availability_message: '' })] : [], created_at: '2026-10-08T10:00:00Z', ...extra });
 
+/** Intercept session, chat and account calls; return state for request assertions.
+ * An optional handler injects failures. Django tests verify the real security boundaries.
+ */
 export async function chatBackend(page, options = {}) {
   const state = { user: options.user === undefined ? student : options.user, conversations: options.conversations ?? [], messages: options.messages ?? {}, calls: [], csrf: 0,
     account: { email: student.email, password_changed_at: null, deletion_requested_at: null, delete_after: null, can_undo: false, ...options.account }, emailStage: 'password', replacementEmail: '' };

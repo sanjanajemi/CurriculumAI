@@ -30,11 +30,7 @@ from .views import AuthenticationView, PublicCsrfView
 
 @extend_schema_view(**ACCOUNT_SCHEMAS['PasswordResetRequestView'])
 class PasswordResetRequestView(PublicCsrfView):
-    """HTTP adapter for Password Reset Request.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Send eligible accounts a reset link without disclosing account existence."""
     throttle_classes = [PasswordResetRequestThrottle]
 
     def post(self, request):
@@ -205,11 +201,7 @@ class StudentPasswordView(StudentAccountBoundary):
 @method_decorator(sensitive_post_parameters('current_password'), name='dispatch')
 @extend_schema_view(**ACCOUNT_SCHEMAS['AdminProfileView'])
 class AdminProfileView(AuthenticationView):
-    """HTTP adapter for Admin Profile.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Read the administrator profile or update its supported phone field."""
     permission_classes = [IsAdministrator]
     throttle_classes = [AccountMutationThrottle]
 
@@ -239,11 +231,7 @@ class AdminProfileView(AuthenticationView):
 @method_decorator(sensitive_post_parameters('current_password', 'password', 'password_confirm'), name='dispatch')
 @extend_schema_view(**ACCOUNT_SCHEMAS['AdminPasswordView'])
 class AdminPasswordView(AuthenticationView):
-    """HTTP adapter for Admin Password.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Change the current administrator password while retaining this session."""
     permission_classes = [IsAdministrator]
     throttle_classes = [AccountMutationThrottle]
 
@@ -270,11 +258,7 @@ class StudentListPagination(PageNumberPagination):
 
 @extend_schema_view(**ACCOUNT_SCHEMAS['AdminStudentListView'])
 class AdminStudentListView(AuthenticationView):
-    """HTTP adapter for Admin Student List.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Expose paginated non-admin email/activity labels, never exact activity times."""
     permission_classes = [IsAdministrator]
 
     def get(self, request):

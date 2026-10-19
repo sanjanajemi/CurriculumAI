@@ -16,7 +16,7 @@ from .environment import (boolean_env, integer_env, list_env, login_rate_env,
                           origins_env, proxy_ssl_header_env)
 from .openapi_settings import SPECTACULAR_SETTINGS
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Resolve storage and dotenv paths from this backend, independent of the shell directory.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Read this workspace's .env, preserving environment variables set by the caller.
@@ -43,6 +43,7 @@ SECRET_KEY = required_env('DJANGO_SECRET_KEY')
 CHAT_ENCRYPTION_KEY = required_env('CHAT_ENCRYPTION_KEY')
 # Keeping the key outside PostgreSQL prevents a database-only disclosure from
 # also providing the decryption secret. Backend/key compromise is a separate risk.
+# Back up this key separately: a database backup alone cannot recover encrypted chats.
 try:
     Fernet(CHAT_ENCRYPTION_KEY)
 except (ValueError, TypeError):
@@ -62,6 +63,7 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_URLS_REGEX = r'^/api/'
 
 # Login budgets use cache-backed IP identifiers, never submitted credentials.
+# Django's default cache is process-local; multi-process deployments need shared storage.
 LOGIN_THROTTLE_RATE = login_rate_env()
 
 
@@ -155,6 +157,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
+# Django tests use a separate test_<NAME> database.
+# That test database needs pgvector enabled before the existing vector migrations run.
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
@@ -242,6 +246,7 @@ CHAT_CONTEXT_RETRIEVAL_CHARACTERS = os.environ.get('CHAT_CONTEXT_RETRIEVAL_CHARA
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 # EMAIL_BACKEND is an environment input, not Django's deprecated setting.
+# The development console mailer prints message bodies, including codes/reset links.
 registration_email_backend = os.environ.get(
     'EMAIL_BACKEND',
     'django.core.mail.backends.console.EmailBackend' if DEBUG

@@ -20,11 +20,6 @@ from .retrieval_config import RetrievalConfig
 
 
 class RetrievalStatus(StrEnum):
-    """Explicit retrieval status vocabulary shared by validation, persistence and service
-    decisions.
-
-    Distinct values preserve the meaning of each lifecycle or response-origin outcome.
-    """
     SUCCESS = 'SUCCESS'
     EMPTY_CORPUS = 'EMPTY_CORPUS'
     NO_INDEXED_SOURCES = 'NO_INDEXED_SOURCES'
@@ -77,10 +72,7 @@ class RetrievedChunk:
 
 @dataclass(frozen=True)
 class RetrievalOutcome:
-    """Structured retrieval status, candidates and a fixed safe explanation.
-
-    SUCCESS provides candidates; only the routing layer judges evidence sufficiency.
-    """
+    """Retrieval status and bounded candidates; SUCCESS does not establish answerability."""
     status: RetrievalStatus
     results: tuple[RetrievedChunk, ...]
     message: str
@@ -145,30 +137,11 @@ def _search(query_vector, config):
 
 
 def retrieve(question: str, *, provider=None, config=None) -> RetrievalOutcome:
-    """Search the shared indexed corpus; no question/vector/result is persisted.
+    """Embed a transient query and return exact cosine-ranked candidates or a safe status.
 
-    provider uses the existing Phase 10 contract. config overrides the central
-    settings for an explicit experiment. SUCCESS means candidates, not evidence
-    sufficiency. With no cutoff, even weak/negative similarities are returned.
-
-    Args:
-        question: Nonblank question or bounded follow-up query, embedded transiently.
-        provider: Optional embedding adapter; tests inject a mock.
-        config: RetrievalConfig defining top-k and an optional candidate cutoff.
-
-    Returns:
-        RetrievalOutcome with bounded candidates or a distinct fixed failure/empty
-        status.
-
-    Effects:
-        May call the embedding provider; query text/vector are not permanently
-        stored.
-        Database reads recheck INDEXED eligibility after that network wait.
-
-    Design:
-        Exact cosine distance ranks nearest vectors; similarity = 1 - distance.
-        SUCCESS is not proof of sufficient evidence or answer factuality.
-    """
+    An optional provider/config supports tests and experiments. Empty-corpus checks
+    avoid a paid call; eligibility is checked again after it. No query is persisted,
+    and similarity ranks candidates rather than proving whole-question support."""
     try:
         validate_text(question)
     except EmbeddingError:

@@ -27,6 +27,7 @@ function AdminNavigation({ onNavigate }) {
   return <nav aria-label="Administrator navigation">{navigation.map(([path, label, Icon]) => <NavLink key={path} to={path} end={path === '/admin'} onClick={onNavigate}><Icon size={19} aria-hidden="true" /><span>{label}</span></NavLink>)}</nav>;
 }
 
+/** Own paginated resources and the upload queue across admin routes for one verified user. */
 export default function AdminShell({ user, sessionReady }) {
   const { refreshIdentity } = useAuth(); const location = useLocation(); const navigate = useNavigate();
   const overview = location.pathname === '/admin'; const sourceRoute = location.pathname === '/admin/sources';

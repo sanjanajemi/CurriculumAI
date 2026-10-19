@@ -59,39 +59,16 @@ def answer_question(question, *, user=None, conversation_id=None, student_messag
                     guest_history=None, embedding_provider=None, tier1_provider=None,
                     tier2_provider=None, context_config=None, retrieval_config=None,
                     routing_config=None):
-    """Persist one student turn, retrieve, route and generate one encrypted answer.
+    """Prepare a question, retrieve once, route and generate with bounded context.
 
-    Retry an unanswered turn using the returned student_message_id. A completed
-    turn ID is rejected without another provider call. An identical question after
-    an answer is a new turn when no ID is supplied. Network calls hold no locks.
+    Students supply an owned conversation; student_message_id can reuse only its
+    matching latest unanswered turn. A failed attempt may leave that encrypted
+    turn for retry. Guests supply guest_history instead and persist no chat data.
 
-    Args:
-        question: Current question, kept first/verbatim in retrieval input.
-        user, conversation_id: Owner context, omitted for guests.
-        student_message_id: Optional unanswered student turn being retried.
-        guest_history: Prior role/content pairs, never accepted for students.
-        embedding_provider, tier1_provider, tier2_provider: Injectable adapters;
-            tests mock external work and production uses backend providers.
-        context_config, retrieval_config, routing_config: Optional typed overrides
-            of the centrally configured provisional parameters.
-
-    Returns:
-        ConversationAnswer containing the generated result and retry/context
-        metadata.
-
-    Database:
-        Students get one encrypted user turn and, on success, one encrypted
-        assistant
-        turn plus Tier 1 citations. Failure may leave an unanswered student turn for
-        retry.
-        Guests use only in-memory history. Provider calls hold no database row
-        locks.
-
-    Security:
-        Owner checks precede decryption. Current question remains the main query;
-        prior assistant content is reference context, never course evidence.
-        The QA HTTP adapter validates input and delegates orchestration here.
-    """
+    Return ConversationAnswer with the result, retry anchor and context counts.
+    Provider/config overrides support isolated tests. Network calls hold no row
+    locks, and prior assistant text is context only, never course evidence.
+    Rejected access, context or infrastructure becomes a safe failure result."""
     turn_id = None
     try:
         try:

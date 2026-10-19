@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
-/** Display the backend deadline, never a new cooldown that restarts during renders. */
+/** Display seconds until a caller-supplied local deadline; never authorise an action.
+ * Callers translate server timing once. Renders do not restart the countdown.
+ */
 export default function useCountdown(deadline) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {

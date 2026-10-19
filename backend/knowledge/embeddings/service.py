@@ -15,20 +15,11 @@ from .openai_provider import OpenAIEmbeddingProvider
 
 
 def embed_texts(texts, *, provider=None):
-    """Embed text without storing it. Validate ALL inputs before any paid request.
-    
-    Returns:
-        Validated float32-compatible vectors in the same order as the input texts.
-    
-    Raises:
-        EmbeddingError: Invalid inputs/configuration/provider results or provider
-        failure.
-    
-    Effects:
-        May issue paid provider calls; never persists text or vectors itself. Inject
-        a mock provider for tests. All inputs are validated before the first
-        request.
-    """
+    """Return validated vectors in input order without storing them.
+
+    Validate every text before any paid request, then batch through the injected
+    or OpenAI provider. EmbeddingError hides configuration/provider/vector failures;
+    a later failed batch returns no partial result to the caller."""
     if not isinstance(texts, (list, tuple)) or not texts:
         raise EmbeddingError('INVALID_TEXT')
     if len(texts) > EMBEDDING_MAX_CHUNKS_PER_CALL:
@@ -68,22 +59,12 @@ def _identity(source):
 
 
 def _store_embeddings(source_id, chunk_id=None, *, provider=None):
-    """Snapshot current chunks, generate outside locks and atomically replace vectors only
-    if source state/attempt/text stayed unchanged.
-    
-    Returns:
-        Updated current chunks without changing their IDs or text.
-    
-    Raises:
-        EmbeddingError: Unsafe state, provider failure, stale chunks or database
-        failure.
-    
-    Database:
-        Network work precedes write locks. A short source/chunk-locked transaction
-        rechecks source identity/status/attempt and text before bulk-updating
-        vectors.
-        Failed generation cannot overwrite an already valid stored embedding.
-    """
+    """Generate vectors outside write locks, then atomically update unchanged chunks.
+
+    Snapshot the source, attempt and chunk IDs/text before calling the provider.
+    Recheck them under source/chunk locks so deletion, reprocessing or edits cannot
+    receive stale vectors. Return updated chunks; EmbeddingError leaves previous
+    embeddings intact on provider, stale-state or database failure."""
     try:
         try:
             source = KnowledgeSource.objects.get(pk=source_id)

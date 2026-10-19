@@ -56,6 +56,9 @@ function responseError(response, data) {
   return new ApiError(message, { status, fields, retryAfter, studentMessageId, code });
 }
 
+/** Make one cookie-authenticated request with timeout/cancellation and safe errors.
+ * FormData keeps browser-generated boundaries; JSON is used for other bodies.
+ */
 async function transport(path, { method = 'GET', body, headers = {}, signal, timeoutMs = 20000 } = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();

@@ -4,6 +4,10 @@ import { uploadSource } from '../api/knowledge';
 import { validateSourceFile, adminError } from '../utils/admin';
 import { hashSourceFile } from '../utils/fileHash';
 
+/** Keep selected Files and retry state above the upload dialog.
+ * enabled follows the verified session. onSubmitted refreshes accepted sources;
+ * onComplete runs only when every item was accepted, not when ingestion finishes.
+ */
 export default function useUploadQueue(enabled, onSubmitted, onComplete) {
   const [items, setItems] = useState([]);
   const inFlight = useRef(null);
@@ -85,6 +89,8 @@ export default function useUploadQueue(enabled, onSubmitted, onComplete) {
   // starts a network mutation. One deliberate action starts the selected batch.
   const start = () => setItems((old) => old.some((item) => item.status === 'checking') ? old
     : old.map((item) => item.status === 'selected' ? { ...item, status: 'waiting' } : item));
+  // Retry only a retained transfer. Rejected files need reselection; persisted
+  // sources with FAILED ingestion use the separate server-side retry action.
   const retry = (id) => setItems((old) => old.map((item) => item.id === id && item.file && item.status === 'failed' ? { ...item, status: 'waiting', error: '' } : item));
   const remove = (id) => {
     if (hashInFlight.current?.id === id) hashInFlight.current.controller.abort();

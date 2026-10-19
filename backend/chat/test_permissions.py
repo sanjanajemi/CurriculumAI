@@ -1,9 +1,4 @@
-"""Regression tests for the chat backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Owner-only chat API checks, including guest/admin and cross-user denial."""
 
 from types import SimpleNamespace
 
@@ -21,11 +16,6 @@ from .selectors import conversations_for_user
 
 
 class OwnershipPermissionTests(TestCase):
-    """Regression scenarios for Ownership Permission Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     @classmethod
     def setUpTestData(cls):
         """Prepare isolated OwnershipPermissionTests fixtures for repeatable regression
@@ -40,7 +30,6 @@ class OwnershipPermissionTests(TestCase):
         cls.other_chat = Conversation.objects.create(owner=cls.other, title_ciphertext=b'opaque')
 
     def test_only_enabled_staff_passes_admin_permission(self):
-        """Verify only enabled staff passes admin permission."""
         permission = IsAdministrator()
         for user in (AnonymousUser(), self.owner, self.other, self.disabled):
             with self.subTest(user=str(user)):
@@ -50,7 +39,6 @@ class OwnershipPermissionTests(TestCase):
         self.assertFalse(permission.has_permission(SimpleNamespace(user=self.admin), None))
 
     def test_foreign_chat_is_denied_even_to_superuser(self):
-        """Verify foreign chat is denied even to superuser."""
         view = APIView()
         view.permission_classes = [IsConversationOwner]
         factory = APIRequestFactory()
@@ -66,7 +54,6 @@ class OwnershipPermissionTests(TestCase):
                     view.check_object_permissions(view.initialize_request(request), self.owned)
 
     def test_list_and_detail_query_scope_excludes_other_owners(self):
-        """Verify list and detail query scope excludes other owners."""
         self.assertEqual(list(conversations_for_user(self.owner)), [self.owned])
         self.assertFalse(conversations_for_user(self.owner).filter(pk=self.other_chat.pk).exists())
         self.assertFalse(conversations_for_user(self.admin).filter(pk=self.owned.pk).exists())

@@ -16,6 +16,9 @@ async function recentMessages(id, signal) {
   return { messages: page.results.map(historyMessage), earlierPage: lastPage > 1 ? lastPage - 1 : null };
 }
 
+/** Coordinate guest memory or the verified user's saved chats.
+ * Returned actions own navigation, history paging and explicit failed-turn retries.
+ */
 export default function useChat(user) {
   const [thread, setThread] = useState(emptyThread);
   const [history, setHistory] = useState({ items: [], next: null, loading: Boolean(user), error: '' });
@@ -31,6 +34,8 @@ export default function useChat(user) {
     return request;
   }, []);
   const cancelView = useCallback(() => {
+    // Aborting the browser wait cannot undo a question already accepted by Django.
+    // The view version discards late results; manual retry reconciles saved history.
     view.current += 1;
     busy.current = false;
     controllers.current.forEach((request) => request.abort());
@@ -103,6 +108,9 @@ export default function useChat(user) {
     } finally { controllers.current.delete(request); }
   };
 
+  /** Send a draft/shortcut, or reconcile and retry the unanswered failed turn.
+   * Guests send bounded local history; students send only owned conversation/turn IDs.
+   */
   const send = async (retry = false, suggestedQuestion) => {
     if (busy.current || thread.loading) return;
     // Pass a shortcut directly: setting React draft state then sending in the

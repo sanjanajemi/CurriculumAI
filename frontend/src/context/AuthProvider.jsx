@@ -4,10 +4,16 @@ import * as auth from '../api/auth';
 import { ApiError, SESSION_RECHECK_EVENT } from '../api/client';
 import { AuthContext } from './auth-context';
 
+/** Publish server-verified identity and a refresh action to route/workspace gates.
+ * Sequence checks discard stale reads; unavailable verification hides private UI.
+ */
 export default function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'checking', user: null });
   const sequence = useRef(0);
 
+  /** Resolve verified identity or null for a guest; unexpected failure marks it unavailable.
+   * background keeps the current frame mounted until this authoritative check finishes.
+   */
   const refreshIdentity = useCallback(async ({ background = false } = {}) => {
     const request = ++sequence.current;
     if (!background) setState({ status: 'checking', user: null });

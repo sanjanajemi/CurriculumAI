@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Isolated queue, stage, lock and recovery regressions with provider/fetch guards."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from importlib import import_module
@@ -37,15 +32,7 @@ from .test_extraction import docx_bytes, pdf_bytes, pptx_bytes
 
 
 class IngestionPipelineTests(TestCase):
-    """Regression scenarios for Ingestion Pipeline Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated IngestionPipelineTests fixtures for repeatable regression
-        checks.
-        """
         media = Path(settings.BASE_DIR) / 'media'
         media.mkdir(exist_ok=True)
         self.temp = TemporaryDirectory(prefix='ingestion-tests-', dir=media)
@@ -78,7 +65,6 @@ class IngestionPipelineTests(TestCase):
         return source
 
     def test_all_nine_stages_are_persisted_and_only_final_success_indexes(self):
-        """Verify all nine stages are persisted and only final success indexes."""
         source = self.source()
         observed = []
 
@@ -110,7 +96,6 @@ class IngestionPipelineTests(TestCase):
         self.assertTrue(all(chunk.embedding is not None for chunk in chunks))
 
     def test_fifo_order_uses_upload_time_and_uuid_tiebreak(self):
-        """Verify fifo order uses upload time and uuid tiebreak."""
         sources = [self.source(id=uuid.UUID(int=index)) for index in (3, 2, 1)]
         same = timezone.now() - timedelta(hours=1)
         KnowledgeSource.objects.filter(pk__in=[sources[0].pk, sources[1].pk]).update(uploaded_at=same)
@@ -122,7 +107,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(result.indexed, 3)
 
     def test_multiple_supported_file_formats_complete_in_one_queue_run(self):
-        """Verify multiple supported file formats complete in one queue run."""
         sources = [self.source(kind) for kind in ('PDF', 'PPTX', 'DOCX')]
         result = IngestionWorker(provider=provider()).run()
         self.assertEqual((result.indexed, result.failed), (3, 0))
@@ -133,7 +117,6 @@ class IngestionPipelineTests(TestCase):
         self.assertTrue(sources[1].chunks.exclude(slide_number=None).exists())
 
     def test_website_uses_existing_safe_extractor_and_preserves_locations(self):
-        """Verify website uses existing safe extractor and preserves locations."""
         source = self.source('WEBSITE')
         with patch('knowledge.extraction.web.fetch_page', return_value=(
                 b'<html><title>Scala notes</title><body><h1>Values</h1><p>Scala   values.</p></body></html>',
@@ -147,7 +130,6 @@ class IngestionPipelineTests(TestCase):
         self.assertIn('Scala values.', chunk.text)
 
     def test_corrupt_file_fails_extraction_and_next_source_completes(self):
-        """Verify corrupt file fails extraction and next source completes."""
         broken = self.source(data=b'%PDF-1.7\ninvalid PDF structure')
         good = self.source()
         result = IngestionWorker(provider=provider()).run()
@@ -159,7 +141,6 @@ class IngestionPipelineTests(TestCase):
         self.assertFalse(broken.chunks.exists())
 
     def test_file_format_and_size_fail_at_validation(self):
-        """Verify file format and size fail at validation."""
         source = self.source(data=b'<html>not PDF</html>')
         result = IngestionWorker(provider=provider()).run()
         source.refresh_from_db()
@@ -173,7 +154,6 @@ class IngestionPipelineTests(TestCase):
         self.assertIn('200 MB', oversized.error_message)
 
     def test_missing_stored_file_is_controlled_and_queue_continues(self):
-        """Verify missing stored file is controlled and queue continues."""
         source = self.source()
         source.file.storage.delete(source.file.name)
         self.source()
@@ -184,7 +164,6 @@ class IngestionPipelineTests(TestCase):
         self.assertNotIn(self.temp.name, source.error_message)
 
     def test_empty_document_and_unsafe_website_fail_without_embedding_calls(self):
-        """Verify empty document and unsafe website fail without embedding calls."""
         self.source(data=pdf_bytes(['']))
         unsafe = self.source('WEBSITE')
         KnowledgeSource.objects.filter(pk=unsafe.pk).update(source_url='http://127.0.0.1/')
@@ -196,7 +175,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(unsafe.failed_stage, 'FILE_VALIDATION')
 
     def test_provider_failure_retains_partial_chunks_but_never_indexes_and_next_runs(self):
-        """Verify provider failure retains partial chunks but never indexes and next runs."""
         first = self.source()
         second = self.source()
         fake = provider()
@@ -256,7 +234,6 @@ class IngestionPipelineTests(TestCase):
         self.assertFalse(source.chunks.exclude(embedding=None).exists())
 
     def test_missing_embedding_configuration_is_recorded_at_embedding_stage(self):
-        """Verify missing embedding configuration is recorded at embedding stage."""
         source = self.source()
         with override_settings(OPENAI_API_KEY='', EMBEDDING_MODEL='text-embedding-3-small'):
             result = IngestionWorker().run()
@@ -266,7 +243,6 @@ class IngestionPipelineTests(TestCase):
         self.assertIn('Configure', source.error_message)
 
     def test_unexpected_stage_failures_are_safe_and_do_not_stop_next_source(self):
-        """Verify unexpected stage failures are safe and do not stop next source."""
         operations = [('_validate_storage', 'FILE_STORAGE'), ('extract_source', 'TEXT_EXTRACTION'),
                       ('clean_extracted_content', 'CLEANING'), ('build_chunks', 'CHUNKING'),
                       ('_store_chunk_drafts', 'METADATA_ATTACHMENT'), ('_verify_vectors', 'VECTOR_INDEXING')]
@@ -296,7 +272,6 @@ class IngestionPipelineTests(TestCase):
                 self.assertEqual(good.status, 'INDEXED')
 
     def test_missing_vectors_fail_before_final_indexed_status(self):
-        """Verify missing vectors fail before final indexed status."""
         source = self.source()
         with patch('knowledge.ingestion.embed_source_chunks', return_value=()):
             result = IngestionWorker(provider=provider()).run()
@@ -305,7 +280,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(source.failed_stage, 'VECTOR_INDEXING')
 
     def test_final_verification_rejects_changed_text_metadata_or_missing_vectors(self):
-        """Verify final verification rejects changed text metadata or missing vectors."""
         for field, values in (('text', {'text': 'Changed'}), ('metadata', {'metadata': {}}),
                               ('embedding', {'embedding': None, 'embedding_model': ''})):
             with self.subTest(field=field):
@@ -325,7 +299,6 @@ class IngestionPipelineTests(TestCase):
                 self.assertEqual(source.status, 'FAILED')
 
     def test_recovery_marks_orphan_processing_failed_then_runs_queued_source(self):
-        """Verify recovery marks orphan processing failed then runs queued source."""
         orphan = self.source(status='PROCESSING', current_stage='EMBEDDING_GENERATION',
                              ingestion_attempt_id=uuid.uuid4(), processing_started_at=timezone.now())
         DocumentChunk.objects.create(source=orphan, chunk_index=0, text='Partial evidence')
@@ -341,7 +314,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(queued.status, 'INDEXED')
 
     def test_retry_restarts_extraction_and_replaces_partial_chunks(self):
-        """Verify retry restarts extraction and replaces partial chunks."""
         source = self.source()
         fake = provider()
         fake.embed_batch.side_effect = EmbeddingError('PROVIDER_FAILED')
@@ -357,7 +329,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(source.chunks.count(), 2)
 
     def test_nonqueued_sources_are_skipped_and_empty_queue_is_safe(self):
-        """Verify nonqueued sources are skipped and empty queue is safe."""
         for state in ('INDEXED', 'FAILED', 'PENDING_DELETION'):
             self.source(status=state)
         fake = provider()
@@ -365,7 +336,6 @@ class IngestionPipelineTests(TestCase):
         fake.embed_batch.assert_not_called()
 
     def test_nested_worker_cannot_claim_a_different_source(self):
-        """Verify nested worker cannot claim a different source."""
         self.source()
         self.source()
         fake = provider()
@@ -384,7 +354,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(IngestionWorker(provider=fake).run().indexed, 2)
 
     def test_pending_deletion_during_processing_is_not_overwritten(self):
-        """Verify pending deletion during processing is not overwritten."""
         source = self.source()
 
         def cancel(pk, stage, status):
@@ -402,7 +371,6 @@ class IngestionPipelineTests(TestCase):
         fake.embed_batch.assert_not_called()
 
     def test_stale_attempt_cannot_finish_or_overwrite_new_owner(self):
-        """Verify stale attempt cannot finish or overwrite new owner."""
         source = self.source()
         replacement = uuid.uuid4()
 
@@ -420,7 +388,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(source.ingestion_attempt_id, replacement)
 
     def test_lost_lock_during_provider_call_aborts_without_storing_vectors(self):
-        """Verify lost lock during provider call aborts without storing vectors."""
         source = self.source()
         fake = provider()
 
@@ -443,7 +410,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(source.status, 'FAILED')
 
     def test_ctrl_c_marks_current_source_failed_releases_lock_and_leaves_queue(self):
-        """Verify ctrl c marks current source failed releases lock and leaves queue."""
         source, next_source = self.source(), self.source()
         fake = provider()
         fake.embed_batch.side_effect = KeyboardInterrupt()
@@ -457,7 +423,6 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(IngestionWorker(provider=provider()).run().indexed, 1)
 
     def test_reporting_failure_does_not_change_processing_result(self):
-        """Verify reporting failure does not change processing result."""
         source = self.source()
         result = IngestionWorker(provider=provider(), on_progress=lambda *args:
             (_ for _ in ()).throw(RuntimeError('broken display'))).run()
@@ -466,13 +431,11 @@ class IngestionPipelineTests(TestCase):
         self.assertEqual(source.status, 'INDEXED')
 
     def test_only_one_processing_source_is_enforced_by_postgresql(self):
-        """Verify only one processing source is enforced by postgresql."""
         self.source(status='PROCESSING')
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.source(status='PROCESSING')
 
     def test_new_migration_renames_legacy_stage_values_in_both_directions(self):
-        """Verify new migration renames legacy stage values in both directions."""
         source = self.source(status='FAILED', current_stage='EMBEDDING', failed_stage='EXTRACTION')
         migration = import_module('knowledge.migrations.0004_ingestion_queue')
         editor = SimpleNamespace(connection=connection)
@@ -485,13 +448,7 @@ class IngestionPipelineTests(TestCase):
 
 
 class IngestionLockTests(TestCase):
-    """Regression scenarios for Ingestion Lock Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_independent_database_sessions_contend_and_release_correctly(self):
-        """Verify independent database sessions contend and release correctly."""
         other = connection.copy(alias='ingestion-lock-test')
         self.addCleanup(other.close)
         with QueueLock() as first:
@@ -508,7 +465,6 @@ class IngestionLockTests(TestCase):
             second.ensure_owned()
 
     def test_closing_owner_session_releases_lock_without_timeout_recovery(self):
-        """Verify closing owner session releases lock without timeout recovery."""
         other = connection.copy(alias='ingestion-disconnect-test')
         self.addCleanup(other.close)
         owner = QueueLock()
@@ -523,13 +479,7 @@ class IngestionLockTests(TestCase):
 
 
 class IngestionRetryTests(TestCase):
-    """Regression scenarios for Ingestion Retry Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated IngestionRetryTests fixtures for repeatable regression checks."""
         self.admin = get_user_model().objects.create_user('ingestion-admin@example.org', is_staff=True)
         self.student = get_user_model().objects.create_user('ingestion-student@example.org')
         self.source = KnowledgeSource.objects.create(title='Scala', source_type='WEBSITE',
@@ -540,7 +490,6 @@ class IngestionRetryTests(TestCase):
         self.client = APIClient()
 
     def test_admin_retry_requeues_only_selected_failed_source_without_processing(self):
-        """Verify admin retry requeues only selected failed source without processing."""
         other = KnowledgeSource.objects.create(title='Other', source_type='WEBSITE',
                                               source_url='https://example.org', status='FAILED')
         self.client.force_login(self.admin)
@@ -557,7 +506,6 @@ class IngestionRetryTests(TestCase):
         self.assertNotIn('file', result.data)
 
     def test_student_guest_and_disabled_admin_cannot_retry(self):
-        """Verify student guest and disabled admin cannot retry."""
         for user in (self.student, None):
             self.client = APIClient()
             if user is not None:
@@ -571,7 +519,6 @@ class IngestionRetryTests(TestCase):
         self.assertEqual(self.source.status, 'FAILED')
 
     def test_retry_requires_failed_state_and_cannot_repeat_on_queued_source(self):
-        """Verify retry requires failed state and cannot repeat on queued source."""
         self.client.force_login(self.admin)
         for state in ('QUEUED', 'PROCESSING', 'INDEXED', 'PENDING_DELETION'):
             KnowledgeSource.objects.filter(pk=self.source.pk).update(status=state)
@@ -581,7 +528,6 @@ class IngestionRetryTests(TestCase):
         self.assertEqual(self.client.post(self.url, {}, format='json').status_code, 409)
 
     def test_retry_missing_source_method_and_unexpected_body(self):
-        """Verify retry missing source method and unexpected body."""
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(self.client.post(self.url, {'status': 'INDEXED'}, format='json').status_code, 400)
@@ -589,7 +535,6 @@ class IngestionRetryTests(TestCase):
                                          {}, format='json').status_code, 404)
 
     def test_retry_session_requires_csrf_and_list_detail_show_stage_failure(self):
-        """Verify retry session requires csrf and list detail show stage failure."""
         real = APIClient(enforce_csrf_checks=True)
         real.force_login(self.admin)
         self.assertEqual(real.post(self.url, {}, format='json').status_code, 403)
@@ -602,13 +547,7 @@ class IngestionRetryTests(TestCase):
 
 
 class IngestionCommandTests(SimpleTestCase):
-    """Regression scenarios for Ingestion Command Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_command_dispatches_drain_and_watch_options_without_provider_calls(self):
-        """Verify command dispatches drain and watch options without provider calls."""
         for watch in (False, True):
             output = io.StringIO()
             with patch('knowledge.management.commands.process_ingestion_queue.IngestionWorker') as worker:
@@ -618,7 +557,6 @@ class IngestionCommandTests(SimpleTestCase):
             self.assertIn('2 indexed, 1 failed', output.getvalue())
 
     def test_busy_or_database_error_is_reported_as_safe_command_error(self):
-        """Verify busy or database error is reported as safe command error."""
         with patch('knowledge.management.commands.process_ingestion_queue.IngestionWorker') as worker:
             worker.return_value.run.side_effect = QueueError('BUSY')
             with self.assertRaises(CommandError) as caught:
@@ -626,7 +564,6 @@ class IngestionCommandTests(SimpleTestCase):
             self.assertIn('Another ingestion worker', str(caught.exception))
 
     def test_watch_polls_then_processes_new_upload_and_stops_cleanly(self):
-        """Verify watch polls then processes new upload and stops cleanly."""
         worker = IngestionWorker(provider=provider())
         mock_lock = SimpleNamespace(ensure_owned=lambda: None)
         source = KnowledgeSource(title='Future source')
@@ -641,7 +578,6 @@ class IngestionCommandTests(SimpleTestCase):
         self.assertEqual(sleep.call_count, 2)
 
     def test_invalid_poll_interval_is_rejected(self):
-        """Verify invalid poll interval is rejected."""
         for interval in (0, -1, 61, float('nan'), float('inf'), '2'):
             with self.assertRaises(ValueError):
                 IngestionWorker().run(poll_seconds=interval)
@@ -654,7 +590,6 @@ class IngestionCommitTests(unittest.TestCase):
     The existing verification wrapper still guards empty application tables.
     """
     def setUp(self):
-        """Prepare isolated IngestionCommitTests fixtures for repeatable regression checks."""
         self.assertFalse(connection.in_atomic_block)
         self.source_ids = []
         self.observer = connection.copy(alias='ingestion-commit-observer')
@@ -662,9 +597,6 @@ class IngestionCommitTests(unittest.TestCase):
         self.addCleanup(lambda: KnowledgeSource.objects.filter(pk__in=self.source_ids).delete())
 
     def test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied(self):
-        """Verify stages are committed visible to another session and second worker is
-        denied.
-        """
         for index in range(2):
             source = KnowledgeSource.objects.create(title=f'Ingestion fixture {index}', source_type='WEBSITE',
                                                     source_url='https://example.org/scala')

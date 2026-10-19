@@ -1,3 +1,4 @@
+# Local academic runtime; Compose uses the same image for API, migrations and workers.
 FROM python:3.13-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,6 +15,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt \
 
 COPY backend/ /app/
 
+# Uploaded media belongs to the non-root runtime user and is shared by named volume.
 USER 10001:10001
 EXPOSE 8000
 

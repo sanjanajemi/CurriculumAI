@@ -1,3 +1,4 @@
+/** Route by server-verified identity; UI gates supplement Django permissions. */
 import { lazy, Suspense, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -40,6 +41,7 @@ function Home() {
   return <Navigate to={user ? homeFor(user) : '/login'} replace />;
 }
 
+/** Keep a workspace during rechecks, but disable it until the same owner is verified. */
 function StudentEntry() {
   const account = useLocation().pathname.startsWith('/account');
   const { status, user, refreshIdentity } = useAuth();
@@ -54,6 +56,7 @@ function StudentEntry() {
   return <StudentWorkspace key={identity.key} user={identity.user} sessionReady={key === identity.key} sessionStatus={status} />;
 }
 
+/** Mount admin state only for the verified account; role changes replace the shell. */
 function AdminEntry() {
   const { status, user, refreshIdentity } = useAuth();
   const [identity, setIdentity] = useState(null);

@@ -1,7 +1,7 @@
-"""Shared Responses JSON adapter; strict schema requests, no external tools and no
-provider-side stored state.
+"""Shared Responses JSON adapter with strict schemas, no tools and store=False.
 
-Belongs to qa.
+Services validate grounding and citations; opting out of response storage is not
+a blanket guarantee about provider retention.
 """
 import json
 
@@ -28,7 +28,7 @@ def _unique_object(pairs):
 class OpenAIJSONProvider:
     """Shared OpenAI Responses transport requesting strict structured JSON.
     
-    No browsing/execution tools or provider-side conversation storage are requested.
+    No browsing/execution tools are supplied; response storage is disabled per call.
     Tier-specific prompts and semantic checks remain outside this transport adapter.
     """
     schema_name = 'generated_answer'

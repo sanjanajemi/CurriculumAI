@@ -30,11 +30,7 @@ _CONFLICTS = {
 
 
 class DeletionConflict(Exception):
-    """Controlled Deletion Conflict boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The source state or undo deadline does not permit this deletion action."""
     def __init__(self, code):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.
@@ -146,25 +142,16 @@ def _file_reference(source):
 
 
 def process_due_deletions(*, limit=DELETION_BATCH_SIZE):
-    """One memory-bounded sweep; concurrent workers skip locked rows and recheck expiry.
+    """Sweep expired source deletions in memory-bounded pages; run outside a transaction.
 
-    Run outside a caller transaction. Each source is a durable transaction. Stage
-    database deletion first, then delete storage before committing. Storage failure
-    rolls back rows and citation links. If storage succeeds but DB commit fails or
-    the process dies, the expired pending row retains the filename for an idempotent
-    retry. Undo is already unavailable; a missing file is harmless on retry.
+    limit bounds each fetched page, not the total number deleted. Each source uses
+    its own durable transaction and rechecks expiry under a skip-locked row lock.
+    Delete rows, then storage before commit: storage failure restores rows/links;
+    a commit failure may leave a missing file, which a later retry tolerates.
 
-    Returns:
-        DeletionResult with deleted, failed and skipped counts for this sweep.
-
-    Raises:
-        ValueError for an invalid batch limit. Per-source failures are
-        counted/retryable.
-
-    Privacy:
-        CASCADE removes source chunks/vectors; SET_NULL keeps historical citation
-        snapshots and encrypted messages. No conversation content is read or logged.
-    """
+    Return DeletionResult counts. Failed rows stay pending without starving later
+    pages. CASCADE removes chunks/vectors; SET_NULL preserves citation snapshots.
+    No conversation content is read. Invalid limit raises ValueError."""
     if type(limit) is not int or not 1 <= limit <= 1000:
         raise ValueError('Deletion batch size must be between 1 and 1000.')
     cutoff, cursor = timezone.now(), None

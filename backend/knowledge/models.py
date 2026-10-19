@@ -21,24 +21,12 @@ class KnowledgeSource(models.Model):
     fields.
     """
     class SourceType(models.TextChoices):
-        """Explicit source type vocabulary shared by validation, persistence and service
-        decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         PPTX = "PPTX", "PowerPoint"
         PDF = "PDF", "PDF"
         DOCX = "DOCX", "Word document"
         WEBSITE = "WEBSITE", "Website"
 
     class Status(models.TextChoices):
-        """Explicit status vocabulary shared by validation, persistence and service
-        decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         QUEUED = "QUEUED", "Queued"
         PROCESSING = "PROCESSING", "Processing"
         INDEXED = "INDEXED", "Indexed"
@@ -46,12 +34,6 @@ class KnowledgeSource(models.Model):
         PENDING_DELETION = "PENDING_DELETION", "Pending deletion"
 
     class Stage(models.TextChoices):
-        """Explicit stage vocabulary shared by validation, persistence and service
-        decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         FILE_VALIDATION = "FILE_VALIDATION", "File / URL validation"
         FILE_STORAGE = "FILE_STORAGE", "File storage / source acquisition"
         TEXT_EXTRACTION = "TEXT_EXTRACTION", "Text extraction"
@@ -90,9 +72,6 @@ class KnowledgeSource(models.Model):
     metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         ordering = ["uploaded_at", "id"]
         indexes = [models.Index(fields=["status", "uploaded_at"], name="source_queue_idx")]
         constraints = [
@@ -147,9 +126,6 @@ class DocumentChunk(models.Model):
     embedding_model = models.CharField(max_length=128, blank=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         ordering = ["source_id", "chunk_index"]
         constraints = [
             models.UniqueConstraint(fields=["source", "chunk_index"], name="source_chunk_index_unique"),

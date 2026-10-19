@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import SourceStatusBadge from './SourceStatusBadge';
 import { sourceName, stageLabel, undoSeconds } from '../../utils/admin';
 
+/** Display the API deadline; the server decides whether an undo request is valid. */
 export function UndoDeletion({ source, onUndo, busy }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {

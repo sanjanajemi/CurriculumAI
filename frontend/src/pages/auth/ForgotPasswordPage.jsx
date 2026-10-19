@@ -9,6 +9,7 @@ import FormField from '../../components/common/FormField';
 import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 
+/** Show the same recovery receipt for eligible and unknown email addresses. */
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);

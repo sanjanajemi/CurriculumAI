@@ -19,20 +19,12 @@ MESSAGE_LIMIT = 20_000
 
 
 class InvalidChatInput(Exception):
-    """Controlled Invalid Chat Input boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Chat text or response metadata violates the service contract."""
     pass
 
 
 class ChatAccessDenied(Exception):
-    """Controlled Chat Access Denied boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Guest, disabled or administrator accounts cannot access stored student chats."""
     pass
 
 
@@ -123,21 +115,12 @@ def delete_conversation(user, conversation_id):
 
 
 def _append_message(user, conversation_id, content, *, role, tier='', fallback_reason=''):
-    """Serialize sequence allocation under account/conversation locks, encrypt content and
-    update the automatic title only for the first student turn.
+    """Encrypt and append a turn with a unique zero-based conversation sequence.
 
-    Returns:
-        The persisted Message with a zero-based sequence unique in its conversation.
-
-    Raises:
-        InvalidChatInput, ChatAccessDenied or Http404 for rejected input/access.
-        ChatEncryptionError or database exceptions propagate to safe API adapters.
-
-    Database:
-        Account then conversation locks serialize allocation. Content and an
-        optional
-        automatic title are encrypted before the transaction commits.
-    """
+    Account then conversation locks prevent concurrent MAX+1 allocation races.
+    The first student question also sets an encrypted title unless manually named.
+    Return the saved Message; invalid input/access and storage/encryption failures
+    propagate to the API's safe error boundary."""
     content = _validate_text(content, limit=MESSAGE_LIMIT)
     with transaction.atomic():
         student = _locked_student(user)
@@ -165,7 +148,7 @@ def append_student_message(user, conversation_id, content):
 
 
 def append_assistant_message(user, conversation_id, content, *, tier, fallback_reason=''):
-    """Called only by trusted future QA code; never exposed as a client write API."""
+    """Append a trusted QA result with validated tier/reason metadata; no client write endpoint exists."""
     if not ((tier == Message.Tier.TIER_1 and fallback_reason == '') or
             (tier == Message.Tier.TIER_2 and fallback_reason in Message.FallbackReason.values)):
         raise InvalidChatInput
@@ -174,7 +157,10 @@ def append_assistant_message(user, conversation_id, content, *, tier, fallback_r
 
 
 def conversation_context(user, conversation_id, *, limit=20):
-    """Bounded, chronological turns for future QA integration; no external requests."""
+    """Return up to limit recent decrypted turns in chronological order after ownership checks.
+
+    This count-only compatibility helper makes no provider call. The QA pipeline
+    uses qa.context.stored_context for both message and character budgets."""
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
         raise InvalidChatInput
     conversation = _owned_conversation(user, conversation_id)

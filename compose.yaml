@@ -16,6 +16,7 @@ x-django: &django
     - no-new-privileges:true
 
 x-runtime-dependencies: &runtime-dependencies
+  # Workers and API wait for both database readiness and successful schema migration.
   db:
     condition: service_healthy
   migrate:
@@ -93,5 +94,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  # Data survives container replacement; these volumes contain private state, not image files.
   postgres_data:
   private_media:

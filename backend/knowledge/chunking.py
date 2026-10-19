@@ -27,11 +27,7 @@ _ERRORS = {
 
 
 class ChunkingError(Exception):
-    """Controlled Chunking Error boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe extraction/chunk-state or storage failure identified by a fixed code."""
     def __init__(self, code):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.
@@ -107,7 +103,7 @@ def _validate(content, config):
 
 
 def clean_extracted_content(content: ExtractedContent, *, config=None) -> ExtractedContent:
-    """Explicit ingestion cleaning stage with the same Phase 9 spacing rules."""
+    """Return cleaned segments with locations intact; reject invalid or entirely empty content."""
     _validate(content, DEFAULT_CHUNKING_CONFIG if config is None else config)
     segments = []
     for segment in content.segments:
@@ -168,22 +164,12 @@ def _windows(text, config):
 
 
 def build_chunks(content: ExtractedContent, *, config=None) -> tuple[ChunkDraft, ...]:
-    """Build deterministic zero-based chunk drafts and map each window back to overlapping
-    cleaned segment spans and safe source metadata.
+    """Return ordered, zero-based chunk drafts without database writes.
 
-    Returns:
-        Ordered immutable ChunkDraft values; chunk indexes start at zero.
-
-    Raises:
-        ChunkingError: Invalid/empty content or exceeded safety budgets.
-
-    Database:
-        None. The separate storage service handles atomic replacement.
-
-    Design:
-        Overlap preserves boundary context; groups do not cross page/slide/section
-        changes. Offsets refer to cleaned text, not original file byte positions.
-    """
+    config controls character windows and overlap, not tokenizer tokens. Windows
+    stay within page/slide/section groups; metadata maps overlaps to cleaned segment
+    offsets, not file byte positions. Raise ChunkingError for invalid/empty content
+    or exceeded budgets. The storage service replaces old chunks separately."""
     config = DEFAULT_CHUNKING_CONFIG if config is None else config
     _validate(content, config)
     extraction_metadata = _safe_metadata(content.metadata, _EXTRACTION_KEYS)

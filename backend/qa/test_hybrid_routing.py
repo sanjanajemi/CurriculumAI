@@ -1,8 +1,8 @@
 """Exercise hybrid routing through real pgvector retrieval and mocked generation.
 
 These isolated database tests verify candidate dispatch, strict support outcomes,
-fail-closed validation and encrypted persistence. They do not measure a live
-model's semantic accuracy; the two controlled experiments established that basis.
+fail-closed validation and encrypted persistence. Live-model semantic accuracy
+requires separate evaluation; deterministic mocks cannot establish that quality.
 """
 import json
 import math

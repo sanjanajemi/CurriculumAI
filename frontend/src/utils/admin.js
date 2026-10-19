@@ -1,5 +1,6 @@
 /** Presentation policy shared by admin views; backend permissions/validation are authoritative. */
 export const MAX_SOURCE_BYTES = 200 * 1024 * 1024;
+// Delay after a successful active-page read; inactive sources do not keep polling.
 export const SOURCE_POLL_MS = 2000;
 export const SOURCE_STATUS = { QUEUED: 'Queued', PROCESSING: 'Processing', INDEXED: 'Indexed', FAILED: 'Failed', PENDING_DELETION: 'Pending deletion' };
 export const PROCESSING_STAGES = [
@@ -18,6 +19,7 @@ export function validateSourceFile(file) {
   if (file.size === 0) return 'This file is empty.';
   return '';
 }
+/** Check URL shape for feedback; DNS, redirects and SSRF checks belong to Django. */
 export function websiteError(value) {
   try {
     const url = new URL(value);

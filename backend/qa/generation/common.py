@@ -11,11 +11,7 @@ from ..generation_config import TIER_1_LABEL
 
 
 class GenerationError(Exception):
-    """Controlled Generation Error boundary failure.
-    
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe grounding, provider, citation or persistence failure identified by a code."""
     def __init__(self, code):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.
@@ -27,7 +23,7 @@ class GenerationError(Exception):
 @dataclass(frozen=True)
 class GenerationPrompt:
     """Provider-neutral instructions, serialized input and expected JSON schema.
-    
+
     Structured output is still untrusted and must pass backend response validation.
     """
     instructions: str
@@ -37,7 +33,7 @@ class GenerationPrompt:
 
 class GenerationProvider(Protocol):
     """Injectable JSON generation contract shared by production adapters and mocks.
-    
+
     The tier service owns grounding/citation validation rather than trusting the
     adapter.
     """
@@ -51,7 +47,7 @@ class GenerationProvider(Protocol):
 @dataclass(frozen=True)
 class CitationSnapshot:
     """Generation-time citation metadata read from actual backend evidence records.
-    
+
     Markers identify supplied chunks; the model never chooses source IDs or location
     fields.
     """
@@ -79,7 +75,7 @@ class CitationSnapshot:
 @dataclass(frozen=True)
 class GenerationResult:
     """Validated Tier 1 answer with trusted citation snapshots.
-    
+
     assistant_message_id is populated only after successful encrypted student
     persistence.
     """

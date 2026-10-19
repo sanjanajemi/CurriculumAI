@@ -35,44 +35,28 @@ logger = logging.getLogger(__name__)
 
 
 class SourceUnavailable(APIException):
-    """Controlled Source Unavailable boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Fixed 503 response for unexpected source-service failures."""
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_detail = 'Knowledge source storage is temporarily unavailable. Please try again later.'
     default_code = 'source_unavailable'
 
 
 class UploadTooLarge(APIException):
-    """Controlled Upload Too Large boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Fixed 413 response when received upload bytes exceed the source limit."""
     status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
     default_detail = 'Maximum uploaded file size is 200 MB per file.'
     default_code = 'upload_too_large'
 
 
 class SourceRetryConflict(APIException):
-    """Controlled Source Retry Conflict boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Only a FAILED source can restart ingestion."""
     status_code = status.HTTP_409_CONFLICT
     default_detail = 'Only a failed knowledge source can be retried.'
     default_code = 'source_retry_conflict'
 
 
 class SourceDeletionConflict(APIException):
-    """Controlled Source Deletion Conflict boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Fixed 409 response for invalid deletion state or an expired undo window."""
     status_code = status.HTTP_409_CONFLICT
     default_detail = 'The source deletion operation is not available.'
     default_code = 'source_deletion_conflict'
@@ -120,11 +104,7 @@ class AdministratorSourceView(APIView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['UploadSourceView'])
 class UploadSourceView(AdministratorSourceView):
-    """HTTP adapter for Upload Source.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Accept one administrator file upload and queue it without ingestion in HTTP."""
     parser_classes = [MultiPartParser]
 
     def initialize_request(self, request, *args, **kwargs):
@@ -154,11 +134,7 @@ class UploadSourceView(AdministratorSourceView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['WebsiteSourceView'])
 class WebsiteSourceView(AdministratorSourceView):
-    """HTTP adapter for Website Source.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Validate and queue a website URL without fetching it in HTTP."""
     def post(self, request):
         """Validate and register one queued public website without fetching it in the HTTP
         request.
@@ -176,11 +152,7 @@ class SourcePagination(PageNumberPagination):
 
 @extend_schema_view(**SOURCE_SCHEMAS['SourceListView'])
 class SourceListView(AdministratorSourceView):
-    """HTTP adapter for Source List.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """List safe administrator source metadata and distinct usage counts."""
     def get(self, request):
         """Paginate safe source details with SQL-annotated distinct usage counts under
         administrator permission.
@@ -192,11 +164,7 @@ class SourceListView(AdministratorSourceView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['SourceDetailView'])
 class SourceDetailView(AdministratorSourceView):
-    """HTTP adapter for Source Detail.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Read one source with aggregate usage, excluding storage paths and chat content."""
     def get(self, request, source_id):
         """Return one existing source's safe details and aggregate counts; no private
         storage path or chat data is serialized.
@@ -207,11 +175,7 @@ class SourceDetailView(AdministratorSourceView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['RetrySourceView'])
 class RetrySourceView(AdministratorSourceView):
-    """HTTP adapter for Retry Source.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Requeue a failed source for a complete ingestion restart."""
     def post(self, request, source_id):
         """Accept an empty request and requeue only a FAILED source for a complete worker
         restart.
@@ -224,11 +188,7 @@ class RetrySourceView(AdministratorSourceView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['DeleteSourceView'])
 class DeleteSourceView(AdministratorSourceView):
-    """HTTP adapter for Delete Source.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Schedule source deletion and immediately remove retrieval eligibility."""
     def post(self, request, source_id):
         """Accept an empty request and schedule administrator deletion with the
         backend-owned two-minute undo window.
@@ -241,11 +201,7 @@ class DeleteSourceView(AdministratorSourceView):
 
 @extend_schema_view(**SOURCE_SCHEMAS['UndoDeleteSourceView'])
 class UndoDeleteSourceView(AdministratorSourceView):
-    """HTTP adapter for Undo Delete Source.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Restore a pending source only within the server-enforced undo window."""
     def post(self, request, source_id):
         """Accept an empty request and delegate deadline-checked deletion cancellation;
         expired undo returns a conflict.

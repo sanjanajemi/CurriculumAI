@@ -1,9 +1,4 @@
-"""Regression tests for the chat backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Core ownership, message metadata and citation deletion-relationship regressions."""
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
@@ -14,15 +9,7 @@ from .models import Citation, Conversation, Message
 
 
 class CoreRelationshipTests(TestCase):
-    """Regression scenarios for Core Relationship Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated CoreRelationshipTests fixtures for repeatable regression
-        checks.
-        """
         self.user = get_user_model().objects.create_user("student@example.com")
         self.source = KnowledgeSource.objects.create(
             title="Pattern matching", source_type=KnowledgeSource.SourceType.PDF,
@@ -43,7 +30,6 @@ class CoreRelationshipTests(TestCase):
         )
 
     def test_source_deletion_preserves_history_and_citation_snapshot(self):
-        """Verify source deletion preserves history and citation snapshot."""
         source_id = self.source.pk
         chunk = DocumentChunk.objects.create(source=self.source, chunk_index=0, text="Course evidence")
         self.citation.chunk = chunk
@@ -60,7 +46,6 @@ class CoreRelationshipTests(TestCase):
         self.assertTrue(Conversation.objects.filter(pk=self.conversation.pk).exists())
 
     def test_chunk_deletion_preserves_citation_source_and_snapshot(self):
-        """Verify chunk deletion preserves citation source and snapshot."""
         chunk = DocumentChunk.objects.create(source=self.source, chunk_index=0, text="Course evidence")
         self.citation.chunk = chunk
         self.citation.save(update_fields=["chunk"])
@@ -74,7 +59,6 @@ class CoreRelationshipTests(TestCase):
         self.assertTrue(Message.objects.filter(pk=self.message.pk).exists())
 
     def test_citation_chunk_is_optional(self):
-        """Verify citation chunk is optional."""
         self.citation.refresh_from_db()
         self.assertIsNone(self.citation.chunk_id)
         field = Citation._meta.get_field("chunk")
@@ -82,7 +66,6 @@ class CoreRelationshipTests(TestCase):
         self.assertTrue(field.blank)
 
     def test_account_deletion_removes_owned_history_but_preserves_corpus(self):
-        """Verify account deletion removes owned history but preserves corpus."""
         self.user.delete()
         self.assertFalse(Conversation.objects.filter(pk=self.conversation.pk).exists())
         self.assertFalse(Message.objects.filter(pk=self.message.pk).exists())
@@ -90,7 +73,6 @@ class CoreRelationshipTests(TestCase):
         self.assertTrue(KnowledgeSource.objects.filter(pk=self.source.pk).exists())
 
     def test_owner_is_required_and_ciphertext_columns_are_binary(self):
-        """Verify owner is required and ciphertext columns are binary."""
         with self.assertRaises(IntegrityError), transaction.atomic():
             Conversation.objects.create(title_ciphertext=b"opaque-title")
         with connection.cursor() as cursor:
@@ -98,7 +80,6 @@ class CoreRelationshipTests(TestCase):
             self.assertEqual(sorted(row[0] for row in cursor.fetchall()), ["bytea", "bytea"])
 
     def test_chunk_uniqueness_and_embedding_columns(self):
-        """Verify chunk uniqueness and embedding columns."""
         DocumentChunk.objects.create(source=self.source, chunk_index=0, text="Course evidence")
         self.assertEqual(
             [field.name for field in DocumentChunk._meta.fields],
@@ -115,7 +96,6 @@ class CoreRelationshipTests(TestCase):
             DocumentChunk.objects.create(source=self.source, chunk_index=0, text="Duplicate")
 
     def test_source_input_and_status_constraints(self):
-        """Verify source input and status constraints."""
         for values in (
             {"source_type": "PDF", "source_url": "https://example.com"},
             {"source_type": "WEBSITE"},
@@ -126,7 +106,6 @@ class CoreRelationshipTests(TestCase):
                     KnowledgeSource.objects.create(title="Invalid", **values)
 
     def test_message_order_and_tier_constraints(self):
-        """Verify message order and tier constraints."""
         with self.assertRaises(IntegrityError), transaction.atomic():
             Message.objects.create(conversation=self.conversation, sequence=0, role=Message.Role.STUDENT, content_ciphertext=b"opaque")
         with self.assertRaises(IntegrityError), transaction.atomic():

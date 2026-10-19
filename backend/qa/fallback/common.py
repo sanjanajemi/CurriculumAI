@@ -10,11 +10,6 @@ from ..routing import FallbackReason
 
 
 class FallbackStatus(StrEnum):
-    """Explicit fallback status vocabulary shared by validation, persistence and service
-    decisions.
-    
-    Distinct values preserve the meaning of each lifecycle or response-origin outcome.
-    """
     SUCCESS = 'SUCCESS'
     FAILURE = 'FAILURE'
 
@@ -43,7 +38,7 @@ _ERROR_CODES = frozenset({
 @dataclass(frozen=True)
 class FallbackResult:
     """Safe Tier 2 success or complete-failure result.
-    
+
     A successful answer retains its distinct fallback reason and has no course
     citations;
     a failed result contains no fabricated answer and only a whitelisted safe error

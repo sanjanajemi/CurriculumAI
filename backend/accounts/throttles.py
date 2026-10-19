@@ -26,11 +26,7 @@ class LoginThrottle(SimpleRateThrottle):
 
 
 class RegistrationRequestThrottle(SimpleRateThrottle):
-    """Endpoint-specific cache throttle for Registration Request.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """IP-scoped registration send budget, separate from the mailbox cooldown."""
     scope = 'registration_request'
     rate = '10/hour'
 
@@ -42,51 +38,31 @@ class RegistrationRequestThrottle(SimpleRateThrottle):
 
 
 class RegistrationVerifyThrottle(RegistrationRequestThrottle):
-    """Endpoint-specific cache throttle for Registration Verify.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """IP-scoped budget for registration-code verification attempts."""
     scope = 'registration_verify'
     rate = '30/min'
 
 
 class RegistrationCompleteThrottle(RegistrationRequestThrottle):
-    """Endpoint-specific cache throttle for Registration Complete.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """IP-scoped budget for verified account creation attempts."""
     scope = 'registration_complete'
     rate = '10/hour'
 
 
 class PasswordResetRequestThrottle(RegistrationRequestThrottle):
-    """Endpoint-specific cache throttle for Password Reset Request.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """IP-scoped reset-request budget with a separate email-keyed cooldown."""
     scope = 'password_reset_request'
     rate = '10/hour'
 
 
 class PasswordResetConfirmThrottle(RegistrationRequestThrottle):
-    """Endpoint-specific cache throttle for Password Reset Confirm.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """Shared IP budget for reset-proof checks and password completion."""
     scope = 'password_reset_confirm'
     rate = '30/min'
 
 
 class AccountMutationThrottle(RegistrationRequestThrottle):
-    """Endpoint-specific cache throttle for Account Mutation.
-
-    Rate/scope below define the MVP safeguard; this is not a cross-process rate-limit
-    guarantee.
-    """
+    """Account-scoped mutation budget; read-only requests do not consume it."""
     scope = 'account_mutation'
     rate = '30/min'
 

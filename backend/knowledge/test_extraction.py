@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Synthetic document and mocked website extraction with location and SSRF checks."""
 import io
 from pathlib import Path
 import socket
@@ -112,11 +107,6 @@ def dns_answer(address='8.8.8.8'):
 
 
 class FileExtractionTests(SimpleTestCase):
-    """Regression scenarios for File Extraction Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def assert_failure(self, source, code):
         """Assert the controlled operation fails with the expected safe category."""
         with self.assertRaises(ExtractionError) as caught:
@@ -125,7 +115,6 @@ class FileExtractionTests(SimpleTestCase):
         self.assertNotIn('private/file', str(caught.exception))
 
     def test_pdf_raw_text_page_numbers_and_document_title(self):
-        """Verify pdf raw text page numbers and document title."""
         source = file_source('PDF', pdf_bytes(['First page', '', '  Third page  ']))
         result = extract_source(source)
         self.assertEqual([segment.page_number for segment in result.segments], [1, 2, 3])
@@ -138,7 +127,6 @@ class FileExtractionTests(SimpleTestCase):
         self.assertEqual(result.segments[2].locator, 'Page 3')
 
     def test_pptx_slide_order_group_and_table_text(self):
-        """Verify pptx slide order group and table text."""
         result = extract_source(file_source('PPTX', pptx_bytes()))
         self.assertEqual([segment.slide_number for segment in result.segments], [1, 2, 3])
         self.assertEqual(result.segments[0].text, '  Scala\nPattern matching  \nGrouped text\nval\tvar')
@@ -148,7 +136,6 @@ class FileExtractionTests(SimpleTestCase):
         self.assertEqual(result.segments[2].locator, 'Slide 3')
 
     def test_docx_order_headings_paragraphs_and_nested_tables(self):
-        """Verify docx order headings paragraphs and nested tables."""
         result = extract_source(file_source('DOCX', docx_bytes()))
         self.assertEqual([segment.text for segment in result.segments], [
             'Pattern matching', '  Match values.\nKeep raw whitespace.  ',
@@ -159,19 +146,16 @@ class FileExtractionTests(SimpleTestCase):
         self.assertEqual(result.metadata['document_title'], 'DOCX lecture')
 
     def test_empty_documents_raise_controlled_error(self):
-        """Verify empty documents raise controlled error."""
         for kind, data in [('PDF', pdf_bytes([''])), ('PPTX', pptx_bytes(True)), ('DOCX', docx_bytes(True))]:
             with self.subTest(kind=kind):
                 self.assert_failure(file_source(kind, data), 'EMPTY_TEXT')
 
     def test_corrupt_documents_raise_controlled_error(self):
-        """Verify corrupt documents raise controlled error."""
         for kind in ('PDF', 'PPTX', 'DOCX'):
             with self.subTest(kind=kind):
                 self.assert_failure(file_source(kind, b'corrupt document'), 'UNREADABLE_DOCUMENT')
 
     def test_password_protected_pdf_has_specific_error(self):
-        """Verify password protected pdf has specific error."""
         writer = PdfWriter(io.BytesIO(pdf_bytes(['Secret'])))
         writer.encrypt('test-only')
         output = io.BytesIO()
@@ -179,40 +163,28 @@ class FileExtractionTests(SimpleTestCase):
         self.assert_failure(file_source('PDF', output.getvalue()), 'ENCRYPTED_DOCUMENT')
 
     def test_unsupported_source_rejected_before_storage(self):
-        """Verify unsupported source rejected before storage."""
         source = file_source('XLSX', b'')
         self.assert_failure(source, 'UNSUPPORTED_SOURCE')
         source.file.storage.open.assert_not_called()
 
     def test_missing_or_unreadable_storage_has_safe_error(self):
-        """Verify missing or unreadable storage has safe error."""
         self.assert_failure(KnowledgeSource(title='Missing', source_type='PDF'), 'UNREADABLE_DOCUMENT')
         source = file_source('PDF', b'')
         source.file.storage.open.side_effect = OSError('C:\\private\\secret.pdf')
         self.assert_failure(source, 'UNREADABLE_DOCUMENT')
 
     def test_output_limit_returns_no_partial_result(self):
-        """Verify output limit returns no partial result."""
         with patch('knowledge.extraction.common.MAX_TEXT_CHARACTERS', 5):
             self.assert_failure(file_source('PDF', pdf_bytes(['abcdef'])), 'EXTRACTION_LIMIT')
 
     def test_office_expanded_package_size_limit(self):
-        """Verify office expanded package size limit."""
         data = docx_bytes()
         with patch('knowledge.extraction.common.MAX_PACKAGE_BYTES', 10):
             self.assert_failure(file_source('DOCX', data), 'EXTRACTION_LIMIT')
 
 
 class WebsiteExtractionTests(SimpleTestCase):
-    """Regression scenarios for Website Extraction Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated WebsiteExtractionTests fixtures for repeatable regression
-        checks.
-        """
         self.dns = patch('knowledge.extraction.web.socket.getaddrinfo', return_value=[dns_answer()]).start()
         self.https_pool = patch('knowledge.extraction.web.urllib3.HTTPSConnectionPool').start()
         self.http_pool = patch('knowledge.extraction.web.urllib3.HTTPConnectionPool').start()
@@ -233,7 +205,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.assertNotIn('secret', str(caught.exception))
 
     def test_html_text_order_structure_and_page_metadata(self):
-        """Verify html text order structure and page metadata."""
         body = b'''<html lang="en"><head><title>Scala page</title><style>secret CSS</style></head>
         <body><h1 id="matching">Pattern matching</h1><p>  Match <b>values</b>.<br>Next line.  </p>
         <script>secret script</script><div hidden>hidden secret</div><p aria-hidden="true">secret</p>
@@ -250,7 +221,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.assertEqual(result.segments[1].metadata['section_heading'], 'Pattern matching')
 
     def test_pinned_ip_and_original_hostname_tls_validation(self):
-        """Verify pinned ip and original hostname tls validation."""
         self.extract('https://course.example.org:443/scala?q=1#ignored')
         args, kwargs = self.https_pool.call_args
         self.assertEqual(args, ('8.8.8.8',))
@@ -270,14 +240,12 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.pool.close.assert_called_once()
 
     def test_http_public_ip_literal_does_not_use_dns(self):
-        """Verify http public ip literal does not use dns."""
         result = self.extract('http://8.8.8.8/notes')
         self.assertEqual(result.segments[0].text, 'Scala notes')
         self.dns.assert_not_called()
         self.http_pool.assert_called_once()
 
     def test_real_http_transport_uses_pinned_ip_and_original_host(self):
-        """Verify real http transport uses pinned ip and original host."""
         wire_socket = Mock()
         body = b'<html><body><p>Actual HTTP parser</p></body></html>'
         wire_socket.makefile.return_value = io.BytesIO(
@@ -294,13 +262,11 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.assertIn(b'GET /notes HTTP/1.1', sent)
 
     def test_idn_host_is_ascii_for_dns_and_tls(self):
-        """Verify idn host is ascii for dns and tls."""
         self.extract('https://dansk-ø.example.org/scala')
         self.assertEqual(self.dns.call_args.args[0], 'xn--dansk--gya.example.org')
         self.assertEqual(self.https_pool.call_args.kwargs['server_hostname'], 'xn--dansk--gya.example.org')
 
     def test_unsafe_syntax_and_local_addresses_never_open_connection(self):
-        """Verify unsafe syntax and local addresses never open connection."""
         for url in ('http://localhost/', 'http://127.0.0.1/', 'http://10.0.0.1/',
                     'https://[::1]/', 'http://169.254.169.254/', 'https://[fc00::1]/',
                     'https://[::ffff:127.0.0.1]/', 'http://0x7f000001/', 'http://127.1/',
@@ -312,7 +278,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.http_pool.assert_not_called()
 
     def test_private_or_reserved_dns_answers_rejected(self):
-        """Verify private or reserved dns answers rejected."""
         for address in ('127.0.0.1', '10.1.1.1', '169.254.169.254', '100.64.0.1',
                         '192.0.2.1', '224.0.0.1', '::1', 'fe80::1', 'fc00::1',
                         '::ffff:8.8.8.8', '64:ff9b::a00:1'):
@@ -322,19 +287,16 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.https_pool.assert_not_called()
 
     def test_mixed_public_private_dns_rejected_before_fetch(self):
-        """Verify mixed public private dns rejected before fetch."""
         self.dns.return_value = [dns_answer(), dns_answer('192.168.1.1')]
         self.assert_failure('UNSAFE_URL')
         self.https_pool.assert_not_called()
 
     def test_public_ipv6_pinned_connection(self):
-        """Verify public ipv6 pinned connection."""
         self.dns.return_value = [dns_answer('2606:4700:4700::1111')]
         self.extract()
         self.assertEqual(self.https_pool.call_args.args, ('2606:4700:4700::1111',))
 
     def test_safe_relative_redirect_revalidated_and_original_url_retained(self):
-        """Verify safe relative redirect revalidated and original url retained."""
         self.pool.request.side_effect = [response(status=302, headers={'Location': '/new'}), response()]
         result = self.extract()
         self.assertEqual(result.metadata['final_url'], 'https://course.example.org/new')
@@ -344,7 +306,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.assertEqual(self.https_pool.call_count, 2)
 
     def test_unsafe_redirect_never_fetches_unsafe_destination(self):
-        """Verify unsafe redirect never fetches unsafe destination."""
         for location in ('http://127.0.0.1/', 'https://10.0.0.1/', '//localhost/',
                          'file:///secret', 'https://user:secret@example.org/',
                          'https://[broken/',
@@ -356,20 +317,17 @@ class WebsiteExtractionTests(SimpleTestCase):
                 self.assertEqual(self.pool.request.call_count, 1)
 
     def test_redirect_dns_rebinding_rejected_before_second_connection(self):
-        """Verify redirect dns rebinding rejected before second connection."""
         self.dns.side_effect = [[dns_answer()], [dns_answer('10.0.0.1')]]
         self.pool.request.side_effect = [response(status=302, headers={'Location': '/redirect'})]
         self.assert_failure('UNSAFE_REDIRECT')
         self.assertEqual(self.https_pool.call_count, 1)
 
     def test_redirect_loop_limit(self):
-        """Verify redirect loop limit."""
         self.pool.request.side_effect = lambda *a, **kw: response(status=302, headers={'Location': '/loop'})
         self.assert_failure('REDIRECT_LIMIT')
         self.assertEqual(self.pool.request.call_count, web.MAX_REDIRECTS + 1)
 
     def test_timeout_and_tls_connection_errors_have_safe_codes(self):
-        """Verify timeout and tls connection errors have safe codes."""
         for error, code in [(urllib3.exceptions.ReadTimeoutError(None, '/secret', 'secret'), 'WEBSITE_TIMEOUT'),
                             (urllib3.exceptions.ConnectTimeoutError('secret'), 'WEBSITE_TIMEOUT'),
                             (urllib3.exceptions.SSLError('secret'), 'WEBSITE_FETCH_FAILED'),
@@ -380,7 +338,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.assertEqual(self.pool.close.call_count, 4)
 
     def test_dns_error_and_empty_answers(self):
-        """Verify dns error and empty answers."""
         self.dns.side_effect = socket.gaierror('secret')
         self.assert_failure('WEBSITE_FETCH_FAILED')
         self.dns.side_effect = None
@@ -389,7 +346,6 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.https_pool.assert_not_called()
 
     def test_status_content_type_compression_and_bad_length_rejected(self):
-        """Verify status content type compression and bad length rejected."""
         for status, headers in [(404, {'Content-Type': 'text/html'}),
                                 (200, {'Content-Type': 'application/pdf'}),
                                 (200, {'Content-Type': 'invalid-type'}),
@@ -401,7 +357,6 @@ class WebsiteExtractionTests(SimpleTestCase):
                 self.assert_failure('INVALID_RESPONSE')
 
     def test_declared_and_streamed_response_limits(self):
-        """Verify declared and streamed response limits."""
         with patch.object(web, 'MAX_RESPONSE_BYTES', 32):
             self.pool.request.side_effect = lambda *a, **kw: response(headers={
                 'Content-Type': 'text/html', 'Content-Length': '33'})
@@ -412,7 +367,6 @@ class WebsiteExtractionTests(SimpleTestCase):
             self.assertEqual(self.extract().segments[0].text, 'x' * 32)
 
     def test_read_failure_closes_response_and_connection(self):
-        """Verify read failure closes response and connection."""
         broken = Mock(status=200, headers={'Content-Type': 'text/html'})
         broken.read.side_effect = urllib3.exceptions.ReadTimeoutError(None, '/secret', 'secret')
         self.pool.request.side_effect = None
@@ -423,13 +377,11 @@ class WebsiteExtractionTests(SimpleTestCase):
         self.pool.close.assert_called_once()
 
     def test_overall_deadline(self):
-        """Verify overall deadline."""
         with patch.object(web, 'FETCH_DEADLINE_SECONDS', -1):
             self.assert_failure('WEBSITE_TIMEOUT')
         self.https_pool.assert_not_called()
 
     def test_empty_html_and_plain_text(self):
-        """Verify empty html and plain text."""
         self.pool.request.side_effect = lambda *a, **kw: response(b'<html><script>secret</script><style>secret</style></html>')
         self.assert_failure('EMPTY_TEXT')
         self.pool.request.side_effect = lambda *a, **kw: response(b'  Scala\nval x = 1  ', headers={'Content-Type': 'text/plain'})
@@ -437,15 +389,7 @@ class WebsiteExtractionTests(SimpleTestCase):
 
 
 class ExtractionPersistenceTests(TestCase):
-    """Regression scenarios for Extraction Persistence Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated ExtractionPersistenceTests fixtures for repeatable regression
-        checks.
-        """
         root = Path(settings.BASE_DIR) / 'media'
         root.mkdir(exist_ok=True)
         self.temporary = TemporaryDirectory(prefix='phase8-tests-', dir=root)
@@ -455,7 +399,6 @@ class ExtractionPersistenceTests(TestCase):
         self.addCleanup(override.disable)
 
     def test_stored_source_extraction_does_not_change_status_or_create_chunks(self):
-        """Verify stored source extraction does not change status or create chunks."""
         source = KnowledgeSource(title='Real stored PDF', source_type='PDF', original_filename='lecture.pdf')
         source.file.save('lecture.pdf', ContentFile(pdf_bytes(['Scala lecture'])), save=False)
         source.save()
@@ -472,7 +415,6 @@ class ExtractionPersistenceTests(TestCase):
         self.assertEqual(DocumentChunk.objects.count(), 0)
 
     def test_failure_does_not_change_source_or_persist_partial_output(self):
-        """Verify failure does not change source or persist partial output."""
         source = KnowledgeSource(title='Broken PDF', source_type='PDF')
         source.file.save('broken.pdf', ContentFile(b'corrupt PDF'), save=False)
         source.save()

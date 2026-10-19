@@ -2,6 +2,9 @@
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
+/** Restore focus on unmount and block Escape while busy.
+ * suspended closes without unmounting, preserving File inputs during session checks.
+ */
 export default function Dialog({ title, children, onClose, busy = false, className = '', suspended = false }) {
   const dialog = useRef(null);
   const titleId = useId();

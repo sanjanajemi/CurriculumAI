@@ -26,20 +26,12 @@ class StrictInputSerializer(serializers.Serializer):
 
 
 class CreateConversationSerializer(StrictInputSerializer):
-    """Explicit API field contract for Create Conversation.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Require an empty payload; ownership and encrypted title are server-selected."""
     pass
 
 
 class RenameConversationSerializer(StrictInputSerializer):
-    """Explicit API field contract for Rename Conversation.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Accept only a bounded, nonblank replacement title."""
     title = serializers.CharField(max_length=TITLE_LIMIT, trim_whitespace=False)
 
     def validate_title(self, value):
@@ -50,11 +42,7 @@ class RenameConversationSerializer(StrictInputSerializer):
 
 
 class StudentMessageSerializer(StrictInputSerializer):
-    """Explicit API field contract for Student Message.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Accept bounded student text while preserving programming whitespace."""
     content = serializers.CharField(max_length=MESSAGE_LIMIT, trim_whitespace=False)
 
     def validate_content(self, value):
@@ -67,11 +55,7 @@ class StudentMessageSerializer(StrictInputSerializer):
 
 
 class DeleteConversationSerializer(StrictInputSerializer):
-    """Explicit API field contract for Delete Conversation.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Require explicit confirmation for owned-history deletion."""
     confirm = serializers.BooleanField()
 
     def validate_confirm(self, value):
@@ -82,17 +66,10 @@ class DeleteConversationSerializer(StrictInputSerializer):
 
 
 class ConversationSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Conversation.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Decrypt an already authorised title without exposing stored ciphertext."""
     title = serializers.SerializerMethodField()
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = Conversation
         fields = ('id', 'title', 'created_at', 'updated_at')
         read_only_fields = fields
@@ -105,18 +82,11 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 
 class CitationSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Citation.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Expose historical snapshots and whether the live source link still exists."""
     source_available = serializers.SerializerMethodField()
     source_availability_message = serializers.SerializerMethodField()
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = Citation
         fields = ('id', 'position', 'source_identifier_snapshot', 'source_title_snapshot',
                   'source_type_snapshot', 'source_url_snapshot', 'original_filename_snapshot',
@@ -138,18 +108,11 @@ class CitationSerializer(serializers.ModelSerializer):
 
 
 class MessageSerializer(serializers.ModelSerializer):
-    """Explicit API field contract for Message.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Decrypt an authorised message and include its citation snapshots."""
     content = serializers.SerializerMethodField()
     citations = CitationSerializer(many=True, read_only=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = Message
         fields = ('id', 'sequence', 'role', 'content', 'tier', 'fallback_reason', 'created_at', 'citations')
         read_only_fields = fields

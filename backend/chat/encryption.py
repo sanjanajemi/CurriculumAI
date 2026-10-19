@@ -1,7 +1,8 @@
-"""Fernet authenticated encryption with owner/record/field identity inside the
-authenticated payload.
+"""Backend-only Fernet encryption for stored chat titles and messages.
 
-Belongs to chat.
+Authenticated payloads include owner/record/field identity to reject copied
+ciphertext. Authorised backend processing decrypts plaintext in memory; this is
+encryption at rest, not end-to-end encryption.
 """
 import json
 
@@ -24,25 +25,11 @@ def _cipher():
 
 
 def encrypt_text(text, *, context):
-    """Encode version, record context and plaintext inside one authenticated Fernet payload
-    before database storage.
+    """Return Fernet ciphertext containing text and its owner/record/field context.
 
-    Args:
-        text: UTF-8-compatible plaintext; never log it.
-        context: Expected owner/record/field identity included in the encrypted
-        payload.
-
-    Returns:
-        Authenticated Fernet ciphertext bytes suitable for BinaryField storage.
-
-    Raises:
-        ChatEncryptionError: Invalid key, context or text; raw sensitive details are
-        hidden.
-
-    Database:
-        None. Calling services enforce ownership and persist only the returned
-        bytes.
-    """
+    context binds the payload to the intended record, rejecting ciphertext copied
+    elsewhere. Invalid input/key raises ChatEncryptionError without sensitive
+    values. The caller enforces ownership and stores the returned bytes."""
     if not isinstance(text, str) or not isinstance(context, str) or not context:
         raise ChatEncryptionError
     try:
@@ -56,25 +43,11 @@ def encrypt_text(text, *, context):
 
 
 def decrypt_text(ciphertext, *, context):
-    """Authenticate/decrypt bytes, verify payload version and record context, and return
-    plaintext only after every check passes.
+    """Return plaintext only after Fernet and record-context verification.
 
-    Args:
-        ciphertext: Stored bytes, bytearray or PostgreSQL memoryview.
-        context: The identity recomputed from the authorized target record.
-
-    Returns:
-        Plaintext for temporary backend use after authentication/context checks.
-
-    Raises:
-        ChatEncryptionError: Tampering, wrong key, malformed payload or context
-        mismatch.
-
-    Security:
-        Fernet authenticity alone cannot establish user authorization; owner-scoped
-        selectors must run first. The context check rejects copied-record
-        ciphertext.
-    """
+    Accept PostgreSQL memoryview or byte buffers. A wrong key, tampering or context
+    mismatch raises ChatEncryptionError. Ownership must be checked by the caller;
+    encryption authenticity is not an access-control decision."""
     try:
         # PostgreSQL BinaryField can return memoryview, including in direct SQL checks.
         if not isinstance(ciphertext, (bytes, bytearray, memoryview)):

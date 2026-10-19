@@ -8,6 +8,9 @@ export default function useForm() {
   const [error, setError] = useState(null);
   const [fields, setFields] = useState({});
 
+  /** Run one validated mutation; map failures to safe form/field feedback.
+   * The ref locks immediately, before React can render the disabled button.
+   */
   async function run(action, validation = {}) {
     if (lock.current) return;
     setError(null);

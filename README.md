@@ -1,93 +1,330 @@
 # CurriculumAI
 
-CurriculumAI is a two-tier question-answering application for Computer Programming
-students studying Scala. React provides guest/student chat and an administrator
-workspace. Django owns session authentication, encrypted history, source ingestion,
-pgvector retrieval, grounded answers and clearly labelled external fallback answers.
-See [PRODUCT.md](PRODUCT.md) for scope and [API documentation](backend/docs/OPENAPI.md)
-for endpoint contracts and session/CSRF usage.
+CurriculumAI is a two-tier Retrieval-Augmented Generation (RAG) question-answering system designed for undergraduate Computer Programming students studying Scala.
 
-## Local Docker stack
+The system retrieves evidence from approved course materials and generates course-grounded answers with traceable citations. When the available course evidence cannot support the complete question, CurriculumAI attempts a clearly labelled external AI answer.
 
-Install Docker Desktop with Linux containers and Compose v2. From the repository
-root, copy `.env.example` to `.env` **only if `.env` does not already exist**.
-Fill its backend-only secrets locally. Never commit `.env` or copy it into the frontend.
-Use `DJANGO_DEBUG=True`, `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1`, the supplied
-local CORS/CSRF origins and HTTP cookie defaults. Configure:
+The application combines a React/Vite frontend, Django REST Framework backend, PostgreSQL with pgvector, and OpenAI models for embeddings and answer generation.
 
-```env
-PASSWORD_RESET_CONFIRM_URL=http://localhost:5173/reset-password
-EMBEDDING_MODEL=text-embedding-3-small
+- [Product Specification](PRODUCT.md)
+- [API Documentation](backend/docs/OPENAPI.md)
+
+---
+
+## Key Features
+
+- Course-grounded Tier 1 answers with validated citations
+- Clearly labelled Tier 2 external AI fallback
+- Separate handling of insufficient evidence, retrieval failure and an empty corpus
+- Semantic retrieval using PostgreSQL and pgvector
+- Bounded multi-turn conversation context
+- Guest chat without permanent conversation storage
+- Encrypted conversation history for registered students
+- Email-based registration, login and password recovery
+- Student and administrator account-management interfaces
+- Administrator-only knowledge-source management
+- PDF, PPTX, DOCX and website ingestion
+- Maximum raw file upload size of 200 MB
+- SHA-256 duplicate-file protection
+- Sequential background ingestion
+- Source deletion with a two-minute undo period
+- Historical citation snapshots preserved after source deletion
+- Privacy-preserving aggregate source-usage statistics
+- Session authentication, CSRF protection and server-side permissions
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, React Router, React Markdown |
+| Interface | Framer Motion, Lucide React |
+| Backend | Python 3.13, Django, Django REST Framework |
+| Database | PostgreSQL 17 with pgvector |
+| AI | OpenAI embeddings and answer generation |
+| Extraction | pypdf, python-pptx, python-docx, urllib3, Beautiful Soup |
+| Security | Django sessions, CSRF protection, password hashing, Fernet encryption |
+| API Documentation | drf-spectacular, Swagger UI |
+| Testing | Django tests, Node.js tests, Playwright, axe |
+| Local Deployment | Docker, Docker Compose |
+
+Backend dependencies are defined in `backend/requirements.txt`.
+
+Frontend dependencies are defined in `frontend/package.json` and `frontend/package-lock.json`.
+
+---
+
+## Project Structure
+
+```text
+CurriculumAI/
+├── backend/
+│   ├── accounts/       # Authentication and account management
+│   ├── chat/           # Conversations, encryption and citations
+│   ├── knowledge/      # Sources, uploads, extraction and ingestion
+│   ├── qa/             # Retrieval, routing and answer generation
+│   ├── config/         # Django settings and shared API infrastructure
+│   ├── docs/           # API documentation
+│   ├── manage.py
+│   └── requirements.txt
+├── frontend/
+│   ├── src/            # React application
+│   ├── public/
+│   ├── tests/          # Unit and browser tests
+│   ├── Dockerfile
+│   ├── package.json
+│   └── package-lock.json
+├── docker/
+│   └── postgres/
+├── .env.example
+├── .dockerignore
+├── Dockerfile
+├── compose.yaml
+├── PRODUCT.md
+└── README.md
 ```
 
-Keep your existing Django/Fernet keys stable. Set `OPENAI_API_KEY` and
-`OPENAI_CHAT_MODEL` only in the backend environment for real AI calls. Quote `.env`
-values containing `$` with single quotes so Compose does not interpolate them.
-Do not publish expanded Compose configuration or container environment output.
+Django migration files are retained as version-controlled database schema history.
+
+---
+
+## How Question Answering Works
+
+When a student submits a question:
+
+1. The backend receives the current question and bounded conversation context.
+2. A query embedding is generated.
+3. PostgreSQL/pgvector retrieves relevant chunks from successfully indexed course sources.
+4. A Tier 1 model call assesses whether the retrieved evidence supports every substantive part of the question.
+5. When evidence is sufficient, a course-grounded answer is generated.
+6. The backend validates the structured response and citations before returning or storing the answer.
+7. When course evidence is insufficient, CurriculumAI uses the clearly labelled Tier 2 external fallback.
+
+The current retrieval configuration uses:
+
+- Embedding model: `text-embedding-3-small`
+- Vector dimensions: `1536`
+- Retrieval: exact cosine ranking
+- Default `top_k`: `5`
+- Routing rule: `semantic-whole-question-v1`
+
+`ROUTING_MIN_SIMILARITY` is retained for diagnostic purposes. It does not independently determine whether a question is answerable from course material.
+
+### Tier 1: Course-Grounded Answer
+
+Tier 1 may use only the retrieved course evidence.
+
+The evidence must support every substantive part of the current question.
+
+Citation validation checks that:
+
+- citation markers refer to evidence supplied to the model;
+- inline markers and structured citation entries agree;
+- duplicate structured citation markers are rejected;
+- quoted citation text is an exact contiguous substring of the evidence;
+- citation metadata resolves to the corresponding source and chunk.
+
+### Tier 2: External AI Answer
+
+Tier 2 may use general model knowledge and does not present course citations.
+
+Fallback reasons remain distinct:
+
+| Reason | Meaning |
+|---|---|
+| `INSUFFICIENT_EVIDENCE` | Retrieval succeeded, but the course material did not support the complete question |
+| `RETRIEVAL_FAILURE` | Course retrieval was technically unavailable |
+| `EMPTY_CORPUS` | No usable indexed course material was available |
+
+If external generation also fails, the backend returns a safe error rather than fabricating an answer.
+
+---
+
+## Knowledge Source Ingestion
+
+Administrators can upload:
+
+- PDF
+- PPTX
+- DOCX
+- Website URLs
+
+The raw file upload limit is:
+
+```text
+200 MB = 209715200 bytes
+```
+
+The limit is inclusive. Independent archive and parser security limits still apply.
+
+The backend ingestion process performs:
+
+1. File validation
+2. File storage verification
+3. Text extraction
+4. Cleaning
+5. Chunking
+6. Metadata attachment
+7. Embedding generation
+8. Vector verification/indexing
+9. Final verification
+
+Supported source statuses include:
+
+- `QUEUED`
+- `PROCESSING`
+- `INDEXED`
+- `FAILED`
+- `PENDING_DELETION`
+
+Only successfully indexed sources with usable vectors participate in retrieval.
+
+Ingestion continues independently after the file has been transferred to the backend.
+
+Uploaded files are private and have no public media-serving route.
+
+---
+
+## Duplicate-File Protection
+
+CurriculumAI calculates a streamed SHA-256 identity for supported uploaded files.
+
+- Identical file contents are rejected even when the filename is different.
+- Files with the same filename but different contents are allowed.
+- Frontend hashing provides early duplicate-selection feedback.
+- Backend validation and database constraints remain authoritative.
+- Website sources are outside the binary-file duplicate rule.
+
+---
+
+## Accounts, Privacy and Encryption
+
+CurriculumAI uses email-only Django session authentication.
+
+Guest conversation history remains in browser memory and is not permanently stored.
+
+Registered-student message content is encrypted before database storage using Fernet authenticated encryption.
+
+Students can access only their own conversations.
+
+Application administrators cannot inspect student conversation plaintext through administrator APIs.
+
+Account-management functionality includes:
+
+- email changes using current-password confirmation and verification of the new mailbox;
+- authenticated password changes using the current password;
+- email-based forgotten-password recovery;
+- student account deletion with a two-minute undo period.
+
+Password-reset credentials are submitted to the API in protected request bodies rather than API query strings.
+
+---
+
+## Source Deletion
+
+Requesting source deletion immediately removes the source from future retrieval and begins a two-minute undo period.
+
+After the undo period expires, the deletion worker removes:
+
+- the source;
+- uploaded file;
+- chunks;
+- embeddings.
+
+Historical citation snapshots remain so previously generated answers can continue to show source information.
+
+Administrator source-usage statistics expose aggregate usage information without exposing student conversation content.
+
+---
+
+## Running with Docker
+
+### Prerequisites
+
+Install:
+
+- Docker Desktop or compatible Docker Engine
+- Docker Compose v2
+- Git
+
+### Clone the Project
 
 ```powershell
-Set-Location C:\My_All_Projects\CurriculumAI
+git clone https://github.com/sanjanajemi/CurriculumAI.git
+Set-Location CurriculumAI
+```
+
+### Create Local Configuration
+
+If `.env` does not already exist:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the required local values.
+
+Never commit `.env`.
+
+Important backend configuration includes:
+
+- `DJANGO_SECRET_KEY`
+- `CHAT_ENCRYPTION_KEY`
+- database configuration
+- `OPENAI_API_KEY`
+- `OPENAI_CHAT_MODEL`
+- `EMBEDDING_MODEL`
+
+Do not place backend secrets in frontend `VITE_*` variables.
+
+### Build and Start
+
+```powershell
 docker compose config --quiet
 docker compose build
 docker compose up -d
 docker compose ps -a
 ```
 
-- Application: <http://localhost:5173>
-- Django API: <http://127.0.0.1:8000/api/schema/>
+Expected services include:
+
+| Service | Purpose |
+|---|---|
+| `db` | PostgreSQL with pgvector |
+| `migrate` | Applies Django migrations |
+| `backend` | Django REST API |
+| `frontend` | React frontend |
+| `ingestion-worker` | Sequential source ingestion |
+| `deletion-worker` | Pending source/account deletion |
+
+### Application URLs
+
+- Frontend: <http://localhost:5173>
+- API schema: <http://127.0.0.1:8000/api/schema/>
 - Swagger UI: <http://127.0.0.1:8000/api/docs/>
 
-Expected services: `db` healthy, `migrate` Exited (0), `backend`, `ingestion-worker`,
-`deletion-worker` running, and `frontend` healthy. Django/workers wait for database
-health and successful migrations. The frontend health check also checks its API
-proxy. Startup may briefly show session-check feedback while Django starts.
-
-CurriculumAI's administrator workspace is the React `/admin` page. Django's
-separate backend `/admin/` portal is disabled; `createsuperuser` remains available.
-Password-reset emails use browser-only URL fragments. React removes the proof
-from the address bar, then sends it in JSON bodies to POST
-`/api/auth/password-reset/validate/` and `/api/auth/password-reset/confirm/`.
-Previously issued query links remain readable, but new links and API requests
-keep reset credentials out of HTTP URLs and normal access logs.
-
-The frontend image uses `npm ci`, builds the React app and runs Vite preview as a
-non-root user. This is a simple **local academic setup**, not a production web
-server deployment. Ports 5173/8000 bind to loopback; PostgreSQL has no host port.
-No host `node_modules` or backend secrets are copied into the frontend image.
-
-Browser JavaScript uses same-origin `/api/`. The frontend server proxies those
-requests to Django over Docker's internal network. `http://backend:8000` is only
-a server-side transport destination, never a browser API URL. The proxy preserves
-the public Host header so Django's existing allowlist remains authoritative.
-Using the proxy avoids mixing localhost/127.0.0.1 cookies or exposing a
-Docker-internal hostname to the browser. When using Swagger directly, sign in on
-that same backend hostname; its cookies may differ from the localhost application.
-
-The initializer enables pgvector on the **first initialization of a new database
-volume**. The local database owner is the configured `DB_USER`; production should
-separate administrative and least-privilege application roles. Do not scale the
-ingestion worker: one database-owned queue processes sources sequentially.
+### Create an Administrator
 
 ```powershell
 docker compose exec backend python manage.py createsuperuser
-docker compose exec backend python manage.py check
-docker compose exec backend python manage.py makemigrations --check --dry-run
-docker compose restart
-docker compose stop
-docker compose up -d
 ```
 
-Named volumes `curriculumai_postgres_data` and `curriculumai_private_media` preserve
-records and uploaded files across restarts/recreation. Host PostgreSQL data and
-`backend/media/` are separate and are not imported. Never remove volumes to fix
-credentials or migrations. Changing `.env` credentials does not change an
-already initialized PostgreSQL role. Rebuild images after application/dependency
-changes; use `docker compose up -d --build` to recreate changed services.
+Sign in through the CurriculumAI frontend and open:
 
-## Frontend development
+```text
+http://localhost:5173/admin
+```
 
-Use Node.js 20.19+, 22.13+, or 24+ and the committed package lock. Stop the Docker
-frontend before using the same port locally; leave the backend/workers running:
+The built-in Django `/admin/` web interface is disabled. `createsuperuser` remains available for creating application administrator accounts.
+
+---
+
+## Development
+
+### Frontend
+
+Stop the Docker frontend before running Vite locally:
 
 ```powershell
 docker compose stop frontend
@@ -96,177 +333,166 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. Vite forwards `/api/` to `http://localhost:8000`.
-Only copy `frontend/.env.example` to `frontend/.env` when an override is needed.
-`DEV_API_TARGET` is server-only. `VITE_API_BASE_URL` is public browser configuration;
-leave it blank for the proxy. Never put provider keys, passwords or encryption keys
-in `VITE_` variables. Source edits use Vite's normal hot reload without Docker rebuilds.
-Stop the development server before restarting the Docker frontend:
+Open:
+
+```text
+http://localhost:5173
+```
+
+To restore the Docker frontend:
 
 ```powershell
 Set-Location ..
 docker compose up -d frontend
 ```
 
-React uses Django session cookies and fetches fresh CSRF before every mutation,
-including after login/registration rotates CSRF. No mutation is implicitly retried.
-Denied protected requests recheck identity; an unverified session hides private
-workspaces. A render/module failure has a safe reload screen separate from ordinary
-API errors. Conversations, passwords, verification codes and reset tokens are never
-saved to localStorage/sessionStorage; only a nonsensitive startup flag is stored.
+### Django Checks
 
-Guest chat lives in page memory and is lost on reload. Student history is encrypted
-by Django and can be reopened from the sidebar. Reset links accept `uid`/`token`,
-remove them from the address bar and keep them only in memory; after refresh reopen
-the email link. Registration progress is also ephemeral; restart verification after
-reload. The backend browser-bound grant remains the account-creation authority.
-
-Administrators use `/admin`, `/admin/sources`, `/admin/users` and `/admin/account`.
-Files are submitted individually; keep the tab open until transfer finishes.
-Ingestion continues independently. Retry restarts a failed source. Delete excludes
-it from new retrieval immediately and provides a server-timed two-minute undo window.
-Historical citation snapshots survive source removal. Admin usage data is aggregate;
-student conversations cannot be inspected through administrator APIs.
-
-## Backend without Docker
-
-Use Python 3.13, PostgreSQL 17 and a matching pgvector **server extension**. The
-Python pgvector package alone does not install the server extension. Do not recreate
-an existing database, role, `.env` or virtual environment.
-
-```powershell
-Set-Location C:\My_All_Projects\CurriculumAI
-if (-not (Test-Path .venv\Scripts\python.exe)) { py -3.13 -m venv .venv }
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-Configure `.env` locally. Environment variables override that file. For a **new
-installation only**, connect as a database administrator and provision:
-
-```sql
-CREATE ROLE curriculumai_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-\password curriculumai_user
-CREATE DATABASE curriculumai OWNER curriculumai_user;
-\connect curriculumai
-CREATE EXTENSION IF NOT EXISTS vector;
-```
-
-`\password` prompts securely; never paste passwords into SQL or command arguments.
-Use separate terminals for the web process and both workers:
-
-```powershell
-Set-Location backend
-..\.venv\Scripts\python.exe manage.py migrate
-..\.venv\Scripts\python.exe manage.py check
-..\.venv\Scripts\python.exe manage.py runserver localhost:8000
-# Separate terminals in backend:
-..\.venv\Scripts\python.exe manage.py process_ingestion_queue --watch
-..\.venv\Scripts\python.exe manage.py process_pending_deletions --watch
-```
-
-Only INDEXED sources with usable 1536-dimensional vectors participate in retrieval.
-Exact cosine search ranks the normal top-five candidates. One constrained Tier-1
-call assesses whether every substantive part of the question is course-supported
-and generates an answer when sufficient. A valid `supported=false` response uses
-the existing labelled Tier-2 fallback. `ROUTING_MIN_SIMILARITY` is retained as legacy
-diagnostic metadata; it no longer filters candidates or proves answerability.
-Chunking and retrieval settings remain centrally configured. Uploaded media
-is private and has no public serving route. Account creation/setup does not require
-real OpenAI calls; live answer generation and embeddings do.
-
-## Verification
-
-```powershell
-Set-Location frontend
-npm test
-npm run lint
-npm run build
-npm run test:e2e
-npm run test:integration
-```
-
-Browser tests intercept application APIs using synthetic fixtures and mock AI-dependent
-answers. They cover roles, auth/reset, conversation/citation flows, admin operations,
-pagination/races, malformed responses, render recovery, responsive widths and axe
-accessibility. Windows uses installed Edge; elsewhere install Playwright Chromium
-with `npx playwright install chromium`. Live integration tests work with either the
-Docker build or Vite development server; they perform anonymous reads and rejected
-empty login validation only. They do not send email, create accounts or call AI.
-
-Run backend tests on a **dedicated PostgreSQL instance**, never application tables.
-Provision a test-only login/base database and `test_curriculumai_test_base`, enabling
-vector in the test database. In a separate PowerShell 7 test terminal:
-
-```powershell
-Set-Location backend
-$env:DB_HOST='127.0.0.1'
-$env:DB_PORT='55437' # Example dedicated test-instance port; provision it first.
-$env:DB_NAME='curriculumai_test_base'
-$env:DB_USER='curriculumai_test_user'
-$env:DB_PASSWORD=Read-Host 'Test database password' -MaskInput
-..\.venv\Scripts\python.exe manage.py test --keepdb --noinput
-```
-
-`--keepdb` uses the preprovisioned test database without needing application-role
-creation privileges. Close the terminal afterwards to clear its connection overrides.
-The legacy `verify_models.py` wrapper requires an already migrated, separately isolated,
-empty database; prefer ordinary Django discovery. Never run it on application data.
-
-Administrator **My Account** is a read-only overview at `/admin/account`.
-Email changes use `/admin/account/change-email`: confirm the current password,
-then verify a code sent only to the replacement mailbox. Codes expire after ten
-minutes, allow five incorrect attempts and have a sixty-second resend cooldown;
-the browser-bound password proof expires after twenty minutes. No old-mailbox or
-SMS proof is required. `/admin/account/change-password` uses the current password
-and Django password policy without an email code. Both flows keep the same account
-and preserve the current session. A real administrator password change records
-`password_changed_at`; older unknown dates stay unavailable. Forgot Password
-remains separate. Backend phone support is retained but absent from this UI.
-
-System and migration consistency checks are non-destructive:
+Run:
 
 ```powershell
 docker compose exec backend python manage.py check
 docker compose exec backend python manage.py makemigrations --check --dry-run
 ```
 
-## Security and operational notes
+These commands provide system and migration consistency checks without creating new migrations.
 
-Registered users open **My Account** from the chat sidebar (`/account`). Its
-centred, read-only overview shows the current email and the last genuine password
-change (unknown history stays unavailable). `/account/change-email` requires the
-current password followed by a six-digit code sent only to the **new** mailbox:
-ten-minute code expiry, five incorrect attempts and a sixty-second resend cooldown.
-The twenty-minute password proof stays in the server session. `/account/change-password`
-uses the current password and Django policy without email verification. The current
-browser stays signed in; other sessions are invalidated. Forgot Password remains
-email-based. The old password-code request route returns 410 and sends no mail;
-legacy password-only email PATCH requests are rejected to prevent bypass. No account
-or conversation is recreated by changing credentials.
+---
 
-Account deletion is scheduled, rather than immediate: explicit confirmation and
-the current password start a two-minute undo window. `GET /api/auth/account/` returns
-the server deadline; `POST /api/auth/account/undo-delete/` cancels it only before
-expiry. The existing `process_pending_deletions --watch` worker now also removes
-expired non-admin accounts and their owned chat history. Keep that worker supervised;
-without it, permanent cleanup is delayed (the undo deadline still expires). Pending
-deletion survives restarts and refreshes; email/password mutations are paused until
-undo. No administrator can use these student account endpoints.
+## Testing
 
-Back up the PostgreSQL/media volumes and `CHAT_ENCRYPTION_KEY` separately with
-appropriate access controls. Losing the stable Fernet key makes encrypted history
-unreadable. Never replace it during ordinary deployment or expose it to React.
+### Frontend
 
-Console email is development-only and includes verification/reset credentials.
-Use real SMTP for deployment, protect mail/access logs, redact token query strings,
-and keep reset pages free of third-party resources. Swagger Try it out performs real
-operations and may consume AI credit; examples use synthetic values only.
+From `frontend`:
 
-Production needs HTTPS, explicit `DJANGO_ALLOWED_HOSTS`, approved CORS/CSRF origins,
-secure cookies, `SECURE_SSL_REDIRECT=True`, supervised workers and a real frontend/
-backend server/static-file deployment. Do not enable wildcard CORS. Trust proxy HTTPS
-headers only when the proxy strips client copies and direct backend access is blocked.
-Use `manage.py check --deploy` with the actual production settings. Login throttling
-must use a shared cache across multiple web processes; local memory cache is for
-development. Back up database/media and verify restore procedures before deployment.
+```powershell
+npm ci
+npm test
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+Browser tests use synthetic application APIs and mocked AI responses.
+
+### Backend
+
+Backend tests should use a dedicated PostgreSQL test environment rather than the application database.
+
+Run the standard Django test suite using the configured isolated test database:
+
+```powershell
+python manage.py test
+```
+
+The automated test suite covers areas including:
+
+- authentication and authorization;
+- CSRF protection;
+- registration and password recovery;
+- account management;
+- encrypted conversation storage;
+- conversation ownership;
+- upload validation;
+- duplicate-file detection;
+- website SSRF protection;
+- ingestion;
+- retrieval;
+- hybrid RAG routing;
+- citation validation;
+- source deletion and undo;
+- administrator privacy boundaries.
+
+Provider-dependent automated tests use mocks rather than live OpenAI calls.
+
+---
+
+## API Documentation
+
+Detailed REST API documentation is available in:
+
+- [backend/docs/OPENAPI.md](backend/docs/OPENAPI.md)
+
+When the backend is running:
+
+- Swagger UI: <http://127.0.0.1:8000/api/docs/>
+- OpenAPI schema: <http://127.0.0.1:8000/api/schema/>
+
+Authentication uses Django session cookies rather than JWT.
+
+---
+
+## Security and Deployment Scope
+
+Implemented controls include:
+
+- Django password hashing
+- Email-only identity
+- Session authentication
+- CSRF protection
+- Owner-only conversation access
+- Administrator/student permission separation
+- Encrypted registered-user message content
+- Private uploaded-file storage
+- Streamed upload-size enforcement
+- SHA-256 file identity hashing
+- File-signature and Office-package validation
+- Website SSRF and redirect protection
+- Restricted Markdown rendering
+- Safe API error responses
+- Backend validation of model output and citations
+- Disabled built-in Django administrator login
+
+The included Docker configuration is intended for local academic use.
+
+A public production deployment would require additional deployment-specific hardening, including:
+
+- HTTPS
+- Secure cookies
+- Production application/static servers
+- Shared cache-backed throttling
+- Supervised workers
+- Monitoring
+- Verified backups
+- Least-privilege database configuration
+
+Never commit `.env`, publish private credentials or expose encryption keys in frontend assets.
+
+---
+
+## Project Documentation
+
+- [PRODUCT.md](PRODUCT.md) — detailed product specification and behaviour
+- [backend/docs/OPENAPI.md](backend/docs/OPENAPI.md) — REST API contracts
+- Swagger UI — interactive API documentation while the backend is running
+
+---
+
+## Project Status
+
+CurriculumAI is an academic Final Year Project developed as part of the **BSc (Hons) Computer Science** programme at **De Montfort University**.
+
+The system is intended for research and controlled educational evaluation.
+
+The model identifiers, retrieval configuration and evaluation corpus should remain stable during formal system evaluation.
+
+---
+
+## Author
+
+**Sanjana Akter Jemi**  
+BSc (Hons) Computer Science  
+De Montfort University  
+Final Year Project, 2026–2027  
+
+GitHub: [sanjanajemi](https://github.com/sanjanajemi)
+
+---
+
+## Disclaimer
+
+CurriculumAI is an educational research prototype.
+
+AI-generated responses may contain errors. Grounding, citation validation and fallback labelling improve transparency but do not guarantee that every generated statement is correct.
+
+Students should verify important academic information against authoritative course materials and instructor guidance.

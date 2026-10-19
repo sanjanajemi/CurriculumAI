@@ -60,28 +60,16 @@ def _reason(decision):
 
 def generate_tier2(question, decision, *, provider=None, user=None, conversation_id=None,
                    context=None, expected_student_message_id=None) -> FallbackResult:
-    """Consume a Tier 2 routing decision; return a safe outcome, never an API error.
-    
-    Guests use no database. Authenticated students must have an owned, unanswered
-    question already stored by the chat service. Optional bounded conversational
-    context is separate from course evidence. No course content is sent to OpenAI.
+    """Generate a labelled external answer while preserving the validated fallback reason.
 
-    Args:
-        question: Current question, not a substituted conversation summary.
-        decision: Consistent Tier 2 route preserving the precise fallback reason.
-        provider: Optional generation adapter; tests inject a mock.
-        user, conversation_id: Optional authenticated owner persistence context.
-        context: Bounded recent reference turns; no course evidence is included.
-        expected_student_message_id: Optional retry anchor for the unanswered turn.
-    
-    Returns:
-        FallbackResult SUCCESS or a friendly FAILURE with no fabricated answer.
-    
-    Effects:
-        Uses general model knowledge with separate bounded conversational context.
-        Guests persist nothing. Student success appends one encrypted Tier 2 message
-        with the validated reason and no course Citation records.
-    """
+    provider is injectable; context contains bounded history, not a new retrieved
+    evidence array. History may contain earlier course-grounded answers. The model
+    must not reuse their citations or claim current course grounding.
+
+    Return FallbackResult with a safe failure or a citation-free answer. Guests
+    persist nothing; students must supply an owned, latest unanswered turn. Its
+    ID is rechecked after generation before appending one encrypted Tier 2 message.
+    Provider and database failures never expose raw errors or fabricate an answer."""
     reason = None
     try:
         reason = _reason(decision)

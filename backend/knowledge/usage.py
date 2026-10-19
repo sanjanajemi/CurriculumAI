@@ -10,25 +10,12 @@ from .models import KnowledgeSource
 
 
 def sources_with_usage(queryset=None):
-    """Annotate a source queryset in one query for trusted admin read views.
+    """Annotate a lazy source queryset with distinct user and conversation counts.
 
-    Count persisted Tier 1 assistant citations from registered student accounts,
-    including inactive accounts. Guests have no stored conversations. Staff and
-    superusers are excluded; role flags reflect the current account state.
-    Live citation foreign keys are authoritative, never identifier snapshots.
-
-    Returns:
-        A lazy source queryset annotated with distinct_user_count and
-        conversation_count.
-
-    Database:
-        One aggregate SELECT when evaluated; no writes and no per-source count
-        query.
-
-    Privacy:
-        Count only live-source Tier 1 assistant citations from registered students.
-        No user lists, chat content, decryption or activity timestamps are exposed.
-    """
+    Only persisted Tier 1 assistant citations from current non-admin owners count,
+    including inactive users. Guests have no stored history. Count live source
+    links, not snapshots, so deleted sources are never recreated for statistics.
+    One aggregate query on evaluation needs no decryption or per-source queries."""
     if queryset is None:
         # Aggregate queries discard Meta.ordering; keep list pagination stable.
         queryset = KnowledgeSource.objects.order_by(*KnowledgeSource._meta.ordering)

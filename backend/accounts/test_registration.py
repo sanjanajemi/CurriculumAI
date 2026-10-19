@@ -1,9 +1,4 @@
-"""Regression tests for the accounts backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Hashed registration challenges, cooldowns, attempt limits and verified session login."""
 
 import re
 from datetime import timedelta
@@ -34,16 +29,10 @@ from .registration import (
     }},
 )
 class RegistrationTests(TestCase):
-    """Regression scenarios for Registration Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     email = 'new.student@example.com'
     password = 'Vivid-Orbit!Quartz-47'
 
     def setUp(self):
-        """Prepare isolated RegistrationTests fixtures for repeatable regression checks."""
         cache.clear()
         self.client = APIClient(enforce_csrf_checks=True)
 
@@ -142,7 +131,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_code_is_hashed_only_and_expires_after_ten_minutes(self):
-        """Verify code is hashed only and expires after ten minutes."""
         now = timezone.now()
         with patch('accounts.registration.timezone.now', return_value=now):
             response = self.request_code()
@@ -160,7 +148,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_secure_random_generation_preserves_leading_zeroes(self):
-        """Verify secure random generation preserves leading zeroes."""
         with patch('accounts.registration.secrets.randbelow', return_value=42) as random_code:
             self.request_code()
         random_code.assert_called_once_with(1_000_000)
@@ -168,14 +155,12 @@ class RegistrationTests(TestCase):
         self.verify()
 
     def test_completion_without_verification_cannot_create_user(self):
-        """Verify completion without verification cannot create user."""
         self.assertEqual(self.complete().status_code, 400)
         self.request_code()
         self.assertEqual(self.complete().status_code, 400)
         self.assertFalse(get_user_model().objects.exists())
 
     def test_wrong_attempts_persist_and_fifth_attempt_invalidates_code(self):
-        """Verify wrong attempts persist and fifth attempt invalidates code."""
         self.request_code()
         code = self.delivered_code()
         wrong = '999999' if code != '999999' else '000000'
@@ -190,7 +175,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_correct_code_after_one_incorrect_attempt_still_verifies(self):
-        """Verify correct code after one incorrect attempt still verifies."""
         self.request_code()
         code = self.delivered_code()
         wrong = '999999' if code != '999999' else '000000'
@@ -202,7 +186,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(pending.code_hash, '')
 
     def test_expired_code_is_rejected_at_expiry_boundary(self):
-        """Verify expired code is rejected at expiry boundary."""
         self.request_code()
         expiry = PendingEmailVerification.objects.get(email=self.email).expires_at
         with patch('accounts.registration.timezone.now', return_value=expiry):
@@ -211,7 +194,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_resend_cooldown_then_new_code_replaces_old_code(self):
-        """Verify resend cooldown then new code replaces old code."""
         with patch('accounts.registration.secrets.randbelow', return_value=123456):
             self.request_code()
         pending = PendingEmailVerification.objects.get(email=self.email)
@@ -228,7 +210,6 @@ class RegistrationTests(TestCase):
         self.verify()
 
     def test_used_code_cannot_be_verified_twice(self):
-        """Verify used code cannot be verified twice."""
         self.request_code()
         code = self.delivered_code()
         self.verify()
@@ -238,7 +219,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_verification_rotates_session_and_other_browser_cannot_complete(self):
-        """Verify verification rotates session and other browser cannot complete."""
         self.request_code()
         session = self.client.session
         session['marker'] = 'before-verification'
@@ -255,7 +235,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(self.complete().status_code, 201)
 
     def test_completion_cannot_change_verified_email(self):
-        """Verify completion cannot change verified email."""
         self.request_code()
         self.verify()
         self.assertEqual(self.complete(email='someone.else@example.com').status_code, 400)
@@ -263,7 +242,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(self.complete().status_code, 201)
 
     def test_completion_grant_expires_ten_minutes_after_verification(self):
-        """Verify completion grant expires ten minutes after verification."""
         self.request_code()
         self.verify()
         pending = PendingEmailVerification.objects.get(email=self.email)
@@ -274,7 +252,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_resend_revokes_previous_verified_grant_in_another_session(self):
-        """Verify resend revokes previous verified grant in another session."""
         self.request_code()
         self.verify()
         pending = PendingEmailVerification.objects.get(email=self.email)
@@ -286,7 +263,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_password_confirmation_and_django_validators_allow_retry(self):
-        """Verify password confirmation and django validators allow retry."""
         self.request_code()
         self.verify()
         self.assertEqual(self.complete(password_confirm='different-password').status_code, 400)
@@ -299,7 +275,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(self.complete().status_code, 201)
 
     def test_already_registered_email_has_same_receipt_and_cooldown(self):
-        """Verify already registered email has same receipt and cooldown."""
         existing = get_user_model().objects.create_user('existing@example.com', self.password)
         original_hash = existing.password
         new_response = self.request_code()
@@ -313,9 +288,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_account_created_elsewhere_between_verification_and_completion_is_preserved(self):
-        """Verify account created elsewhere between verification and completion is
-        preserved.
-        """
         self.request_code()
         self.verify()
         existing = get_user_model().objects.create_user(self.email, 'original-password')
@@ -326,7 +298,6 @@ class RegistrationTests(TestCase):
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_email_delivery_failure_rolls_back_and_returns_safe_retryable_error(self):
-        """Verify email delivery failure rolls back and returns safe retryable error."""
         with patch('accounts.registration.send_mail', side_effect=RuntimeError('provider-secret')):
             response = self.post('request-code', {'email': self.email})
         self.assertEqual(response.status_code, 503)
@@ -336,7 +307,6 @@ class RegistrationTests(TestCase):
         self.request_code()
 
     def test_failed_resend_preserves_previous_usable_code(self):
-        """Verify failed resend preserves previous usable code."""
         self.request_code()
         pending = PendingEmailVerification.objects.get(email=self.email)
         original_hash = pending.code_hash
@@ -349,7 +319,6 @@ class RegistrationTests(TestCase):
         self.verify()
 
     def test_registration_posts_require_csrf_and_reject_foreign_origin(self):
-        """Verify registration posts require csrf and reject foreign origin."""
         payloads = {
             'request-code': {'email': self.email},
             'verify-code': {'email': self.email, 'code': '123456'},
@@ -369,7 +338,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(get_user_model().objects.exists())
 
     def test_input_validation_and_post_only_contract(self):
-        """Verify input validation and post only contract."""
         for step in ('request-code', 'verify-code', 'complete'):
             self.assertEqual(self.client.get(f'/api/auth/register/{step}/').status_code, 405)
         self.assertEqual(self.post('request-code', {'email': 'invalid'}).status_code, 400)
@@ -380,7 +348,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(PendingEmailVerification.objects.exists())
 
     def test_ip_throttle_limits_requests_across_different_emails(self):
-        """Verify ip throttle limits requests across different emails."""
         for _ in range(10):
             # Invalid input consumes the same IP budget without sending email.
             self.assertEqual(self.post('request-code', {'email': 'invalid'}).status_code, 400)
@@ -390,7 +357,6 @@ class RegistrationTests(TestCase):
         self.assertFalse(PendingEmailVerification.objects.exists())
 
     def test_pending_email_normalization_and_database_case_uniqueness(self):
-        """Verify pending email normalization and database case uniqueness."""
         self.request_code(' New.Student@EXAMPLE.COM ')
         self.assertEqual(PendingEmailVerification.objects.get().email, self.email)
         now = timezone.now()

@@ -18,7 +18,7 @@ class Conversation(models.Model):
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations")
-    # Opaque bytes supplied by the Phase 6 encryption service; no plaintext default.
+    # Services encrypt before persistence; the model has no plaintext title default.
     title_ciphertext = models.BinaryField(editable=False)
     # Preserve explicit renames, including a manual title of "New chat".
     title_is_manual = models.BooleanField(default=False)
@@ -26,9 +26,6 @@ class Conversation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         ordering = ["-updated_at", "id"]
         indexes = [models.Index(fields=["owner", "-updated_at"], name="conversation_owner_idx")]
 
@@ -44,32 +41,14 @@ class Message(models.Model):
     Tier 2 turns require a known reason. Sequence is unique within a conversation.
     """
     class Role(models.TextChoices):
-        """Explicit role vocabulary shared by validation, persistence and service
-        decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         STUDENT = "STUDENT", "Student"
         ASSISTANT = "ASSISTANT", "Assistant"
 
     class Tier(models.TextChoices):
-        """Explicit tier vocabulary shared by validation, persistence and service
-        decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         TIER_1 = "TIER_1", "Course-grounded"
         TIER_2 = "TIER_2", "External AI"
 
     class FallbackReason(models.TextChoices):
-        """Explicit fallback reason vocabulary shared by validation, persistence and
-        service decisions.
-
-        Distinct values preserve the meaning of each lifecycle or response-origin
-        outcome.
-        """
         INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE", "Insufficient evidence"
         RETRIEVAL_FAILURE = "RETRIEVAL_FAILURE", "Retrieval unavailable"
         EMPTY_CORPUS = "EMPTY_CORPUS", "No indexed course material"
@@ -83,9 +62,6 @@ class Message(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         ordering = ["conversation_id", "sequence"]
         constraints = [
             models.UniqueConstraint(fields=["conversation", "sequence"], name="message_sequence_unique"),
@@ -130,8 +106,5 @@ class Citation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         ordering = ["message_id", "position"]
         constraints = [models.UniqueConstraint(fields=["message", "position"], name="citation_position_unique")]

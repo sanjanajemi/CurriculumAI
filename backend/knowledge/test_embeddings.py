@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Mocked embedding transport, vector validation and stale-safe atomic persistence."""
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -42,11 +37,6 @@ def response(*items, model=EMBEDDING_MODEL_ID):
 
 @override_settings(OPENAI_API_KEY='unit-test-placeholder', EMBEDDING_MODEL=EMBEDDING_MODEL_ID)
 class OpenAIEmbeddingProviderTests(SimpleTestCase):
-    """Regression scenarios for Open AIEmbedding Provider Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_missing_or_malformed_configuration_is_controlled(self):
         """Reject missing/non-string key/model settings before constructing an SDK client."""
         for key, model in (('', EMBEDDING_MODEL_ID), ('test-placeholder', ''),
@@ -59,9 +49,6 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
                 self.sdk.assert_not_called()
 
     def setUp(self):
-        """Prepare isolated OpenAIEmbeddingProviderTests fixtures for repeatable regression
-        checks.
-        """
         self.sdk_patch = patch('knowledge.embeddings.openai_provider.OpenAI')
         self.sdk = self.sdk_patch.start()
         self.addCleanup(self.sdk_patch.stop)
@@ -69,7 +56,6 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
         self.client.embeddings.create.return_value = response((0, vector()))
 
     def test_sdk_request_uses_environment_configuration_and_fixed_dimensions(self):
-        """Verify sdk request uses environment configuration and fixed dimensions."""
         result = OpenAIEmbeddingProvider().embed_batch(['val x = 1'])
         self.assertEqual(result, [vector()])
         self.sdk.assert_called_once_with(
@@ -82,13 +68,11 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
         self.sdk.return_value.__exit__.assert_called_once()
 
     def test_unordered_provider_response_restores_input_order(self):
-        """Verify unordered provider response restores input order."""
         self.client.embeddings.create.return_value = response((1, vector(0.5)), (0, vector(0.25)))
         self.assertEqual(OpenAIEmbeddingProvider().embed_batch(['First', 'Second']),
                          [vector(0.25), vector(0.5)])
 
     def test_missing_key_or_unsupported_model_is_rejected_before_sdk_call(self):
-        """Verify missing key or unsupported model is rejected before sdk call."""
         for key, model in (('', EMBEDDING_MODEL_ID), ('   ', EMBEDDING_MODEL_ID),
                            ('unit-test-placeholder', ''), ('unit-test-placeholder', 'text-embedding-3-large')):
             with self.subTest(model=model), override_settings(OPENAI_API_KEY=key, EMBEDDING_MODEL=model):
@@ -98,7 +82,6 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
         self.sdk.assert_not_called()
 
     def test_provider_exception_is_controlled_and_does_not_expose_credentials(self):
-        """Verify provider exception is controlled and does not expose credentials."""
         for failure in (TimeoutError('unit-test-placeholder'), RuntimeError('private request details')):
             self.client.embeddings.create.side_effect = failure
             with self.assertRaises(EmbeddingError) as caught:
@@ -109,14 +92,12 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
             self.assertTrue(caught.exception.__suppress_context__)
 
     def test_sdk_initialization_failure_is_controlled(self):
-        """Verify sdk initialization failure is controlled."""
         self.sdk.side_effect = RuntimeError('private configuration')
         with self.assertRaises(EmbeddingError) as caught:
             OpenAIEmbeddingProvider().embed_batch(['Text'])
         self.assertEqual(caught.exception.code, 'PROVIDER_FAILED')
 
     def test_malformed_response_indices_count_model_and_structure_rejected(self):
-        """Verify malformed response indices count model and structure rejected."""
         invalid = [response(), response((0, vector()), (0, vector())),
                    response((-1, vector())), response((1, vector())),
                    response((True, vector())), response(('0', vector())),
@@ -129,7 +110,6 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
                 self.assertEqual(caught.exception.code, 'INVALID_RESPONSE')
 
     def test_wrong_dimensions_and_nonfinite_or_nonnumeric_values_rejected(self):
-        """Verify wrong dimensions and nonfinite or nonnumeric values rejected."""
         invalid = [[], vector()[:-1], vector() + [1.0], None]
         invalid.extend([[value] + vector()[1:] for value in (float('nan'), float('inf'),
                         -float('inf'), 1e100, True, '0.25', None)])
@@ -140,7 +120,6 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
             self.assertEqual(caught.exception.code, 'INVALID_RESPONSE')
 
     def test_invalid_text_or_oversized_direct_batch_does_not_call_sdk(self):
-        """Verify invalid text or oversized direct batch does not call sdk."""
         for texts in ([], [''], ['  '], ['x' * (EMBEDDING_MAX_INPUT_BYTES + 1)],
                       ['Text'] * (EMBEDDING_BATCH_SIZE + 1)):
             with self.assertRaises(EmbeddingError):
@@ -149,13 +128,7 @@ class OpenAIEmbeddingProviderTests(SimpleTestCase):
 
 
 class EmbeddingBatchTests(SimpleTestCase):
-    """Regression scenarios for Embedding Batch Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_batches_preserve_input_order_and_text(self):
-        """Verify batches preserve input order and text."""
         texts = [f'val x{index} = {index}' for index in range(65)]
         fake = provider()
         vectors = embed_texts(texts, provider=fake)
@@ -165,7 +138,6 @@ class EmbeddingBatchTests(SimpleTestCase):
         self.assertEqual([text for batch in batches for text in batch], texts)
 
     def test_all_text_is_validated_before_first_provider_request(self):
-        """Verify all text is validated before first provider request."""
         fake = provider()
         for invalid in ('', ' \n', None, 12, '\ud800', 'λ' * 4096):
             with self.assertRaises(EmbeddingError) as caught:
@@ -174,14 +146,12 @@ class EmbeddingBatchTests(SimpleTestCase):
         fake.embed_batch.assert_not_called()
 
     def test_utf8_byte_limit_accepts_boundary_without_truncating_text(self):
-        """Verify utf8 byte limit accepts boundary without truncating text."""
         fake = provider()
         text = 'x' * EMBEDDING_MAX_INPUT_BYTES
         embed_texts([text], provider=fake)
         fake.embed_batch.assert_called_once_with([text])
 
     def test_empty_wrong_type_and_over_limit_requests_are_controlled(self):
-        """Verify empty wrong type and over limit requests are controlled."""
         fake = provider()
         for texts in ([], 'Text', ['Text'] * (EMBEDDING_MAX_CHUNKS_PER_CALL + 1)):
             with self.assertRaises(EmbeddingError):
@@ -189,7 +159,6 @@ class EmbeddingBatchTests(SimpleTestCase):
         fake.embed_batch.assert_not_called()
 
     def test_wrong_provider_model_is_rejected(self):
-        """Verify wrong provider model is rejected."""
         fake = provider()
         fake.model = 'different-model'
         with self.assertRaises(EmbeddingError) as caught:
@@ -198,7 +167,6 @@ class EmbeddingBatchTests(SimpleTestCase):
         fake.embed_batch.assert_not_called()
 
     def test_business_service_validates_provider_results_independently(self):
-        """Verify business service validates provider results independently."""
         fake = provider()
         for invalid in ([], [vector()[:-1]], [vector(), vector()], [None],
                         [[float('nan')] + vector()[1:]]):
@@ -209,7 +177,6 @@ class EmbeddingBatchTests(SimpleTestCase):
             self.assertEqual(caught.exception.code, 'INVALID_RESPONSE')
 
     def test_unexpected_provider_failure_does_not_expose_exception_details(self):
-        """Verify unexpected provider failure does not expose exception details."""
         fake = provider()
         fake.embed_batch.side_effect = RuntimeError('private key')
         with self.assertRaises(EmbeddingError) as caught:
@@ -219,16 +186,8 @@ class EmbeddingBatchTests(SimpleTestCase):
 
 
 class EmbeddingStorageTests(TestCase):
-    """Regression scenarios for Embedding Storage Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
         # Accidental adapter construction in these storage tests cannot use the network.
-        """Prepare isolated EmbeddingStorageTests fixtures for repeatable regression
-        checks.
-        """
         self.sdk_patch = patch('knowledge.embeddings.openai_provider.OpenAI',
                                side_effect=AssertionError('External calls forbidden in storage tests'))
         self.sdk_patch.start()
@@ -253,7 +212,6 @@ class EmbeddingStorageTests(TestCase):
             self.assertEqual(chunk.embedding_model, EMBEDDING_MODEL_ID)
 
     def test_pgvector_roundtrip_dimensions_type_and_extension(self):
-        """Verify pgvector roundtrip dimensions type and extension."""
         result = embed_source_chunks(self.source, provider=provider())
         self.assertEqual([chunk.pk for chunk in result], [chunk.pk for chunk in self.chunks])
         self.assert_vectors(0.25)
@@ -268,9 +226,6 @@ class EmbeddingStorageTests(TestCase):
             self.assertIsNotNone(cursor.fetchone())
 
     def test_reembedding_single_chunk_preserves_identity_text_metadata_and_other_chunk(self):
-        """Verify reembedding single chunk preserves identity text metadata and other
-        chunk.
-        """
         self.seed_vectors()
         before = DocumentChunk.objects.values().get(pk=self.chunks[0].pk)
         result = embed_chunk(self.chunks[0], provider=provider(0.75))
@@ -283,7 +238,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertEqual(DocumentChunk.objects.count(), 2)
 
     def test_source_status_stage_timestamps_and_metadata_are_unchanged(self):
-        """Verify source status stage timestamps and metadata are unchanged."""
         before = KnowledgeSource.objects.values().get(pk=self.source.pk)
         embed_source_chunks(self.source, provider=provider())
         self.assertEqual(KnowledgeSource.objects.values().get(pk=self.source.pk), before)
@@ -291,7 +245,6 @@ class EmbeddingStorageTests(TestCase):
 
     @override_settings(OPENAI_API_KEY='unit-test-placeholder', EMBEDDING_MODEL=EMBEDDING_MODEL_ID)
     def test_default_openai_adapter_is_used_with_mocked_sdk_and_real_storage(self):
-        """Verify default openai adapter is used with mocked sdk and real storage."""
         with patch('knowledge.embeddings.openai_provider.OpenAI') as sdk:
             client = sdk.return_value.__enter__.return_value
             client.embeddings.create.return_value = response((0, vector()), (1, vector(0.5)))
@@ -307,7 +260,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertEqual(list(self.chunks[1].embedding), vector(0.5))
 
     def test_failed_provider_preserves_all_previous_vectors(self):
-        """Verify failed provider preserves all previous vectors."""
         self.seed_vectors()
         fake = provider()
         fake.embed_batch.side_effect = EmbeddingError('PROVIDER_FAILED')
@@ -316,7 +268,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_malformed_provider_vector_preserves_existing_embedding(self):
-        """Verify malformed provider vector preserves existing embedding."""
         self.seed_vectors()
         fake = provider()
         fake.embed_batch.side_effect = None
@@ -327,7 +278,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_later_batch_failure_performs_no_partial_writes(self):
-        """Verify later batch failure performs no partial writes."""
         DocumentChunk.objects.bulk_create([DocumentChunk(source=self.source, chunk_index=index, text='Scala')
                                           for index in range(2, 35)])
         self.seed_vectors()
@@ -339,7 +289,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_write_failure_rolls_back_vectors_already_written_in_transaction(self):
-        """Verify write failure rolls back vectors already written in transaction."""
         self.seed_vectors()
         original = DocumentChunk.objects.bulk_update
 
@@ -358,7 +307,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_text_changed_during_provider_call_cannot_receive_stale_vector(self):
-        """Verify text changed during provider call cannot receive stale vector."""
         self.seed_vectors()
         fake = provider()
 
@@ -376,7 +324,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_chunk_replacement_during_provider_call_is_detected(self):
-        """Verify chunk replacement during provider call is detected."""
         fake = provider()
 
         def replace_chunks(texts):
@@ -394,7 +341,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertTrue(all(chunk.embedding is None for chunk in self.source.chunks.all()))
 
     def test_new_chunk_added_during_provider_call_is_detected(self):
-        """Verify new chunk added during provider call is detected."""
         fake = provider()
 
         def add_chunk(texts):
@@ -411,7 +357,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertTrue(all(chunk.embedding is None for chunk in self.source.chunks.all()))
 
     def test_source_identity_changed_during_provider_call_is_detected(self):
-        """Verify source identity changed during provider call is detected."""
         fake = provider()
 
         def change_source(texts):
@@ -427,7 +372,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertEqual(caught.exception.code, 'STALE_CHUNKS')
 
     def test_missing_source_chunk_and_empty_source_do_not_call_provider(self):
-        """Verify missing source chunk and empty source do not call provider."""
         fake = provider()
         self.chunks[0].delete()
         with self.assertRaises(EmbeddingError):
@@ -445,7 +389,6 @@ class EmbeddingStorageTests(TestCase):
         fake.embed_batch.assert_not_called()
 
     def test_indexed_and_pending_deletion_sources_are_rejected_before_provider(self):
-        """Verify indexed and pending deletion sources are rejected before provider."""
         fake = provider()
         for status in ('INDEXED', 'PENDING_DELETION'):
             KnowledgeSource.objects.filter(pk=self.source.pk).update(status=status)
@@ -455,7 +398,6 @@ class EmbeddingStorageTests(TestCase):
         fake.embed_batch.assert_not_called()
 
     def test_deletion_state_changed_during_provider_call_preserves_vectors(self):
-        """Verify deletion state changed during provider call preserves vectors."""
         self.seed_vectors()
         fake = provider()
 
@@ -473,7 +415,6 @@ class EmbeddingStorageTests(TestCase):
         self.assert_vectors(0.5)
 
     def test_citation_link_survives_reembedding(self):
-        """Verify citation link survives reembedding."""
         user = get_user_model().objects.create_user('embedding-test@example.org')
         conversation = Conversation.objects.create(owner=user, title_ciphertext=b'opaque-title')
         message = Message.objects.create(conversation=conversation, sequence=0, role='ASSISTANT',
@@ -487,7 +428,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertEqual(citation.page_number_snapshot, 1)
 
     def test_database_rejects_wrong_vector_dimensions(self):
-        """Verify database rejects wrong vector dimensions."""
         with self.assertRaises(DatabaseError), transaction.atomic():
             DocumentChunk.objects.filter(pk=self.chunks[0].pk).update(
                 embedding=[0.25, 0.5], embedding_model=EMBEDDING_MODEL_ID)
@@ -495,7 +435,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertIsNone(self.chunks[0].embedding)
 
     def test_database_rejects_inconsistent_model_vector_pairs(self):
-        """Verify database rejects inconsistent model vector pairs."""
         for values, model in ((None, EMBEDDING_MODEL_ID), (vector(), ''), (vector(), 'wrong-model')):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 DocumentChunk.objects.filter(pk=self.chunks[0].pk).update(embedding=values, embedding_model=model)
@@ -503,7 +442,6 @@ class EmbeddingStorageTests(TestCase):
         self.assertIsNone(self.chunks[0].embedding)
 
     def test_source_deletion_cascades_to_vector_rows(self):
-        """Verify source deletion cascades to vector rows."""
         embed_source_chunks(self.source, provider=provider())
         chunk_ids = [chunk.pk for chunk in self.chunks]
         self.source.delete()

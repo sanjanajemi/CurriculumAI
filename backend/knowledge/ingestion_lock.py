@@ -16,11 +16,7 @@ _MESSAGES = {
 
 
 class QueueError(Exception):
-    """Controlled Queue Error boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe busy, lost-lock or database failure identified by a fixed code."""
     def __init__(self, code):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.

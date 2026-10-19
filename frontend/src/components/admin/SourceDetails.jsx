@@ -8,6 +8,7 @@ import { UndoDeletion } from './SourceTable';
 import { getSource } from '../../api/knowledge';
 import { adminError, sourceName, stageLabel, needsSourceRefresh, SOURCE_POLL_MS } from '../../utils/admin';
 
+/** Seed from the selected row, then refresh server state; revision invalidates reads after mutations. */
 export default function SourceDetails({ initial, onClose, onRetry, onDelete, onUndo, busyId, revision }) {
   const [source, setSource] = useState(initial); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);

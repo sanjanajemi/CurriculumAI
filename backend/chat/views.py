@@ -35,11 +35,7 @@ logger = logging.getLogger(__name__)
 
 
 class ChatUnavailable(APIException):
-    """Controlled Chat Unavailable boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Fixed 503 response for unavailable conversation storage or encryption."""
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_detail = 'Conversation history is temporarily unavailable. Please try again later.'
     default_code = 'chat_unavailable'
@@ -86,11 +82,7 @@ class ConversationView(APIView):
 
 @extend_schema_view(**CHAT_SCHEMAS['ConversationListView'])
 class ConversationListView(ConversationView):
-    """HTTP adapter for Conversation List.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """List owned conversations or create an encrypted empty conversation."""
     def get(self, request):
         """Paginate only this student's conversations and decrypt authorized titles for the
         response.
@@ -111,11 +103,7 @@ class ConversationListView(ConversationView):
 
 @extend_schema_view(**CHAT_SCHEMAS['ConversationDetailView'])
 class ConversationDetailView(ConversationView):
-    """HTTP adapter for Conversation Detail.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Read, rename or delete a conversation after checking ownership."""
     def get(self, request, conversation_id):
         """Return one owner-authorized conversation's safe details and decrypted title."""
         return Response(ConversationSerializer(self.owned_conversation(request, conversation_id)).data)
@@ -143,11 +131,7 @@ class ConversationDetailView(ConversationView):
 
 @extend_schema_view(**CHAT_SCHEMAS['ConversationMessagesView'])
 class ConversationMessagesView(ConversationView):
-    """HTTP adapter for Conversation Messages.
-
-    Validates the request and delegates business work to services; inherited
-    permission/authentication rules remain the access boundary.
-    """
+    """Read owned history or append a student turn without generating an answer."""
     def get(self, request, conversation_id):
         """Read ordered owner-authorized history with related citations prefetched to avoid
         per-message citation queries.

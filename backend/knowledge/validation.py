@@ -22,11 +22,7 @@ EXTENSION_TYPES = {'.pdf': KnowledgeSource.SourceType.PDF,
 
 
 class InvalidSourceInput(Exception):
-    """Controlled Invalid Source Input boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Field-specific source validation errors suitable for administrator responses."""
     def __init__(self, field, message):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.

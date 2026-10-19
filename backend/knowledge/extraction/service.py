@@ -12,21 +12,11 @@ from .web import extract_website
 
 
 def extract_source(source: KnowledgeSource) -> ExtractedContent:
-    """Dispatch by registered source type, open private storage through Django and return a
-    common contract with safe parser errors.
-    
-    Returns:
-        ExtractedContent carrying ordered raw segments and source-location metadata.
-    
-    Raises:
-        ExtractionError with fixed administrator-safe messages for parser/fetch
-        errors.
-    
-    Effects:
-        Reads private file storage or fetches a safe public website; no database
-        write.
-        It neither creates chunks nor changes source status.
-    """
+    """Return ExtractedContent with ordered raw segments and source locations.
+
+    Dispatch by registered type and read through Django storage or the bounded web
+    extractor. ExtractionError hides parser/storage/fetch details. Extraction
+    neither persists chunks nor changes source status; ingestion owns those steps."""
     extractors = {'PDF': extract_pdf, 'PPTX': extract_pptx, 'DOCX': extract_docx}
     if source.source_type not in (*extractors, 'WEBSITE'):
         raise ExtractionError('UNSUPPORTED_SOURCE')

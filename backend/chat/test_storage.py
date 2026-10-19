@@ -1,9 +1,4 @@
-"""Regression tests for the chat backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Record-bound Fernet encryption and owned conversation persistence regressions."""
 
 import uuid
 from datetime import timedelta
@@ -32,13 +27,7 @@ from .selectors import conversations_for_user
 
 @override_settings(CHAT_ENCRYPTION_KEY=Fernet.generate_key().decode('ascii'))
 class ChatEncryptionTests(SimpleTestCase):
-    """Regression scenarios for Chat Encryption Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_unicode_multiline_roundtrip_and_randomized_ciphertext(self):
-        """Verify unicode multiline roundtrip and randomized ciphertext."""
         text = 'Scala: val π = 3.14\nDansk: æøå — 😀'
         first = encrypt_text(text, context='test:one')
         second = encrypt_text(text, context='test:one')
@@ -47,7 +36,6 @@ class ChatEncryptionTests(SimpleTestCase):
         self.assertEqual(decrypt_text(memoryview(first), context='test:one'), text)
 
     def test_tampered_malformed_and_plaintext_bytes_fail_closed(self):
-        """Verify tampered malformed and plaintext bytes fail closed."""
         token = encrypt_text('Private course question', context='test:one')
         altered = bytearray(token)
         altered[len(altered) // 2] ^= 1
@@ -58,14 +46,12 @@ class ChatEncryptionTests(SimpleTestCase):
                 self.assertEqual(str(exc.exception), '')
 
     def test_wrong_record_context_is_rejected(self):
-        """Verify wrong record context is rejected."""
         token = encrypt_text('Same key does not authorize a different row', context='row:one:title')
         for context in ('row:two:title', 'row:one:message'):
             with self.assertRaises(ChatEncryptionError):
                 decrypt_text(token, context=context)
 
     def test_wrong_missing_or_invalid_key_never_returns_plaintext(self):
-        """Verify wrong missing or invalid key never returns plaintext."""
         token = encrypt_text('Original question', context='test')
         for key in (Fernet.generate_key().decode('ascii'), '', 'invalid-key', None):
             with self.subTest(valid=bool(key)), override_settings(CHAT_ENCRYPTION_KEY=key):
@@ -76,7 +62,6 @@ class ChatEncryptionTests(SimpleTestCase):
                         encrypt_text('No plaintext fallback', context='test')
 
     def test_unsupported_encrypted_payload_is_rejected(self):
-        """Verify unsupported encrypted payload is rejected."""
         cipher = Fernet(settings.CHAT_ENCRYPTION_KEY)
         for payload in (b'not-json', b'[]', b'{"version":2,"context":"test","text":"hello"}',
                         b'{"version":1,"context":"test","text":42}'):
@@ -84,7 +69,6 @@ class ChatEncryptionTests(SimpleTestCase):
                 decrypt_text(cipher.encrypt(payload), context='test')
 
     def test_titles_are_deterministic_bounded_and_handle_symbol_questions(self):
-        """Verify titles are deterministic bounded and handle symbol questions."""
         question = 'What is pattern matching in Scala?'
         self.assertEqual(services.automatic_title(question), 'What is pattern matching in Scala')
         self.assertEqual(services.automatic_title(question), services.automatic_title(question))
@@ -94,11 +78,6 @@ class ChatEncryptionTests(SimpleTestCase):
 
 @override_settings(CHAT_ENCRYPTION_KEY=Fernet.generate_key().decode('ascii'))
 class ConversationStorageTests(TestCase):
-    """Regression scenarios for Conversation Storage Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     password = 'Phase-Six-Orbit!Quartz-57'
 
     @classmethod
@@ -117,9 +96,6 @@ class ConversationStorageTests(TestCase):
         cls.other_chat = services.create_conversation(cls.other)
 
     def setUp(self):
-        """Prepare isolated ConversationStorageTests fixtures for repeatable regression
-        checks.
-        """
         self.client = APIClient(enforce_csrf_checks=True)
         self.client.force_login(self.owner)
 
@@ -142,7 +118,6 @@ class ConversationStorageTests(TestCase):
         return services.append_assistant_message(self.owner, self.conversation.pk, content, tier=Message.Tier.TIER_1)
 
     def test_new_chat_is_encrypted_default_and_response_contains_only_public_fields(self):
-        """Verify new chat is encrypted default and response contains only public fields."""
         response = self.mutate('/api/chat/conversations/')
         self.assertEqual(response.status_code, 201)
         self.assertEqual(set(response.json()), {'id', 'title', 'created_at', 'updated_at'})
@@ -154,7 +129,6 @@ class ConversationStorageTests(TestCase):
         self.assertFalse(stored.messages.exists())
 
     def test_student_post_persists_exact_multiline_text_and_names_first_question(self):
-        """Verify student post persists exact multiline text and names first question."""
         content = 'What is pattern matching in Scala?\n  val π = 3.14 😀  '
         response = self.mutate(self.detail() + 'messages/', {'content': content})
         self.assertEqual(response.status_code, 201)
@@ -171,7 +145,6 @@ class ConversationStorageTests(TestCase):
         self.assertIsNotNone(self.owner.last_activity_at)
 
     def test_later_question_keeps_first_title_and_sequence_order(self):
-        """Verify later question keeps first title and sequence order."""
         first = self.add_student()
         self.add_assistant()
         self.add_student('Can you explain that more simply?')
@@ -183,7 +156,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual([m['role'] for m in response.json()['results']], ['STUDENT', 'ASSISTANT', 'STUDENT'])
 
     def test_manual_title_before_first_question_is_preserved_even_new_chat_literal(self):
-        """Verify manual title before first question is preserved even new chat literal."""
         for title in ('My Scala revision', 'New chat'):
             conversation = services.create_conversation(self.owner)
             response = self.mutate(self.detail(conversation), {'title': title}, method='patch')
@@ -194,7 +166,6 @@ class ConversationStorageTests(TestCase):
             self.assertEqual(conversation_title(conversation), title)
 
     def test_rename_after_first_question_encrypts_title_and_keeps_messages(self):
-        """Verify rename after first question encrypts title and keeps messages."""
         message = self.add_student()
         response = self.mutate(self.detail(), {'title': '  Pattern Matching Revision  '}, method='patch')
         self.assertEqual(response.status_code, 200)
@@ -204,7 +175,6 @@ class ConversationStorageTests(TestCase):
         self.assertTrue(Message.objects.filter(pk=message.pk).exists())
 
     def test_input_validation_rejects_empty_large_invalid_unicode_and_forged_fields(self):
-        """Verify input validation rejects empty large invalid unicode and forged fields."""
         for content in ('', ' \n\t ', 'x' * (services.MESSAGE_LIMIT + 1)):
             with self.subTest(length=len(content)):
                 response = self.mutate(self.detail() + 'messages/', {'content': content})
@@ -223,7 +193,6 @@ class ConversationStorageTests(TestCase):
         self.assertFalse(self.conversation.messages.exists())
 
     def test_boundaries_and_whitespace_preservation(self):
-        """Verify boundaries and whitespace preservation."""
         content = 'x' * services.MESSAGE_LIMIT
         response = self.mutate(self.detail() + 'messages/', {'content': content})
         self.assertEqual(response.status_code, 201)
@@ -233,7 +202,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(len(response.json()['title']), services.TITLE_LIMIT)
 
     def test_owner_list_excludes_other_chats_and_sorts_by_recent_updates(self):
-        """Verify owner list excludes other chats and sorts by recent updates."""
         newer = services.create_conversation(self.owner)
         services.rename_conversation(self.owner, self.conversation.pk, 'Touched older chat')
         response = self.client.get('/api/chat/conversations/')
@@ -243,7 +211,6 @@ class ConversationStorageTests(TestCase):
         self.assertNotIn(str(self.other_chat.pk), response.content.decode())
 
     def test_foreign_and_unknown_chat_are_404_for_every_owner_operation(self):
-        """Verify foreign and unknown chat are 404 for every owner operation."""
         for path in (self.detail(self.other_chat), f'/api/chat/conversations/{uuid.uuid4()}/'):
             self.assertEqual(self.client.get(path).status_code, 404)
             self.assertEqual(self.client.get(path + 'messages/').status_code, 404)
@@ -253,14 +220,12 @@ class ConversationStorageTests(TestCase):
         self.assertTrue(Conversation.objects.filter(pk=self.other_chat.pk).exists())
 
     def test_unauthorized_access_never_attempts_decryption(self):
-        """Verify unauthorized access never attempts decryption."""
         with patch('chat.serializers.conversation_title', side_effect=AssertionError('Unauthorized decrypt')):
             self.assertEqual(self.client.get(self.detail(self.other_chat)).status_code, 404)
         with patch('chat.serializers.message_content', side_effect=AssertionError('Unauthorized decrypt')):
             self.assertEqual(self.client.get(self.detail(self.other_chat) + 'messages/').status_code, 404)
 
     def test_guest_requests_cannot_persist_history_or_create_accounts(self):
-        """Verify guest requests cannot persist history or create accounts."""
         guest = APIClient(enforce_csrf_checks=True)
         before = (Conversation.objects.count(), Message.objects.count(), get_user_model().objects.count())
         self.assertEqual(guest.get('/api/chat/conversations/').status_code, 403)
@@ -273,7 +238,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(before, (Conversation.objects.count(), Message.objects.count(), get_user_model().objects.count()))
 
     def test_staff_superusers_and_disabled_accounts_denied_even_owned_records(self):
-        """Verify staff superusers and disabled accounts denied even owned records."""
         for user in (self.staff, self.admin, self.super_only, self.disabled):
             client = APIClient(enforce_csrf_checks=True)
             client.force_login(user)
@@ -289,7 +253,6 @@ class ConversationStorageTests(TestCase):
         self.assertTrue(Conversation.objects.filter(pk=self.conversation.pk).exists())
 
     def test_services_recheck_account_role_and_never_persist_guests(self):
-        """Verify services recheck account role and never persist guests."""
         for user in (AnonymousUser(), self.staff, self.admin, self.disabled, self.super_only):
             with self.assertRaises(services.ChatAccessDenied):
                 services.create_conversation(user)
@@ -299,7 +262,6 @@ class ConversationStorageTests(TestCase):
         self.assertFalse(self.conversation.messages.exists())
 
     def test_csrf_and_cross_origin_required_for_mutations(self):
-        """Verify csrf and cross origin required for mutations."""
         self.assertEqual(self.client.post('/api/chat/conversations/', {}, format='json').status_code, 403)
         self.assertEqual(self.client.post(self.detail() + 'messages/', {'content': 'Question'}, format='json').status_code, 403)
         self.assertEqual(self.client.patch(self.detail(), {'title': 'Title'}, format='json').status_code, 403)
@@ -309,7 +271,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(Conversation.objects.count(), 2)
 
     def test_noncacheable_json_responses_and_unsupported_methods(self):
-        """Verify noncacheable json responses and unsupported methods."""
         for path in ('/api/chat/conversations/', self.detail(), self.detail() + 'messages/'):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200)
@@ -319,7 +280,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(self.mutate(self.detail(), {}).status_code, 405)
 
     def test_backend_assistant_storage_encrypts_both_tiers_and_rejects_bad_metadata(self):
-        """Verify backend assistant storage encrypts both tiers and rejects bad metadata."""
         self.add_student()
         grounded = self.add_assistant()
         fallback = services.append_assistant_message(
@@ -334,7 +294,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(self.conversation.messages.count(), 3)
 
     def test_citation_snapshots_reopen_after_source_deletion(self):
-        """Verify citation snapshots reopen after source deletion."""
         message = self.add_assistant()
         source = KnowledgeSource.objects.create(title='Patterns', source_type='PDF', file='knowledge_sources/patterns.pdf')
         Citation.objects.create(message=message, source=source, position=0,
@@ -351,7 +310,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(response.json()['results'][0]['content'], message_content(message))
 
     def test_chat_deletion_requires_confirmation_and_cascades_only_owned_history(self):
-        """Verify chat deletion requires confirmation and cascades only owned history."""
         self.add_student()
         assistant = self.add_assistant()
         source = KnowledgeSource.objects.create(title='Patterns', source_type='PDF', file='knowledge_sources/patterns.pdf')
@@ -369,7 +327,6 @@ class ConversationStorageTests(TestCase):
         self.assertTrue(KnowledgeSource.objects.filter(pk=source.pk).exists())
 
     def test_account_deletion_removes_encrypted_history_and_invalidates_session(self):
-        """Verify account deletion removes encrypted history and invalidates session."""
         self.add_student()
         response = self.mutate('/api/auth/account/', {'confirm': True, 'current_password': self.password}, method='delete')
         self.assertEqual(response.status_code, 202)
@@ -384,7 +341,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(self.client.get('/api/chat/conversations/').status_code, 403)
 
     def test_reopen_after_logout_and_login_restores_decrypted_history(self):
-        """Verify reopen after logout and login restores decrypted history."""
         content = 'Follow-up context must survive logout.'
         self.add_student(content)
         self.assertEqual(self.mutate('/api/auth/logout/').status_code, 204)
@@ -395,7 +351,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(response.json()['results'][0]['content'], content)
 
     def test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext(self):
-        """Verify direct postgresql ciphertext has no title message or key plaintext."""
         title = 'Private pattern matching revision'
         question = 'Explain extractors and pattern matching in Scala.'
         answer = 'An extractor provides an unapply method.'
@@ -419,7 +374,6 @@ class ConversationStorageTests(TestCase):
         self.assertNotIn('ciphertext', response.content.decode())
 
     def test_tampered_message_returns_safe_503_and_no_partial_history(self):
-        """Verify tampered message returns safe 503 and no partial history."""
         self.add_student('First private question')
         message = self.add_assistant('Second private answer')
         Message.objects.filter(pk=message.pk).update(content_ciphertext=b'damaged-ciphertext')
@@ -431,7 +385,6 @@ class ConversationStorageTests(TestCase):
             self.assertNotIn(secret, response.content.decode() + str(logs.output))
 
     def test_ciphertext_cannot_be_copied_to_another_chat_message_or_title(self):
-        """Verify ciphertext cannot be copied to another chat message or title."""
         first = self.add_student('First secret question')
         second = self.add_student('Second secret question')
         Message.objects.filter(pk=second.pk).update(content_ciphertext=first.content_ciphertext)
@@ -444,7 +397,6 @@ class ConversationStorageTests(TestCase):
             conversation_title(self.other_chat)
 
     def test_missing_key_and_failed_auto_title_encryption_leave_no_partial_writes(self):
-        """Verify missing key and failed auto title encryption leave no partial writes."""
         before = Conversation.objects.count()
         with override_settings(CHAT_ENCRYPTION_KEY=''), self.assertLogs('chat.views', level='WARNING'):
             response = self.mutate('/api/chat/conversations/')
@@ -459,7 +411,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(bytes(self.conversation.title_ciphertext), original_title)
 
     def test_message_append_locks_account_and_conversation_before_allocating_sequence(self):
-        """Verify message append locks account and conversation before allocating sequence."""
         with CaptureQueriesContext(connection) as captured:
             self.add_student()
         locked_queries = [q['sql'] for q in captured if 'FOR UPDATE' in q['sql']]
@@ -470,7 +421,6 @@ class ConversationStorageTests(TestCase):
         self.assertEqual(list(self.conversation.messages.values_list('sequence', flat=True)), [0, 1, 2])
 
     def test_context_is_bounded_chronological_scoped_and_without_personal_identity(self):
-        """Verify context is bounded chronological scoped and without personal identity."""
         for index in range(5):
             self.add_student(f'Question {index}')
         context = services.conversation_context(self.owner, self.conversation.pk, limit=3)
@@ -485,7 +435,6 @@ class ConversationStorageTests(TestCase):
                 services.conversation_context(self.owner, self.conversation.pk, limit=limit)
 
     def test_list_and_message_pagination_are_bounded(self):
-        """Verify list and message pagination are bounded."""
         for _ in range(50):
             services.create_conversation(self.owner)
         response = self.client.get('/api/chat/conversations/')
@@ -502,12 +451,10 @@ class ConversationStorageTests(TestCase):
         self.assertEqual([m['sequence'] for m in second['results']], [50])
 
     def test_chat_models_are_never_registered_for_administrator_browsing(self):
-        """Verify chat models are never registered for administrator browsing."""
         for model in (Conversation, Message, Citation):
             self.assertNotIn(model, admin.site._registry)
 
     def test_storage_errors_return_generic_response_without_private_debug_data(self):
-        """Verify storage errors return generic response without private debug data."""
         for error in (OperationalError('Database private connection details'), RuntimeError('Private question debug context')):
             with patch('chat.services.append_student_message', side_effect=error), self.assertLogs('chat.views', level='WARNING') as logs:
                 response = self.mutate(self.detail() + 'messages/', {'content': 'Private question input'})

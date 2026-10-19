@@ -69,7 +69,8 @@ def validate_response(payload, reason):
     if _MARKER.search(body) or re.search(r'\[\s*\d+\s*\]', body):
         raise GenerationError('INVALID_CITATION')
     # Origin and fallback reason are determined by backend routing, never inferred
-    # by the external model. Tier 2 receives no course evidence/citation records.
+    # by the external model. No retrieved evidence array is supplied; earlier
+    # answers in conversational context must not become new course citations.
     answer = f'{TIER_2_LABEL}\n\n{NOTICES[reason]}\n\n{body}'
     try:
         if len(answer) > MESSAGE_LIMIT or len(answer.encode('utf-8')) > MAX_RESPONSE_BYTES:

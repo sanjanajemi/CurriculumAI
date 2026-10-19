@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// test:e2e selects mocked API suites; test:integration opts into the live smoke tests.
 export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: false,

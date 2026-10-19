@@ -145,7 +145,7 @@
 .admin-detail-footer { padding-top: 20px; border-top: 1px solid var(--border); margin-top: 24px; }
 .admin-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .admin-delete-title { font-weight: 650; overflow-wrap: anywhere; }
-.admin-security-page { max-width: 640px; }
+.admin-security-page { max-width: 640px; margin-inline: auto; }
 /* This container is inside admin-main, so centring accounts for the sidebar width. */
 .admin-account-overview { width: min(100%, 1100px); margin-inline: auto; }
 .admin-account-overview .admin-page-heading { display: block; text-align: center; margin-bottom: 24px; }

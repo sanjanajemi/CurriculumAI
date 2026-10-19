@@ -13,6 +13,7 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import RegistrationSteps from '../../components/common/RegistrationSteps';
 
+/** Request email proof or complete registration; the Django session grant authorises creation. */
 export default function RegisterPage() {
   const { progress, setProgress, clear } = useRegistration();
   const [email, setEmail] = useState(progress.email);

@@ -1,3 +1,4 @@
+/** Early form feedback only; Django enforces identity and full password policy. */
 // Match the backend's initial 60-second resend cooldown; Retry-After overrides it.
 export const RESEND_COOLDOWN_SECONDS = 60;
 

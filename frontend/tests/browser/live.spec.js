@@ -1,4 +1,6 @@
-/** Opt-in connectivity smoke: only anonymous reads and an empty, rejected login body. No account or email mutation. */
+/** Live connectivity smoke selected by test:integration (also included by an unfiltered Playwright run).
+ * Only anonymous reads and an empty rejected login body; no QA, account or email mutation.
+ */
 import { expect, test } from '@playwright/test';
 
 test('real Django identity, CSRF cookie and CSRF-protected validation through the frontend proxy', async ({ page, context }) => {

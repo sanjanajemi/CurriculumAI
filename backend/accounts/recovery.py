@@ -21,20 +21,12 @@ logger = logging.getLogger(__name__)
 
 
 class InvalidResetLink(Exception):
-    """Controlled Invalid Reset Link boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Reset proof does not identify an eligible account with a valid token."""
     pass
 
 
 class PasswordFormInvalid(Exception):
-    """Controlled Password Form Invalid boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe field errors from Django password validation."""
     def __init__(self, errors):
         """Retain Django password-policy validation messages for the safe API field
         response.

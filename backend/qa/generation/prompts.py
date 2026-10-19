@@ -123,21 +123,12 @@ def build_prompt(question, evidence, *, context=None):
 
 
 def validate_response(payload, evidence):
-    """Return answer + cited positions after marker and verbatim-quote checks.
-    
-    Returns:
-        A validated answer and sorted one-based positions of supplied cited chunks.
-    
-    Raises:
-        GenerationError: Unsupported/empty/malformed answer or invalid citation
-        markers/quotes.
-    
-    Design:
-        Every inline marker must match the returned citation set; each quote must be
-        verbatim in its supplied chunk. This checks provenance, not semantic
-        entailment.
-        No database writes occur here.
-    """
+    """Return answer text and sorted one-based evidence positions, or GenerationError.
+
+    An explicit supported=false signals insufficient support. Supported answers
+    require known inline markers, one citation entry per used marker and exact
+    contiguous quotes. These checks prove traceability, not semantic entailment;
+    this function performs no database or provider work."""
     if (not isinstance(payload, dict) or set(payload) != {'supported', 'answer', 'citations'}
             or type(payload['supported']) is not bool or not isinstance(payload['answer'], str)
             or not isinstance(payload['citations'], list)):

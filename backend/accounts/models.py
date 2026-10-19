@@ -89,9 +89,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = []
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         constraints = [
             # Application normalization alone cannot prevent concurrent or bulk
             # writes from introducing case-variant duplicate account identities.
@@ -142,9 +139,6 @@ class PendingEmailVerification(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         constraints = [
             models.UniqueConstraint(Lower('email'), name='pending_email_case_unique'),
             models.CheckConstraint(

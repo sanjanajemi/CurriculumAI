@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Source undo deadlines, concurrent cleanup and citation snapshot preservation."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import io
@@ -46,13 +41,7 @@ from .test_embeddings import provider as ingestion_provider
 @override_settings(CHAT_ENCRYPTION_KEY=Fernet.generate_key().decode(),
                    RETRIEVAL_TOP_K=None, RETRIEVAL_MAX_DISTANCE='', ROUTING_MIN_SIMILARITY=None)
 class SourceDeletionTests(TestCase):
-    """Regression scenarios for Source Deletion Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated SourceDeletionTests fixtures for repeatable regression checks."""
         parent = Path(settings.BASE_DIR) / 'media'
         parent.mkdir(exist_ok=True)
         self.directory = TemporaryDirectory(prefix='phase17-tests-', dir=parent)
@@ -106,7 +95,6 @@ class SourceDeletionTests(TestCase):
         return f'/api/knowledge/sources/{source.pk}/{action}/'
 
     def test_delete_sets_exact_two_minute_deadline_and_keeps_rows_and_file(self):
-        """Verify delete sets exact two minute deadline and keeps rows and file."""
         source = self.source()
         material = chunk(source)
         path = Path(source.file.path)
@@ -119,14 +107,12 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(DocumentChunk.objects.filter(pk=material.pk).exists())
 
     def test_repeated_delete_does_not_extend_window_or_replace_prior_status(self):
-        """Verify repeated delete does not extend window or replace prior status."""
         source = self.request(self.source())
         repeated = self.request(source, self.now + timedelta(seconds=60))
         self.assertEqual(repeated.delete_after, source.delete_after)
         self.assertEqual(repeated.status_before_deletion, 'INDEXED')
 
     def test_undo_restores_indexed_without_reingestion_or_vector_changes(self):
-        """Verify undo restores indexed without reingestion or vector changes."""
         source = self.source()
         material = chunk(source)
         prior_vector = list(material.embedding)
@@ -143,7 +129,6 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(Path(source.file.path).exists())
 
     def test_undo_restores_queued_and_failed_state_with_failure_details(self):
-        """Verify undo restores queued and failed state with failure details."""
         for status in ('QUEUED', 'FAILED'):
             with self.subTest(status=status):
                 source = self.source(status=status, failed_stage='TEXT_EXTRACTION', error_message='Extraction failed.')
@@ -153,7 +138,6 @@ class SourceDeletionTests(TestCase):
                 self.assertEqual(restored.error_message, 'Extraction failed.')
 
     def test_processing_undo_requeues_and_invalidates_attempt(self):
-        """Verify processing undo requeues and invalidates attempt."""
         source = self.source(status='PROCESSING', ingestion_attempt_id=uuid.uuid4(),
                              current_stage='EMBEDDING_GENERATION', processing_started_at=self.now)
         requested = self.request(source)
@@ -165,7 +149,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(restored.current_stage, '')
 
     def test_undo_just_before_deadline_allowed_at_deadline_rejected(self):
-        """Verify undo just before deadline allowed at deadline rejected."""
         source = self.request(self.source())
         self.undo(source, self.now + UNDO_WINDOW - timedelta(microseconds=1))
         source = self.request(source)
@@ -177,7 +160,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(source.status, 'PENDING_DELETION')
 
     def test_undo_non_pending_and_repeated_undo_rejected(self):
-        """Verify undo non pending and repeated undo rejected."""
         source = self.source()
         with self.assertRaises(DeletionConflict):
             self.undo(source)
@@ -187,7 +169,6 @@ class SourceDeletionTests(TestCase):
             self.undo(source)
 
     def test_legacy_invalid_pending_metadata_cannot_delete_or_undo(self):
-        """Verify legacy invalid pending metadata cannot delete or undo."""
         source = self.source(status='PENDING_DELETION', delete_after=self.now)
         self.assertEqual(self.cleanup().failed, 1)
         with self.assertRaises(DeletionConflict):
@@ -197,14 +178,12 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(Path(source.file.path).exists())
 
     def test_cleanup_before_deadline_preserves_everything(self):
-        """Verify cleanup before deadline preserves everything."""
         source = self.request(self.source())
         self.assertEqual(self.cleanup(self.now + UNDO_WINDOW - timedelta(microseconds=1)), DeletionResult())
         self.assertTrue(KnowledgeSource.objects.filter(pk=source.pk).exists())
         self.assertTrue(Path(source.file.path).exists())
 
     def test_hard_delete_all_uploaded_types_removes_files_chunks_and_vectors(self):
-        """Verify hard delete all uploaded types removes files chunks and vectors."""
         for kind in ('PDF', 'PPTX', 'DOCX'):
             with self.subTest(kind=kind):
                 source = self.source(kind)
@@ -217,21 +196,18 @@ class SourceDeletionTests(TestCase):
                 self.assertFalse(path.exists())
 
     def test_website_hard_delete_does_not_fetch_or_touch_storage(self):
-        """Verify website hard delete does not fetch or touch storage."""
         source = self.request(self.source('WEBSITE'))
         with patch.object(KnowledgeSource._meta.get_field('file').storage, 'delete') as delete:
             self.assertEqual(self.cleanup().deleted, 1)
         delete.assert_not_called()
 
     def test_repeated_cleanup_is_idempotent_and_missing_file_is_allowed(self):
-        """Verify repeated cleanup is idempotent and missing file is allowed."""
         source = self.request(self.source())
         source.file.storage.delete(source.file.name)
         self.assertEqual(self.cleanup().deleted, 1)
         self.assertEqual(self.cleanup(), DeletionResult())
 
     def test_active_sources_are_not_cleaned_even_with_past_timestamps(self):
-        """Verify active sources are not cleaned even with past timestamps."""
         for status in ('QUEUED', 'PROCESSING', 'INDEXED', 'FAILED'):
             self.source(status=status, deletion_requested_at=self.now - UNDO_WINDOW,
                         delete_after=self.now - timedelta(seconds=1))
@@ -239,7 +215,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(KnowledgeSource.objects.count(), 4)
 
     def test_storage_failure_rolls_back_rows_citation_links_and_retries(self):
-        """Verify storage failure rolls back rows citation links and retries."""
         source = self.source()
         material = chunk(source)
         citation, message = self.citation(source, material)
@@ -256,7 +231,6 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(Message.objects.filter(pk=message.pk).exists())
 
     def test_database_delete_failure_does_not_touch_file(self):
-        """Verify database delete failure does not touch file."""
         source = self.request(self.source())
         with patch('knowledge.deletion.KnowledgeSource.delete', side_effect=DatabaseError('private details')):
             self.assertEqual(self.cleanup().failed, 1)
@@ -264,7 +238,6 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(KnowledgeSource.objects.filter(pk=source.pk).exists())
 
     def test_file_deleted_then_failure_keeps_expired_retry_state(self):
-        """Verify file deleted then failure keeps expired retry state."""
         source = self.request(self.source())
         original = source.file.storage.delete
         def delete_then_fail(name):
@@ -283,7 +256,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(self.cleanup().deleted, 1)
 
     def test_failed_first_page_does_not_starve_later_due_sources(self):
-        """Verify failed first page does not starve later due sources."""
         broken, valid = self.request(self.source()), self.request(self.source())
         original = broken.file.storage.delete
         def delete(name):
@@ -300,7 +272,6 @@ class SourceDeletionTests(TestCase):
         self.assertFalse(KnowledgeSource.objects.filter(pk=valid.pk).exists())
 
     def test_shared_storage_reference_is_not_deleted(self):
-        """Verify shared storage reference is not deleted."""
         source = self.source()
         other = self.source()
         KnowledgeSource.objects.filter(pk=other.pk).update(file=source.file.name)
@@ -310,7 +281,6 @@ class SourceDeletionTests(TestCase):
         self.assertTrue(KnowledgeSource.objects.filter(pk=other.pk).exists())
 
     def test_unsafe_storage_names_and_paths_are_rejected_before_delete(self):
-        """Verify unsafe storage names and paths are rejected before delete."""
         source = self.request(self.source())
         actual = source.file.name
         for name in ('../outside.pdf', 'other/outside.pdf', 'knowledge_sources/../outside.pdf',
@@ -340,7 +310,6 @@ class SourceDeletionTests(TestCase):
         return citation, message
 
     def test_history_and_all_snapshots_survive_and_api_reports_unavailable(self):
-        """Verify history and all snapshots survive and api reports unavailable."""
         source = self.source()
         material = chunk(source)
         citation, message = self.citation(source, material)
@@ -369,7 +338,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(self.client.get(f'/api/chat/conversations/{conversation_id}/messages/').status_code, 403)
 
     def test_pending_deletion_immediately_excluded_and_undo_restores_retrieval(self):
-        """Verify pending deletion immediately excluded and undo restores retrieval."""
         source = self.source()
         material = chunk(source)
         self.assertEqual(retrieve('Pattern matching?', provider=query_provider()).results[0].chunk_id, material.pk)
@@ -379,7 +347,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(retrieve('Pattern matching?', provider=query_provider()).results[0].chunk_id, material.pk)
 
     def test_other_indexed_sources_remain_retrievable(self):
-        """Verify other indexed sources remain retrievable."""
         removing, keeping = self.source(), self.source()
         chunk(removing)
         retained = chunk(keeping)
@@ -387,7 +354,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual([c.chunk_id for c in retrieve('Pattern matching?', provider=query_provider()).results], [retained.pk])
 
     def test_deletion_during_query_embedding_excludes_source(self):
-        """Verify deletion during query embedding excludes source."""
         source = self.source()
         chunk(source)
         fake = query_provider()
@@ -405,7 +371,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(result.results, ())
 
     def test_deletion_during_tier1_generation_rejects_stale_citations(self):
-        """Verify deletion during tier1 generation rejects stale citations."""
         source = self.source()
         chunk(source)
         decision = route_question('Pattern matching?', provider=query_provider())
@@ -428,14 +393,12 @@ class SourceDeletionTests(TestCase):
         self.assertFalse(Citation.objects.exists())
 
     def test_queued_pending_source_is_not_claimed_by_ingestion(self):
-        """Verify queued pending source is not claimed by ingestion."""
         source = self.request(self.source('WEBSITE', status='QUEUED'))
         self.assertEqual(IngestionWorker(provider=ingestion_provider()).run().indexed, 0)
         source.refresh_from_db()
         self.assertEqual(source.status, 'PENDING_DELETION')
 
     def test_delete_and_undo_during_embedding_rejects_old_attempt_vectors(self):
-        """Verify delete and undo during embedding rejects old attempt vectors."""
         source = self.source('WEBSITE', status='PROCESSING', ingestion_attempt_id=uuid.uuid4())
         material = chunk(source, values=vector(0, 1))
         fake = ingestion_provider()
@@ -454,7 +417,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(list(material.embedding), vector(0, 1))
 
     def test_processing_delete_cancels_old_worker_and_queue_continues(self):
-        """Verify processing delete cancels old worker and queue continues."""
         source = self.source('WEBSITE', status='QUEUED')
         next_source = self.source('WEBSITE', status='QUEUED')
         def extract(row):
@@ -478,7 +440,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(next_source.status, 'INDEXED')
 
     def test_admin_endpoints_and_safe_countdown_fields(self):
-        """Verify admin endpoints and safe countdown fields."""
         source = self.source()
         with patch('knowledge.deletion.timezone.now', return_value=self.now):
             response = self.client.post(self.url(source), {}, format='json')
@@ -496,7 +457,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(self.client.post(self.url(source, 'undo-delete'), {}, format='json').status_code, 200)
 
     def test_guest_student_and_inactive_admin_denied_for_both_actions(self):
-        """Verify guest student and inactive admin denied for both actions."""
         source = self.source()
         for user in (None, self.student):
             self.client.logout()
@@ -514,7 +474,6 @@ class SourceDeletionTests(TestCase):
             undo_deletion(AnonymousUser(), source.pk)
 
     def test_missing_source_wrong_methods_and_nonempty_body_rejected(self):
-        """Verify missing source wrong methods and nonempty body rejected."""
         source = self.source()
         for action in ('delete', 'undo-delete'):
             self.assertEqual(self.client.get(self.url(source, action)).status_code, 405)
@@ -524,7 +483,6 @@ class SourceDeletionTests(TestCase):
                 self.assertEqual(self.client.post(self.url(source, action), body, format='json').status_code, 400)
 
     def test_expired_undo_api_returns_conflict_even_before_cleanup(self):
-        """Verify expired undo api returns conflict even before cleanup."""
         source = self.request(self.source(), self.now - UNDO_WINDOW)
         response = self.client.post(self.url(source, 'undo-delete'), {}, format='json')
         self.assertEqual(response.status_code, 409)
@@ -532,7 +490,6 @@ class SourceDeletionTests(TestCase):
         self.assertFalse(self.client.get(f'/api/knowledge/sources/{source.pk}/').data['undo_available'])
 
     def test_actions_use_session_csrf_and_never_cache(self):
-        """Verify actions use session csrf and never cache."""
         source = self.source()
         real = APIClient(enforce_csrf_checks=True)
         real.force_login(self.admin)
@@ -545,7 +502,6 @@ class SourceDeletionTests(TestCase):
         self.assertEqual(real.post(self.url(source, 'undo-delete'), {}, format='json', HTTP_X_CSRFTOKEN=token).status_code, 200)
 
     def test_delete_api_masks_database_errors(self):
-        """Verify delete api masks database errors."""
         source = self.source()
         with patch('knowledge.views.deletion.request_deletion', side_effect=DatabaseError('private password/path')):
             response = self.client.post(self.url(source), {}, format='json')
@@ -554,11 +510,6 @@ class SourceDeletionTests(TestCase):
 
 
 class DeletionCommandTests(SimpleTestCase):
-    """Regression scenarios for Deletion Command Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
         """Mock the account sweep too: these command tests must remain database-free."""
         self.account_cleanup = patch(
@@ -568,7 +519,6 @@ class DeletionCommandTests(SimpleTestCase):
         self.addCleanup(patch.stopall)
 
     def test_single_pass_dispatch_and_summary(self):
-        """Verify single pass dispatch and summary."""
         output = io.StringIO()
         with patch('knowledge.management.commands.process_pending_deletions.process_due_deletions',
                    return_value=DeletionResult(deleted=2)) as cleanup:
@@ -578,7 +528,6 @@ class DeletionCommandTests(SimpleTestCase):
         self.assertIn('2 deleted', output.getvalue())
 
     def test_watch_polls_and_stops_cleanly(self):
-        """Verify watch polls and stops cleanly."""
         output = io.StringIO()
         with patch('knowledge.management.commands.process_pending_deletions.process_due_deletions',
                    side_effect=[DeletionResult(), DeletionResult(deleted=1)]) as cleanup, \
@@ -590,7 +539,6 @@ class DeletionCommandTests(SimpleTestCase):
         self.assertIn('Pending deletions remain', output.getvalue())
 
     def test_failure_summary_and_database_errors_are_safe(self):
-        """Verify failure summary and database errors are safe."""
         for result in (DeletionResult(failed=1), DatabaseError('raw secret')):
             with patch('knowledge.management.commands.process_pending_deletions.process_due_deletions') as cleanup:
                 if isinstance(result, Exception):
@@ -602,7 +550,6 @@ class DeletionCommandTests(SimpleTestCase):
                 self.assertNotIn('raw secret', str(caught.exception))
 
     def test_invalid_polling_interval_and_batch_size_rejected(self):
-        """Verify invalid polling interval and batch size rejected."""
         for interval in (0, 61, float('nan'), float('inf'), '2', True):
             with self.assertRaises(CommandError):
                 call_command('process_pending_deletions', poll_seconds=interval, stdout=io.StringIO())
@@ -611,7 +558,6 @@ class DeletionCommandTests(SimpleTestCase):
                 process_due_deletions(limit=limit)
 
     def test_command_cannot_run_inside_outer_transaction(self):
-        """Verify command cannot run inside outer transaction."""
         with patch('knowledge.management.commands.process_pending_deletions.connection') as db:
             db.in_atomic_block = True
             with self.assertRaises(CommandError):
@@ -621,9 +567,6 @@ class DeletionCommandTests(SimpleTestCase):
 class DeletionConcurrencyTests(unittest.TestCase):
     """Autocommit/independent sessions; remove only these UUID-tagged fixtures."""
     def setUp(self):
-        """Prepare isolated DeletionConcurrencyTests fixtures for repeatable regression
-        checks.
-        """
         self.assertFalse(connection.in_atomic_block)
         self.ids = []
         self.addCleanup(lambda: KnowledgeSource.objects.filter(pk__in=self.ids).delete())
@@ -638,7 +581,6 @@ class DeletionConcurrencyTests(unittest.TestCase):
         return source
 
     def test_locked_source_skipped_then_deleted_after_lock_release(self):
-        """Verify locked source skipped then deleted after lock release."""
         source = self.source()
         observer = connection.copy(alias='deletion-observer')
         self.addCleanup(observer.close)
@@ -653,7 +595,6 @@ class DeletionConcurrencyTests(unittest.TestCase):
         self.assertEqual(process_due_deletions(), DeletionResult(deleted=1))
 
     def test_two_workers_delete_source_once(self):
-        """Verify two workers delete source once."""
         source = self.source()
         barrier = Barrier(2)
         def cleanup():
@@ -673,7 +614,6 @@ class DeletionConcurrencyTests(unittest.TestCase):
         self.assertFalse(KnowledgeSource.objects.filter(pk=source.pk).exists())
 
     def test_durable_cleanup_refuses_outer_transaction_without_deleting(self):
-        """Verify durable cleanup refuses outer transaction without deleting."""
         source = self.source()
         with transaction.atomic():
             self.assertEqual(process_due_deletions(), DeletionResult(failed=1))

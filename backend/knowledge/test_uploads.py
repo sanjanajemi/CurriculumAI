@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Administrator file/URL registration, validation and private metadata responses."""
 
 import io
 import tempfile
@@ -46,15 +41,7 @@ def sample_file(name='lecture.pdf'):
 
 
 class SourceValidationTests(SimpleTestCase):
-    """Regression scenarios for Source Validation Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def test_public_http_https_domains_and_global_ip_literals_are_accepted_without_network(self):
-        """Verify public http https domains and global ip literals are accepted without
-        network.
-        """
         with patch('socket.getaddrinfo', side_effect=AssertionError('No DNS permitted')):
             for url in ('https://example.com/scala?q=patterns#match', 'http://course.example.org/notes',
                         'https://8.8.8.8/', 'https://[2606:4700:4700::1111]/', 'https://example.com:443/',
@@ -62,7 +49,6 @@ class SourceValidationTests(SimpleTestCase):
                 self.assertEqual(validate_website_url(url), url)
 
     def test_malformed_urls_schemes_credentials_ports_and_whitespace_are_rejected(self):
-        """Verify malformed urls schemes credentials ports and whitespace are rejected."""
         for url in ('', 'example.com', '//example.com', 'ftp://example.com', 'file:///etc/passwd',
                     'https:///example.com', 'https://example.com:bad/', 'https://example.com:8080/',
                     'https://user:password@example.com/', 'https://@example.com/',
@@ -73,7 +59,6 @@ class SourceValidationTests(SimpleTestCase):
                     validate_website_url(url)
 
     def test_obvious_local_internal_and_encoded_ip_destinations_are_rejected(self):
-        """Verify obvious local internal and encoded ip destinations are rejected."""
         for host in ('localhost', 'localhost.', 'sub.localhost', 'server', 'machine.local', 'db.internal',
                      'home.lan', 'host.corp', 'router.home.arpa', 'metadata.google.internal',
                      '127.0.0.1', '127.0.0.1.', '10.1.2.3', '172.16.0.1', '192.168.1.1',
@@ -86,9 +71,6 @@ class SourceValidationTests(SimpleTestCase):
                     validate_website_url('https://' + host + '/')
 
     def test_safe_filename_strips_paths_and_controls_and_preserves_supported_extension(self):
-        """Verify safe filename strips paths and controls and preserves supported
-        extension.
-        """
         self.assertEqual(safe_filename(r'C:\private\..\Lecture.PDF'), 'Lecture.pdf')
         self.assertEqual(safe_filename('../../Lecture.docx'), 'Lecture.docx')
         self.assertEqual(safe_filename('Lecture\x00\u202e:question?.pptx'), 'Lecture___question_.pptx')
@@ -99,7 +81,6 @@ class SourceValidationTests(SimpleTestCase):
                     safe_filename(name)
 
     def test_content_markers_reject_mismatched_files_without_reading_office_xml(self):
-        """Verify content markers reject mismatched files without reading office xml."""
         for name, data in (('notes.pdf', b'<html>not a PDF</html>'), ('notes.docx', b'not a ZIP'),
                            ('notes.pptx', office_bytes('word/document.xml')),
                            ('notes.docx', office_bytes('ppt/presentation.xml'))):
@@ -129,7 +110,6 @@ class SourceValidationTests(SimpleTestCase):
             validate_upload(SimpleUploadedFile('empty.pdf', b''))
 
     def test_streaming_limit_counts_actual_chunks_independent_of_declared_length(self):
-        """Verify streaming limit counts actual chunks independent of declared length."""
         request = SimpleNamespace()
         handler = SingleSourceUploadHandler(request)
         handler.new_file('file', 'boundary.pdf', 'application/pdf', 1)
@@ -143,7 +123,6 @@ class SourceValidationTests(SimpleTestCase):
         self.assertEqual(request.knowledge_upload_error, 'too_large')
 
     def test_upload_handler_rejects_a_second_file_and_wrong_field_name(self):
-        """Verify upload handler rejects a second file and wrong field name."""
         request = SimpleNamespace()
         handler = SingleSourceUploadHandler(request)
         handler.new_file('file', 'first.pdf', 'application/pdf', 10)
@@ -156,11 +135,6 @@ class SourceValidationTests(SimpleTestCase):
 
 
 class SourceUploadTests(TestCase):
-    """Regression scenarios for Source Upload Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     @classmethod
     def setUpTestData(cls):
         """Prepare isolated SourceUploadTests fixtures for repeatable regression checks."""
@@ -172,7 +146,6 @@ class SourceUploadTests(TestCase):
 
     def setUp(self):
         # All persistent/temp test files stay inside this repository and are removed.
-        """Prepare isolated SourceUploadTests fixtures for repeatable regression checks."""
         parent = Path(__file__).resolve().parent.parent / 'media'
         parent.mkdir(exist_ok=True)
         self.directory = tempfile.TemporaryDirectory(prefix='phase7-tests-', dir=parent)
@@ -212,7 +185,6 @@ class SourceUploadTests(TestCase):
         self.assertFalse(source.chunks.exists())
 
     def test_admin_uploads_pdf(self):
-        """Verify admin uploads pdf."""
         response = self.upload(title='Scala lecture')
         self.assertEqual(response.status_code, 201)
         source = KnowledgeSource.objects.get(pk=response.json()['id'])
@@ -226,7 +198,6 @@ class SourceUploadTests(TestCase):
         self.assert_queued(source)
 
     def test_admin_uploads_pptx(self):
-        """Verify admin uploads pptx."""
         response = self.upload(sample_file('Lecture.PPTX'))
         self.assertEqual(response.status_code, 201)
         source = KnowledgeSource.objects.get(pk=response.json()['id'])
@@ -236,7 +207,6 @@ class SourceUploadTests(TestCase):
         self.assert_queued(source)
 
     def test_admin_uploads_docx(self):
-        """Verify admin uploads docx."""
         response = self.upload(sample_file('lecture.docx'))
         self.assertEqual(response.status_code, 201)
         source = KnowledgeSource.objects.get(pk=response.json()['id'])
@@ -244,7 +214,6 @@ class SourceUploadTests(TestCase):
         self.assert_queued(source)
 
     def test_admin_registers_website_without_fetch_or_dns(self):
-        """Verify admin registers website without fetch or dns."""
         with patch('socket.getaddrinfo', side_effect=AssertionError('No network permitted')):
             response = self.mutate('/api/knowledge/sources/website/', {'source_url': 'https://example.com/scala'})
         self.assertEqual(response.status_code, 201)
@@ -257,7 +226,6 @@ class SourceUploadTests(TestCase):
         self.assert_queued(source)
 
     def test_staff_administrators_can_manage_the_shared_source_list(self):
-        """Verify staff administrators can manage the shared source list."""
         first = self.upload()
         client = APIClient(enforce_csrf_checks=True)
         client.force_login(self.staff)
@@ -267,7 +235,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(client.get(f"/api/knowledge/sources/{first.json()['id']}/").status_code, 200)
 
     def test_student_guest_and_disabled_admin_denied_all_endpoints(self):
-        """Verify student guest and disabled admin denied all endpoints."""
         source = services.register_website(self.admin, 'https://example.com')
         for user in (self.student, self.disabled, None):
             client = APIClient(enforce_csrf_checks=True)
@@ -281,7 +248,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
 
     def test_missing_empty_unsupported_and_mismatched_files_rejected(self):
-        """Verify missing empty unsupported and mismatched files rejected."""
         self.assertEqual(self.mutate('/api/knowledge/sources/upload/', {}, format='multipart').status_code, 400)
         for upload in (SimpleUploadedFile('empty.pdf', b''), SimpleUploadedFile('lecture.exe', b'%PDF-1.7\n'),
                        SimpleUploadedFile('lecture.pdf', b'not a PDF'), SimpleUploadedFile('lecture.docx', b'not a ZIP')):
@@ -290,7 +256,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
 
     def test_actual_stream_limit_returns_413_without_file_or_source(self):
-        """Verify actual stream limit returns 413 without file or source."""
         with override_settings(KNOWLEDGE_MAX_FILE_BYTES=32, FILE_UPLOAD_MAX_MEMORY_SIZE=1):
             response = self.upload(SimpleUploadedFile('large.pdf', b'%PDF-1.7\n' + b'x' * 40))
         self.assertEqual(response.status_code, 413)
@@ -300,7 +265,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(list(Path(settings.FILE_UPLOAD_TEMP_DIR).iterdir()), [])
 
     def test_multiple_files_same_or_different_field_rejected_without_storage(self):
-        """Verify multiple files same or different field rejected without storage."""
         with override_settings(FILE_UPLOAD_MAX_MEMORY_SIZE=1):
             for data in ({'file': [sample_file('one.pdf'), sample_file('two.pdf')]},
                          {'file': sample_file('one.pdf'), 'another': sample_file('two.pdf')}):
@@ -325,7 +289,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(len(self.stored_files()), 1)
 
     def test_listing_detail_status_fields_pagination_and_no_paths(self):
-        """Verify listing detail status fields pagination and no paths."""
         response = self.upload(sample_file(r'C:\private\Lecture.pdf'))
         self.assertEqual(response.status_code, 201)
         source = KnowledgeSource.objects.get(pk=response.json()['id'])
@@ -349,7 +312,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.client.get(f'/api/knowledge/sources/{uuid.uuid4()}/').status_code, 404)
 
     def test_uploaded_files_have_no_public_or_admin_serving_route(self):
-        """Verify uploaded files have no public or admin serving route."""
         response = self.upload()
         source = KnowledgeSource.objects.get(pk=response.json()['id'])
         for client in (self.client, APIClient()):
@@ -357,7 +319,6 @@ class SourceUploadTests(TestCase):
             self.assertEqual(client.get('/media/' + source.file.name).status_code, 404)
 
     def test_csrf_and_foreign_origin_denied_for_registration_and_upload(self):
-        """Verify csrf and foreign origin denied for registration and upload."""
         self.assertEqual(self.client.post('/api/knowledge/sources/upload/', {'file': sample_file()}, format='multipart').status_code, 403)
         self.assertEqual(self.client.post('/api/knowledge/sources/website/', {'source_url': 'https://example.com'}, format='json').status_code, 403)
         response = self.mutate('/api/knowledge/sources/website/', {'source_url': 'https://example.com'}, HTTP_ORIGIN='https://foreign.example')
@@ -365,13 +326,11 @@ class SourceUploadTests(TestCase):
         self.assertFalse(KnowledgeSource.objects.exists())
 
     def test_malformed_and_unsafe_url_api_inputs_never_create_sources(self):
-        """Verify malformed and unsafe url api inputs never create sources."""
         for url in ('bad-url', 'ftp://example.com', 'http://localhost', 'http://127.0.0.1', 'https://10.0.0.1', 'https://user@example.com'):
             self.assertEqual(self.mutate('/api/knowledge/sources/website/', {'source_url': url}).status_code, 400)
         self.assertFalse(KnowledgeSource.objects.exists())
 
     def test_status_role_metadata_and_storage_fields_cannot_be_supplied(self):
-        """Verify status role metadata and storage fields cannot be supplied."""
         for field, value in (('status', 'INDEXED'), ('source_type', 'PDF'), ('uploaded_by', self.student.pk),
                              ('current_stage', 'EXTRACTION'), ('metadata', '{}'), ('file_path', '../source.pdf'),
                              ('content_hash', 'a' * 64)):
@@ -382,7 +341,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
 
     def test_optional_title_validation_and_no_user_supplied_mime_trust(self):
-        """Verify optional title validation and no user supplied mime trust."""
         for title in ('', ' \n ', 'x' * 256):
             self.assertEqual(self.upload(title=title).status_code, 400)
         # Actual marker/extension drives type, not the client Content-Type claim.
@@ -394,7 +352,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(response.json()['source_type'], 'PDF')
 
     def test_database_failure_cleans_saved_file_and_returns_safe_503(self):
-        """Verify database failure cleans saved file and returns safe 503."""
         with patch.object(KnowledgeSource, 'save', side_effect=OperationalError('Database details and private path')):
             with self.assertLogs('knowledge.views', level='WARNING') as logs:
                 response = self.upload()
@@ -404,7 +361,6 @@ class SourceUploadTests(TestCase):
         self.assertFalse(KnowledgeSource.objects.exists())
 
     def test_storage_failure_cleans_partial_file_without_exposing_paths(self):
-        """Verify storage failure cleans partial file without exposing paths."""
         storage = KnowledgeSource._meta.get_field('file').storage
         def broken_save(name, upload):
             """Inject a controlled callback for the storage failure cleans partial file
@@ -422,7 +378,6 @@ class SourceUploadTests(TestCase):
         self.assertFalse(KnowledgeSource.objects.exists())
 
     def test_service_role_recheck_blocks_stale_student_guest_and_disabled_users(self):
-        """Verify service role recheck blocks stale student guest and disabled users."""
         for user in (self.student, AnonymousUser(), self.disabled):
             with self.assertRaises(services.SourceAccessDenied):
                 services.register_file(user, sample_file())
@@ -435,7 +390,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
 
     def test_only_registration_and_read_methods_exist_and_responses_are_noncacheable(self):
-        """Verify only registration and read methods exist and responses are noncacheable."""
         source = services.register_website(self.admin, 'https://example.com')
         for path in ('/api/knowledge/sources/', f'/api/knowledge/sources/{source.pk}/'):
             response = self.client.get(path)
@@ -450,7 +404,6 @@ class SourceUploadTests(TestCase):
         self.assertFalse(DocumentChunk.objects.exists())
 
     def test_denied_users_never_parse_upload_bodies(self):
-        """Verify denied users never parse upload bodies."""
         for user in (self.student, self.disabled, None):
             client = APIClient(enforce_csrf_checks=True)
             if user is not None:
@@ -461,7 +414,6 @@ class SourceUploadTests(TestCase):
         self.assertEqual(self.stored_files(), [])
 
     def test_name_allocation_failure_does_not_delete_preexisting_storage(self):
-        """Verify name allocation failure does not delete preexisting storage."""
         storage = KnowledgeSource._meta.get_field('file').storage
         existing = storage.save('knowledge_sources/existing.pdf', sample_file())
         with patch.object(storage, 'get_available_name', side_effect=OSError('Name allocation failed')):

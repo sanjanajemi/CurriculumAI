@@ -1,9 +1,4 @@
-"""Regression tests for the accounts backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Session login/logout, CSRF and role-boundary tests with synthetic accounts."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -18,11 +13,6 @@ from rest_framework.test import APIClient
 
 
 class AuthenticationTests(TestCase):
-    """Regression scenarios for Authentication Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     @classmethod
     def setUpTestData(cls):
         """Prepare isolated AuthenticationTests fixtures for repeatable regression checks."""
@@ -34,7 +24,6 @@ class AuthenticationTests(TestCase):
         )
 
     def setUp(self):
-        """Prepare isolated AuthenticationTests fixtures for repeatable regression checks."""
         self.client = APIClient(enforce_csrf_checks=True)
         cache.clear()
         self.addCleanup(cache.clear)
@@ -53,7 +42,6 @@ class AuthenticationTests(TestCase):
         )
 
     def test_email_login_rotates_session_and_returns_only_safe_identity(self):
-        """Verify email login rotates session and returns only safe identity."""
         session = self.client.session
         session['guest_marker'] = 'before-login'
         session.save()
@@ -88,7 +76,6 @@ class AuthenticationTests(TestCase):
         self.assertTrue(self.student.check_password('auth-test-password'))
 
     def test_wrong_password_unknown_email_and_disabled_account_share_failure(self):
-        """Verify wrong password unknown email and disabled account share failure."""
         for email, password in (
             ('student@example.com', 'incorrect'),
             ('unknown@example.com', 'auth-test-password'),
@@ -105,7 +92,6 @@ class AuthenticationTests(TestCase):
         self.assertIsNone(self.disabled.last_activity_at)
 
     def test_login_requires_csrf_even_for_anonymous_requests(self):
-        """Verify login requires csrf even for anonymous requests."""
         data = {'email': 'student@example.com', 'password': 'auth-test-password'}
         response = self.client.post('/api/auth/login/', data, format='json')
         self.assertEqual(response.status_code, 403)
@@ -123,7 +109,6 @@ class AuthenticationTests(TestCase):
         self.assertIsNone(self.student.last_activity_at)
 
     def test_email_and_password_required_without_username_fallback(self):
-        """Verify email and password required without username fallback."""
         token = self.csrf_token()
         for payload in (
             {'username': 'student@example.com', 'password': 'auth-test-password'},
@@ -139,13 +124,11 @@ class AuthenticationTests(TestCase):
         self.assertEqual(self.login(password=' auth-test-password ').status_code, 401)
 
     def test_password_whitespace_is_preserved(self):
-        """Verify password whitespace is preserved."""
         self.student.set_password(' padded password ')
         self.student.save(update_fields=['password'])
         self.assertEqual(self.login(password=' padded password ').status_code, 200)
 
     def test_anonymous_and_basic_auth_cannot_access_private_endpoints(self):
-        """Verify anonymous and basic auth cannot access private endpoints."""
         self.assertEqual(self.client.get('/api/auth/me/').status_code, 403)
         self.assertEqual(self.client.post('/api/auth/logout/', {}, format='json').status_code, 403)
         self.assertEqual(self.client.get(
@@ -154,7 +137,6 @@ class AuthenticationTests(TestCase):
         ).status_code, 403)
 
     def test_logout_requires_post_and_current_csrf_then_invalidates_session(self):
-        """Verify logout requires post and current csrf then invalidates session."""
         token_before_login = self.csrf_token()
         response = self.login()
         token = response.json()['csrfToken']
@@ -182,7 +164,6 @@ class AuthenticationTests(TestCase):
         self.assertGreaterEqual(self.student.last_activity_at, activity)
 
     def test_successful_authenticated_activity_updates_internal_timestamp_only(self):
-        """Verify successful authenticated activity updates internal timestamp only."""
         self.login()
         earlier = timezone.now() - timedelta(days=1)
         get_user_model().objects.filter(pk=self.student.pk).update(last_activity_at=earlier)
@@ -199,7 +180,6 @@ class AuthenticationTests(TestCase):
         self.assertEqual(self.student.last_activity_at, now)
 
     def test_disabled_user_loses_existing_session_access(self):
-        """Verify disabled user loses existing session access."""
         self.login()
         get_user_model().objects.filter(pk=self.student.pk).update(is_active=False)
         self.student.refresh_from_db()
@@ -209,7 +189,6 @@ class AuthenticationTests(TestCase):
         self.assertEqual(self.student.last_activity_at, activity)
 
     def test_staff_uses_same_login_with_admin_role_and_no_internal_metadata(self):
-        """Verify staff uses same login with admin role and no internal metadata."""
         response = self.login(email='admin@example.com')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get('/api/auth/me/').json(), {
@@ -217,7 +196,6 @@ class AuthenticationTests(TestCase):
         })
 
     def test_csrf_bootstrap_is_public_and_not_cached(self):
-        """Verify csrf bootstrap is public and not cached."""
         response = self.client.get('/api/auth/csrf/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(set(response.json()), {'csrfToken'})

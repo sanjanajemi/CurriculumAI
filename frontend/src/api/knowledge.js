@@ -10,6 +10,9 @@ export const sourceAction = (id, action, signal) => {
   return apiRequest(`${root}${encodeURIComponent(id)}/${action}/`, { method: 'POST', body: {}, signal });
 };
 export const registerWebsite = (body, signal) => apiRequest(`${root}website/`, { method: 'POST', body, signal });
+/** Submit one File; resolve only after the response confirms a QUEUED source.
+ * Acceptance starts backend-owned ingestion, not successful indexing.
+ */
 export function uploadSource(file, signal) {
   const body = new FormData();
   body.append('file', file, file.name);

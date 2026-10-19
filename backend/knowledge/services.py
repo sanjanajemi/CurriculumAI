@@ -18,20 +18,12 @@ logger = logging.getLogger(__name__)
 
 
 class SourceAccessDenied(Exception):
-    """Controlled Source Access Denied boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """The source mutation requires an authenticated, active staff account."""
     pass
 
 
 class SourceRetryConflict(Exception):
-    """Controlled Source Retry Conflict boundary failure.
-
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Only a FAILED source can restart ingestion."""
     pass
 
 
@@ -114,7 +106,10 @@ def register_website(user, source_url, *, title=None):
 
 
 def retry_source(user, source_id):
-    """Requeue only one FAILED source; the worker restarts the complete pipeline."""
+    """Requeue a FAILED source under administrator/source locks and clear attempt state.
+
+    The worker restarts the full pipeline using the stored source, not a new upload.
+    Other states raise SourceRetryConflict; existing binary identity remains reserved."""
     with transaction.atomic():
         _locked_administrator(user)
         source = KnowledgeSource.objects.select_for_update().get(pk=source_id)

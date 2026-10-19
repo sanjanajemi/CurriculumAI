@@ -25,11 +25,7 @@ _ERRORS = {
 
 
 class EmbeddingError(Exception):
-    """Controlled Embedding Error boundary failure.
-    
-    Callers map this condition to a safe response instead of exposing raw internal
-    errors.
-    """
+    """Safe input, provider, vector or storage failure identified by a fixed code."""
     def __init__(self, code):
         """Retain a controlled failure code/field and fixed safe message; never attach raw
         sensitive exception text.
@@ -61,9 +57,10 @@ def validate_text(text):
 
 
 def validate_vectors(vectors, expected_count):
-    """Validate batch length, 1536-dimensional numeric values and finite float32
-    representability; return normalized vectors in input order.
-    """
+    """Return input-ordered vectors rounded to finite float32 values with the fixed dimension.
+
+    Reject malformed batches via EmbeddingError. This does not unit-normalise
+    vectors or reject zero norm; ingestion/retrieval enforce cosine eligibility."""
     if not isinstance(vectors, (list, tuple)) or len(vectors) != expected_count:
         raise EmbeddingError('INVALID_RESPONSE')
     result = []

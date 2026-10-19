@@ -1,9 +1,4 @@
-"""Regression tests for the knowledge backend boundary.
-
-Fixtures and provider/network mocks exercise success, failure and security
-invariants without real OpenAI credit. Test names identify the individual
-scenarios; isolated PostgreSQL/storage is required for database tests.
-"""
+"""Distinct Tier 1 usage counts and aggregate-only administrator responses."""
 from datetime import timedelta
 import json
 from unittest.mock import patch
@@ -24,13 +19,7 @@ from .usage import sources_with_usage
 
 
 class SourceUsageTests(TestCase):
-    """Regression scenarios for Source Usage Tests.
-
-    Use isolated fixture data and mocked external dependencies. Assertions
-    cover the behaviour named by each test, including rejected failure paths.
-    """
     def setUp(self):
-        """Prepare isolated SourceUsageTests fixtures for repeatable regression checks."""
         self.admin = get_user_model().objects.create_user(email='usage-admin@example.com', is_staff=True)
         self.student = get_user_model().objects.create_user(email='usage-private-student@example.com')
         self.other = get_user_model().objects.create_user(email='usage-other-student@example.com')
@@ -78,38 +67,32 @@ class SourceUsageTests(TestCase):
         return f'/api/knowledge/sources/{(source or self.source).pk}/'
 
     def test_unused_source_returns_integer_zeros(self):
-        """Verify unused source returns integer zeros."""
         data = self.client.get(self.detail_url()).data
         self.assertEqual((data['distinct_user_count'], data['conversation_count']), (0, 0))
         self.assertIs(type(data['distinct_user_count']), int)
         self.assertIs(type(data['conversation_count']), int)
 
     def test_one_user_one_source_once(self):
-        """Verify one user one source once."""
         self.cite(self.message(self.conversation()))
         self.assertEqual(self.counts(), (1, 1))
 
     def test_same_user_repeated_answers_same_conversation_count_once(self):
-        """Verify same user repeated answers same conversation count once."""
         conversation = self.conversation()
         for _ in range(5):
             self.cite(self.message(conversation))
         self.assertEqual(self.counts(), (1, 1))
 
     def test_same_user_multiple_conversations(self):
-        """Verify same user multiple conversations."""
         for _ in range(3):
             self.cite(self.message(self.conversation()))
         self.assertEqual(self.counts(), (1, 3))
 
     def test_multiple_users_and_conversations_count_independently(self):
-        """Verify multiple users and conversations count independently."""
         for owner in (self.student, self.student, self.other):
             self.cite(self.message(self.conversation(owner)))
         self.assertEqual(self.counts(), (2, 3))
 
     def test_duplicate_source_citations_do_not_inflate_either_count(self):
-        """Verify duplicate source citations do not inflate either count."""
         message = self.message(self.conversation())
         for _ in range(8):
             self.cite(message)
@@ -118,7 +101,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(), (1, 1))
 
     def test_multiple_sources_have_independent_counts(self):
-        """Verify multiple sources have independent counts."""
         other_source = self.new_source()
         first = self.message(self.conversation())
         self.cite(first)
@@ -128,17 +110,14 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(other_source), (2, 2))
 
     def test_tier2_citations_are_excluded(self):
-        """Verify tier2 citations are excluded."""
         self.cite(self.message(self.conversation(), tier='TIER_2'))
         self.assertEqual(self.counts(), (0, 0))
 
     def test_student_messages_with_citations_are_excluded(self):
-        """Verify student messages with citations are excluded."""
         self.cite(self.message(self.conversation(), role='STUDENT'))
         self.assertEqual(self.counts(), (0, 0))
 
     def test_mixed_tiers_count_only_grounded_assistant_usage(self):
-        """Verify mixed tiers count only grounded assistant usage."""
         conversation = self.conversation()
         for tier, role in (('TIER_2', 'ASSISTANT'), ('', 'STUDENT'), ('TIER_1', 'ASSISTANT')):
             self.cite(self.message(conversation, tier=tier, role=role))
@@ -146,33 +125,28 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(), (1, 1))
 
     def test_inactive_registered_students_still_count(self):
-        """Verify inactive registered students still count."""
         self.student.is_active = False
         self.student.save(update_fields=['is_active'])
         self.cite(self.message(self.conversation()))
         self.assertEqual(self.counts(), (1, 1))
 
     def test_staff_and_superuser_fixture_conversations_are_not_student_usage(self):
-        """Verify staff and superuser fixture conversations are not student usage."""
         superuser = get_user_model().objects.create_user(email='usage-super@example.com', is_superuser=True)
         for owner in (self.admin, superuser):
             self.cite(self.message(self.conversation(owner)))
         self.assertEqual(self.counts(), (0, 0))
 
     def test_live_foreign_key_not_snapshot_identifier_controls_counts(self):
-        """Verify live foreign key not snapshot identifier controls counts."""
         other_source = self.new_source()
         self.cite(self.message(self.conversation()), snapshot=other_source.pk)
         self.assertEqual(self.counts(), (1, 1))
         self.assertEqual(self.counts(other_source), (0, 0))
 
     def test_null_source_with_matching_snapshot_does_not_count(self):
-        """Verify null source with matching snapshot does not count."""
         self.cite(self.message(self.conversation()), null_source=True, snapshot=self.source.pk)
         self.assertEqual(self.counts(), (0, 0))
 
     def test_chunk_set_null_does_not_lose_source_usage(self):
-        """Verify chunk set null does not lose source usage."""
         material = DocumentChunk.objects.create(source=self.source, chunk_index=0, text='Course excerpt')
         citation = self.cite(self.message(self.conversation()), chunk=material)
         material.delete()
@@ -181,7 +155,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(), (1, 1))
 
     def test_existing_source_status_does_not_erase_historical_usage(self):
-        """Verify existing source status does not erase historical usage."""
         self.cite(self.message(self.conversation()))
         for status in KnowledgeSource.Status.values:
             with self.subTest(status=status):
@@ -189,7 +162,6 @@ class SourceUsageTests(TestCase):
                 self.assertEqual(self.counts(), (1, 1))
 
     def test_pending_deletion_and_undo_preserve_usage(self):
-        """Verify pending deletion and undo preserve usage."""
         self.cite(self.message(self.conversation()))
         request_deletion(self.admin, self.source.pk)
         self.assertEqual(self.counts(), (1, 1))
@@ -197,7 +169,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(), (1, 1))
 
     def test_hard_deleted_source_is_not_recreated_and_snapshots_remain(self):
-        """Verify hard deleted source is not recreated and snapshots remain."""
         material = DocumentChunk.objects.create(source=self.source, chunk_index=0, text='Course excerpt')
         citation = self.cite(self.message(self.conversation()), chunk=material)
         snapshot = {field.name: getattr(citation, field.name) for field in Citation._meta.fields
@@ -218,7 +189,6 @@ class SourceUsageTests(TestCase):
         self.assertFalse(KnowledgeSource.objects.filter(pk=source_id).exists())
 
     def test_conversation_and_account_deletion_update_live_counts(self):
-        """Verify conversation and account deletion update live counts."""
         first, second = self.conversation(), self.conversation(self.other)
         self.cite(self.message(first))
         self.cite(self.message(second))
@@ -229,7 +199,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.counts(), (0, 0))
 
     def test_admin_list_and_detail_expose_same_aggregate_fields(self):
-        """Verify admin list and detail expose same aggregate fields."""
         self.cite(self.message(self.conversation()))
         detail = self.client.get(self.detail_url())
         listing = self.client.get('/api/knowledge/sources/')
@@ -240,7 +209,6 @@ class SourceUsageTests(TestCase):
         self.assertIn('no-store', detail['Cache-Control'])
 
     def test_student_guest_and_inactive_administrator_denied(self):
-        """Verify student guest and inactive administrator denied."""
         for owner in (None, self.student):
             self.client.logout()
             if owner:
@@ -253,7 +221,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(self.client.get(self.detail_url()).status_code, 403)
 
     def test_responses_have_no_private_content_identity_or_conversation_ids(self):
-        """Verify responses have no private content identity or conversation ids."""
         self.student.last_activity_at = timezone.now() - timedelta(days=500)
         self.student.save(update_fields=['last_activity_at'])
         conversation = self.conversation()
@@ -273,7 +240,6 @@ class SourceUsageTests(TestCase):
         })
 
     def test_aggregation_does_not_select_sensitive_chat_or_user_columns(self):
-        """Verify aggregation does not select sensitive chat or user columns."""
         self.cite(self.message(self.conversation()))
         with CaptureQueriesContext(connection) as captured:
             data = KnowledgeSourceUsageSerializer(list(sources_with_usage()), many=True).data
@@ -285,7 +251,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(data[0]['distinct_user_count'], 1)
 
     def test_no_decryption_or_openai_call_for_statistics(self):
-        """Verify no decryption or openai call for statistics."""
         self.cite(self.message(self.conversation()))
         with patch('chat.encryption.decrypt_text', side_effect=AssertionError('Do not decrypt')) as decrypt, \
                 patch('qa.generation.openai_provider.OpenAI', side_effect=AssertionError('Do not generate')) as generation, \
@@ -297,7 +262,6 @@ class SourceUsageTests(TestCase):
         embedding.assert_not_called()
 
     def test_bulk_serialization_has_one_query_not_n_plus_one(self):
-        """Verify bulk serialization has one query not n plus one."""
         for index in range(25):
             source = self.new_source(title=f'Source {index}')
             self.cite(self.message(self.conversation()), source)
@@ -307,7 +271,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(sum(row['conversation_count'] for row in data), 25)
 
     def test_list_query_count_does_not_grow_per_source(self):
-        """Verify list query count does not grow per source."""
         with CaptureQueriesContext(connection) as first:
             self.assertEqual(self.client.get('/api/knowledge/sources/').status_code, 200)
         for index in range(15):
@@ -319,7 +282,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(len(response.data['results']), 16)
 
     def test_pagination_and_custom_queryset_preserve_source_order(self):
-        """Verify pagination and custom queryset preserve source order."""
         for index in range(51):
             self.new_source(title=f'Pagination {index}')
         first = self.client.get('/api/knowledge/sources/').data
@@ -332,7 +294,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual([row.pk for row in selected], [self.source.pk])
 
     def test_client_cannot_supply_counts_or_request_user_breakdown(self):
-        """Verify client cannot supply counts or request user breakdown."""
         self.cite(self.message(self.conversation()))
         response = self.client.get(f'/api/knowledge/sources/?user_id={self.other.pk}&conversation_id={uuid.uuid4()}')
         self.assertEqual(response.data['results'][0]['distinct_user_count'], 1)
@@ -342,7 +303,6 @@ class SourceUsageTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_missing_source_and_database_error_safe(self):
-        """Verify missing source and database error safe."""
         self.assertEqual(self.client.get(f'/api/knowledge/sources/{uuid.uuid4()}/').status_code, 404)
         with patch('knowledge.views.sources_with_usage', side_effect=DatabaseError('private database secret')):
             response = self.client.get(self.detail_url())

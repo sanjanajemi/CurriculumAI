@@ -98,7 +98,8 @@ def request_email_code(user_id, grant, email, *, admin, challenge_model, send_em
     """Email a securely random six-digit code only after password confirmation.
 
     Returns timing metadata only. Email/code state and cooldown roll back if delivery
-    fails. Sending is synchronous here, like registration; raw codes never enter logs.
+    fails. Sending is synchronous; service logs omit codes, but the development
+    console mailer prints email bodies.
     Raises controlled proof, recipient, cooldown or delivery errors.
     """
     email = get_user_model().objects.normalize_email(email)

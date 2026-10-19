@@ -38,11 +38,7 @@ class SourceInputSerializer(serializers.Serializer):
 
 
 class FileSourceSerializer(SourceInputSerializer):
-    """Explicit API field contract for File Source.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Validate one upload and optional title without extracting the document."""
     file = serializers.FileField(write_only=True)
 
     def validate_file(self, value):
@@ -57,11 +53,7 @@ class FileSourceSerializer(SourceInputSerializer):
 
 
 class WebsiteSourceSerializer(SourceInputSerializer):
-    """Explicit API field contract for Website Source.
-
-    Declared fields limit accepted or returned data; service logic enforces the business
-    operation.
-    """
+    """Validate a public HTTP(S) URL without DNS lookup or fetching."""
     source_url = serializers.CharField(max_length=2048, trim_whitespace=False)
 
     def validate_source_url(self, value):
@@ -89,9 +81,6 @@ class KnowledgeSourceSerializer(serializers.ModelSerializer):
                     and timezone.now() < source.delete_after)
 
     class Meta:
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         model = KnowledgeSource
         fields = ('id', 'title', 'source_type', 'original_filename', 'source_url', 'status',
                   'current_stage', 'failed_stage', 'error_message', 'uploaded_at',
@@ -109,8 +98,5 @@ class KnowledgeSourceUsageSerializer(KnowledgeSourceSerializer):
     conversation_count = serializers.IntegerField(read_only=True)
 
     class Meta(KnowledgeSourceSerializer.Meta):
-        """Django schema/serialization options; constraints and field allowlists are part
-        of the application contract.
-        """
         fields = KnowledgeSourceSerializer.Meta.fields + ('distinct_user_count', 'conversation_count')
         read_only_fields = fields
