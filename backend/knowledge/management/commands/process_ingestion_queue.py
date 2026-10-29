@@ -13,10 +13,11 @@ from ...ingestion_lock import QueueError
 
 
 class Command(BaseCommand):
-    """Django CLI adapter for process ingestion queue.
-    
-    Runs outside HTTP requests; service functions own state transitions and safety
-    checks.
+    """Drain or watch the persistent source queue outside the upload HTTP request.
+
+    IngestionWorker owns the singleton lock and stage transitions; the command
+    validates invocation and prints safe progress/counts. It may make paid embedding
+    calls for queued sources. Production must supervise watch-mode execution.
     """
     help = 'Drain queued knowledge sources sequentially, or poll continuously with --watch.'
 

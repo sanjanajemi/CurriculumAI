@@ -1,4 +1,3 @@
-/** Authenticated student password changes use current-password proof, never email codes. */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -10,6 +9,12 @@ import Button from '../../components/common/Button';
 import FormField from '../../components/common/FormField';
 import Notice from '../../components/common/Notice';
 
+/**
+ * Change the owner's password using current-password proof and matching new-password inputs.
+ * Consume AccountLayout state, hide the form during pending deletion, and use useForm for local
+ * feedback/submission locking. Apply the returned account, recheck identity and navigate on success;
+ * clear password inputs after an API attempt. Django owns policy/session invalidation, with no email step.
+ */
 export default function StudentPasswordChangePage() {
   const { account, receive, setNotice: onNotice } = useOutletContext();
   const [current, setCurrent] = useState('');

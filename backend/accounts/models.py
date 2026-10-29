@@ -122,10 +122,12 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class PendingEmailVerification(models.Model):
-    """Pending hashed-code challenge; no User exists until completion succeeds.
+    """Hashed registration challenge; requesting/verifying it creates no User.
 
     Expiry, failed attempts, resend time and verified time enforce one-time use.
     The completion grant is also matched to server-managed browser session state.
+    A challenge may exist for an already registered mailbox to preserve a generic
+    request receipt; completion still rejects duplicate accounts.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

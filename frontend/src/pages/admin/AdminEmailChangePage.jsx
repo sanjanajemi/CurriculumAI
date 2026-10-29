@@ -1,6 +1,3 @@
-/** Three-stage email UI. Django owns password proof, recipient validation and code consumption.
- * Passwords and codes stay in component memory, never URLs, logs or browser storage.
- */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -16,6 +13,13 @@ import FormField from '../../components/common/FormField';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import Notice from '../../components/common/Notice';
 
+/**
+ * Load the admin's own profile and guide password confirmation, new-email request and code verification.
+ * Local inputs/step state use useForm for validation/locking and useCountdown for resend feedback;
+ * Django owns the password grant, mailbox proof and expiry. A 409 restarts password confirmation.
+ * Success refreshes identity, publishes onNotice to AdminShell and returns to the account overview.
+ * Secrets remain in component memory; clear the password after proof attempts and the code on success.
+ */
 export default function AdminEmailChangePage({ onNotice }) {
   const { profile, error, reload } = useAdminProfile();
   const { refreshIdentity } = useAuth();
@@ -33,6 +37,7 @@ export default function AdminEmailChangePage({ onNotice }) {
     if (profile) document.getElementById(`admin-email-${step}`)?.focus();
   }, [step, profile]);
 
+  /** Request/resend proof, translate server cooldown and advance only after acceptance; rethrow to useForm. */
   const sendCode = async () => {
     try {
       const receipt = await adminApi.requestAdminEmailCode(email.trim());
@@ -46,6 +51,7 @@ export default function AdminEmailChangePage({ onNotice }) {
       throw failure;
     }
   };
+  /** Reset expired password proof on conflict before surfacing a safe error through the form runner. */
   const guarded = async (operation) => {
     try { await operation(); }
     catch (failure) {
@@ -56,6 +62,7 @@ export default function AdminEmailChangePage({ onNotice }) {
       throw failure;
     }
   };
+  /** Validate only the current step and perform its mutation under useForm's immediate submission lock. */
   const submit = (event) => {
     event.preventDefault();
     const validation = step === 'password' ? (!password ? { current_password: 'Enter your current password.' } : {})

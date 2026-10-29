@@ -1,6 +1,3 @@
-/** In-memory workspace state; persisted student turns are owned and encrypted by Django.
- * Each navigation invalidates earlier responses, so a late answer cannot replace another chat.
- */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as api from '../api/chat';
 import { answerNotice, chatError, guestHistory, historyMessage, HISTORY_PAGE_SIZE, mergeById, nextPage, questionError } from '../utils/chat';
@@ -8,6 +5,12 @@ import { answerNotice, chatError, guestHistory, historyMessage, HISTORY_PAGE_SIZ
 const emptyThread = () => ({ conversation: null, messages: [], earlierPage: null, loading: false, pending: false, error: '', failedTurn: null, draft: '', validation: '' });
 const ordered = (messages) => [...messages].sort((a, b) => a.sequence - b.sequence);
 
+/**
+ * Read the newest page of an oldest-first message API, keeping older pages lazy.
+ * @param {string} id Owned conversation UUID; Django performs the ownership check.
+ * @param {AbortSignal} signal Cancels reads when the workspace changes.
+ * @returns {Promise<object>} {messages, earlierPage}; earlierPage is null when no older page exists.
+ */
 async function recentMessages(id, signal) {
   // The API orders oldest first. Start at the final page and prepend earlier pages on demand.
   const first = await api.getMessages(id, 1, signal);
@@ -16,17 +19,30 @@ async function recentMessages(id, signal) {
   return { messages: page.results.map(historyMessage), earlierPage: lastPage > 1 ? lastPage - 1 : null };
 }
 
-/** Coordinate guest memory or the verified user's saved chats.
- * Returned actions own navigation, history paging and explicit failed-turn retries.
+/**
+ * Coordinate a workspace's local draft/turns with Django's saved conversation APIs.
+ * @param {object|null} user Verified student identity, or null for memory-only guest chat.
+ * @returns {object} thread contains conversation/messages, draft, paging, pending/loading,
+ * errors and a failed-turn retry anchor; history/archivedHistory hold separate paginated
+ * lists. archivedView selects the sidebar scope; management holds archive/restore feedback.
+ * Actions create/open/reset a thread, load older turns or more chats, send/retry, rename,
+ * delete, archive/restore and edit the draft. Navigation/unmount cancels thread requests
+ * and ignores stale results. Archiving the open chat resets its visible thread only.
+ * Django owns persistence/encryption; student retries reconcile saved turns before another QA call.
  */
 export default function useChat(user) {
   const [thread, setThread] = useState(emptyThread);
   const [history, setHistory] = useState({ items: [], next: null, loading: Boolean(user), error: '' });
+  const [archivedHistory, setArchivedHistory] = useState({ items: [], next: null, loading: false, error: '' });
+  const [archivedView, setArchivedView] = useState(false);
+  const [management, setManagement] = useState({ busyId: null, error: '' });
   const view = useRef(0);
   const currentId = useRef(null);
   const busy = useRef(false);
   const controllers = useRef(new Set());
   const historyVersion = useRef(0);
+  const archiveVersion = useRef(0);
+  const mutationBusy = useRef(false);
 
   const controller = useCallback(() => {
     const request = new AbortController();
@@ -42,42 +58,51 @@ export default function useChat(user) {
     controllers.current.clear();
   }, []);
 
-  const loadConversations = useCallback(async (page = 1) => {
+  /** Merge a saved-chat page without replacing newer local records; failures stay in history.error. */
+  const loadConversations = useCallback(async (page = 1, archived = false) => {
     if (!user) return;
-    const version = ++historyVersion.current;
-    setHistory((old) => ({ ...old, loading: true, error: '' }));
+    const versionRef = archived ? archiveVersion : historyVersion;
+    const update = archived ? setArchivedHistory : setHistory;
+    const version = ++versionRef.current;
+    update((old) => ({ ...old, loading: true, error: '' }));
     try {
-      const result = await api.listConversations(page);
-      if (version !== historyVersion.current) return;
-      setHistory((old) => {
+      const result = await api.listConversations(page, undefined, archived);
+      if (version !== versionRef.current) return;
+      update((old) => {
         // A list read may finish after local creation/rename. Preserve newer
         // server-confirmed records and already loaded pages instead of reverting them.
-        const incoming = result.results.map((row) => {
+        const incoming = result.results.filter((row) => Boolean(row.archived_at) === archived).map((row) => {
           const known = old.items.find((item) => item.id === row.id);
           return known && known.updated_at >= row.updated_at ? known : row;
         });
         return { items: mergeById(old.items, incoming).sort((a, b) => b.updated_at.localeCompare(a.updated_at)), next: nextPage(result.next), loading: false, error: '' };
       });
     } catch (error) {
-      if (version === historyVersion.current) setHistory((old) => ({ ...old, loading: false, error: chatError(error, 'Your chats couldn’t be loaded. Please try again.') }));
+      if (version === versionRef.current) update((old) => ({ ...old, loading: false, error: chatError(error, 'Your chats couldn’t be loaded. Please try again.') }));
     }
   }, [user]);
 
   useEffect(() => {
     loadConversations();
-    return () => { cancelView(); historyVersion.current += 1; };
+    return () => { cancelView(); historyVersion.current += 1; archiveVersion.current += 1; };
   }, [loadConversations, cancelView]);
 
   const rememberConversation = useCallback((conversation) => {
-    setHistory((old) => ({ ...old, items: mergeById(old.items, [conversation]).sort((a, b) => b.updated_at.localeCompare(a.updated_at)) }));
+    for (const [update, archived] of [[setHistory, false], [setArchivedHistory, true]]) {
+      update((old) => ({ ...old, items: (Boolean(conversation.archived_at) === archived
+        ? mergeById(old.items, [conversation]) : old.items.filter((item) => item.id !== conversation.id))
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at)) }));
+    }
   }, []);
 
+  /** Reset the active view/draft without deleting a saved conversation or its sidebar entry. */
   const newChat = useCallback(() => {
     cancelView();
     currentId.current = null;
     setThread(emptyThread());
   }, [cancelView]);
 
+  /** Fetch a selected chat and its newest turns; a view token rejects replies after navigation. */
   const openConversation = useCallback(async (conversation) => {
     cancelView();
     currentId.current = conversation.id;
@@ -94,6 +119,7 @@ export default function useChat(user) {
     } finally { controllers.current.delete(request); }
   }, [cancelView, controller, rememberConversation]);
 
+  /** Prepend the previous history page in sequence order; ChatPage restores the scroll offset. */
   const loadEarlier = async () => {
     if (!thread.earlierPage || thread.loading) return;
     const version = view.current;
@@ -108,8 +134,13 @@ export default function useChat(user) {
     } finally { controllers.current.delete(request); }
   };
 
-  /** Send a draft/shortcut, or reconcile and retry the unanswered failed turn.
-   * Guests send bounded local history; students send only owned conversation/turn IDs.
+  /**
+   * Optimistically show a user turn and request a complete answer, creating a saved chat if needed.
+   * @param {boolean} retry Retry the failed turn; registered flows first reconcile saved history.
+   * @param {string} [suggestedQuestion] Shortcut text; otherwise use the current draft.
+   * @returns {Promise<void>} Feedback/answer is published to thread; request failures retain a retry anchor.
+   * Guests submit bounded local context, while students submit conversation/turn IDs. A cancelled
+   * browser wait cannot roll back a server-accepted request, so stale replies are ignored.
    */
   const send = async (retry = false, suggestedQuestion) => {
     if (busy.current || thread.loading) return;
@@ -187,18 +218,50 @@ export default function useChat(user) {
     }
   };
 
+  /** Rename server-side, then update sidebar/active details; rejection is handled by the dialog. */
   const rename = async (conversation, title) => {
     const result = await api.renameConversation(conversation.id, title);
     rememberConversation(result);
     if (currentId.current === result.id) setThread((old) => ({ ...old, conversation: result }));
   };
+  /** Delete server-side before removing the sidebar row; reset the active thread only if selected. */
   const remove = async (conversation) => {
     await api.deleteConversation(conversation.id);
+    // Prevent an older list response from resurrecting a deleted/archived row.
+    historyVersion.current += 1;
+    archiveVersion.current += 1;
     if (currentId.current === conversation.id) newChat();
-    setHistory((old) => ({ ...old, items: old.items.filter((item) => item.id !== conversation.id) }));
-    loadConversations();
+    for (const update of [setHistory, setArchivedHistory]) update((old) => ({ ...old, loading: false, items: old.items.filter((item) => item.id !== conversation.id) }));
+    loadConversations(1, archivedView);
   };
 
-  return { thread, history, newChat, openConversation, loadEarlier, send, rename, remove,
+  /** Commit a non-destructive move before updating both lists; ignore stale in-flight reads. */
+  const moveConversation = async (conversation, archived) => {
+    if (mutationBusy.current) return;
+    mutationBusy.current = true;
+    setManagement({ busyId: conversation.id, error: '' });
+    try {
+      const result = await (archived ? api.archiveConversation : api.restoreConversation)(conversation.id);
+      historyVersion.current += 1;
+      archiveVersion.current += 1;
+      for (const update of [setHistory, setArchivedHistory]) update((old) => ({ ...old, loading: false }));
+      rememberConversation(result);
+      if (archived && currentId.current === conversation.id) newChat();
+      setManagement({ busyId: null, error: '' });
+    } catch (error) {
+      setManagement({ busyId: null, error: chatError(error, 'We couldn’t move this chat. Please try again.') });
+    } finally { mutationBusy.current = false; }
+  };
+
+  /** Share archive navigation between desktop and mobile sidebars; load its own paginated scope. */
+  const showArchived = (value) => {
+    setArchivedView(value);
+    setManagement((old) => ({ ...old, error: '' }));
+    loadConversations(1, value);
+  };
+
+  return { thread, history, archivedHistory, archivedView, management, showArchived,
+    archive: (conversation) => moveConversation(conversation, true), restore: (conversation) => moveConversation(conversation, false),
+    newChat, openConversation, loadEarlier, send, rename, remove,
     loadConversations, setDraft: (draft) => setThread((old) => ({ ...old, draft, validation: '' })) };
 }

@@ -1,9 +1,11 @@
-/** Native modal semantics provide focus trapping, Escape handling and inert background content. */
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-/** Restore focus on unmount and block Escape while busy.
- * suspended closes without unmounting, preserving File inputs during session checks.
+/**
+ * Native modal shell: showModal makes the background inert, with labelled heading and Tab wrapping.
+ * onClose requests parent dismissal; busy blocks Escape/close-button dismissal during mutations.
+ * suspended closes the native dialog without unmounting its children, preserving File inputs and
+ * verification state through session checks. Unmount restores focus to the trigger or workspace.
  */
 export default function Dialog({ title, children, onClose, busy = false, className = '', suspended = false }) {
   const dialog = useRef(null);
@@ -24,6 +26,7 @@ export default function Dialog({ title, children, onClose, busy = false, classNa
     if (suspended) element.close();
     else if (!element.open) element.showModal();
   }, [suspended]);
+  /** Wrap Tab among visible enabled controls so keyboard focus cannot move into the inert workspace. */
   const trapFocus = (event) => {
     if (event.key !== 'Tab') return;
     const focusable = [...dialog.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [tabindex="0"]')]

@@ -14,9 +14,21 @@ def store_chunks(source: KnowledgeSource, content, *, config=None) -> tuple[Docu
     # Clean/validate before touching old chunks. Extraction/fetching is a separate call.
     """Build drafts, then replace source chunks under one source-locked transaction.
 
-    Return saved chunks. ChunkingError reports bad content/source state or storage
-    failure. Failed replacement preserves old rows; success clears old citation
-    chunk links through SET_NULL while retaining snapshots."""
+    Args:
+        source: Persisted source whose identity must match the extraction result.
+        content: ExtractedContent to clean and convert into drafts.
+        config: Optional ChunkingConfig passed to build_chunks.
+
+    Returns:
+        Tuple of saved DocumentChunks in zero-based order, without embeddings.
+
+    Raises:
+        ChunkingError: Invalid content, stale/missing source, INDEXED or
+            PENDING_DELETION state, or database storage failure.
+
+    Failed replacement preserves old rows. Success removes all old chunks/vectors
+    and clears historical citation chunk links through SET_NULL, retaining snapshots.
+    """
     drafts = build_chunks(content, config=config)
     return _store_chunk_drafts(source, content, drafts)
 

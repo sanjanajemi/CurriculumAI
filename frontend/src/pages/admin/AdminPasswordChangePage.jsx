@@ -1,4 +1,3 @@
-/** Authenticated administrator password changes use current-password proof, never email codes. */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -10,6 +9,12 @@ import Button from '../../components/common/Button';
 import FormField from '../../components/common/FormField';
 import Notice from '../../components/common/Notice';
 
+/**
+ * Submit current/new/confirmation passwords to the administrator password endpoint.
+ * useForm handles local policy/mismatch feedback and duplicate submission; Django enforces the
+ * full policy and session rules. Clear all passwords after an attempt. On success refresh identity,
+ * publish the shell notice and return to the overview; no email-code flow is used here.
+ */
 export default function AdminPasswordChangePage({ onNotice }) {
   const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');

@@ -2,6 +2,11 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ShieldCheck } from 'lucide-react';
 import CurriculumAILogo from '../branding/CurriculumAILogo';
 
+/**
+ * Frame authentication/recovery children with shared branding, responsive navigation and main landmark.
+ * The child AuthCard supplies page content; this layout neither checks identity nor submits forms.
+ * CSS selects the login-only entry treatment without changing registration/recovery responsibilities.
+ */
 export default function AuthLayout({ children }) {
   return <div className="auth-layout">
     <a className="skip-link" href="#main">Skip to content</a>

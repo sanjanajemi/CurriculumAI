@@ -13,7 +13,12 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import RegistrationSteps from '../../components/common/RegistrationSteps';
 
-/** Request email proof or complete registration; the Django session grant authorises creation. */
+/**
+ * Handle registration's email-request and final password steps using shared transient progress.
+ * The verification step lives on VerifyEmailPage; progress selects UI only, while Django's
+ * browser-bound grant authorizes creation. useForm handles validation/errors, cooldowns honour
+ * Retry-After, and successful creation clears inputs/progress before /me confirms automatic login.
+ */
 export default function RegisterPage() {
   const { progress, setProgress, clear } = useRegistration();
   const [email, setEmail] = useState(progress.email);
@@ -27,6 +32,7 @@ export default function RegisterPage() {
   const finalStep = progress.stage === 'password';
   if (progress.stage === 'verify') return <Navigate to="/verify-email" replace />;
 
+  /** Request a code or create the verified account; retain safe cooldown/expired-proof feedback on failure. */
   const submit = (event) => {
     event.preventDefault();
     if (wait) return;

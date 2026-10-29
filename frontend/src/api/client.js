@@ -5,7 +5,12 @@ export const SESSION_RECHECK_EVENT = 'curriculumai:session-recheck';
 const FORM_FIELDS = new Set(['email', 'password', 'password_confirm', 'code', 'current_password', 'title', 'question', 'file', 'source_url', 'phone_number']);
 const UNAVAILABLE = 'We couldn’t connect right now. Please try again shortly.';
 
-/** Only controlled messages leave this layer; response bodies and internal exceptions are never logged. */
+/**
+ * Carry UI-safe failures between transport, hooks and form components; no logging occurs here.
+ * status drives permission/conflict handling, fields holds allowlisted validation text, retryAfter
+ * is a seconds delay, studentMessageId is the saved QA retry anchor, and code is an allowed conflict.
+ * Callers constructing this error must supply safe message/metadata; the class itself does not redact.
+ */
 export class ApiError extends Error {
   constructor(message, { status = 0, fields = {}, retryAfter = null, studentMessageId = null, code = null } = {}) {
     super(message);
@@ -18,17 +23,25 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Parse an HTTP Retry-After delta or date using the caller's clock.
+ * @param {string|null} value Header text from the HTTP response.
+ * @param {number} [now] Epoch milliseconds used when converting a date to a remaining interval.
+ * @returns {number|null} Non-negative seconds, or null when absent/malformed.
+ */
 export function retryAfterSeconds(value, now = Date.now()) {
   if (!value) return null;
   const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - now) / 1000);
   return Number.isFinite(seconds) ? Math.max(0, seconds) : null;
 }
 
+/** Bound string/list field messages for display; ignore non-string response values. */
 function validationText(value) {
   const parts = Array.isArray(value) ? value : [value];
   return parts.filter((item) => typeof item === 'string').map((item) => item.slice(0, 300)).join(' ');
 }
 
+/** Map HTTP failure status to safe ApiError metadata; discard arbitrary provider/infrastructure bodies. */
 function responseError(response, data) {
   const status = response.status;
   const retryAfter = retryAfterSeconds(response.headers.get('Retry-After'));
@@ -56,8 +69,13 @@ function responseError(response, data) {
   return new ApiError(message, { status, fields, retryAfter, studentMessageId, code });
 }
 
-/** Make one cookie-authenticated request with timeout/cancellation and safe errors.
- * FormData keeps browser-generated boundaries; JSON is used for other bodies.
+/**
+ * Perform one cookie-authenticated fetch without CSRF bootstrapping or automatic retries.
+ * @param {string} path Relative API path appended to the configured backend prefix.
+ * @param {object} [options] Method/body/headers, caller AbortSignal and per-request timeoutMs.
+ * @returns {Promise<object|null>} Parsed object/array on success, or null for HTTP 204.
+ * JSON-encode ordinary bodies; let the browser set FormData boundaries. HTTP, malformed-body,
+ * timeout and cancellation failures become safe ApiError values; cleanup releases abort listeners/timers.
  */
 async function transport(path, { method = 'GET', body, headers = {}, signal, timeoutMs = 20000 } = {}) {
   const controller = new AbortController();
@@ -88,7 +106,15 @@ async function transport(path, { method = 'GET', body, headers = {}, signal, tim
   }
 }
 
-/** Fetch a fresh CSRF token for every mutation: login and registration rotate it. Never retry a POST implicitly. */
+/**
+ * Public transport boundary for /api/ paths: obtain fresh CSRF proof before each mutation.
+ * Login/registration can rotate the token, so a cached value could reject the next legitimate action.
+ * @param {string} path Relative API route, never a response-provided external pagination URL.
+ * @param {object} [options] Passed to transport, including body, signal and timeoutMs overrides.
+ * @returns {Promise<object|null>} Decoded response; rejects with ApiError without replaying a mutation.
+ * Protected 401/403 responses dispatch a session recheck event. Rechecking identity does not retry
+ * the original operation, which may have side effects or incur generation cost.
+ */
 export async function apiRequest(path, options = {}) {
   if (!path.startsWith('/api/')) throw new ApiError('Invalid API request.');
   const method = (options.method ?? 'GET').toUpperCase();

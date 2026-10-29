@@ -1,12 +1,17 @@
-/** Files stay in memory; closing the upload dialog does not interrupt sequential submission. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { uploadSource } from '../api/knowledge';
 import { validateSourceFile, adminError } from '../utils/admin';
 import { hashSourceFile } from '../utils/fileHash';
 
-/** Keep selected Files and retry state above the upload dialog.
- * enabled follows the verified session. onSubmitted refreshes accepted sources;
- * onComplete runs only when every item was accepted, not when ingestion finishes.
+/**
+ * Own File references, sequential worker hashing and one-at-a-time HTTP transfers above the dialog.
+ * @param {boolean} enabled Allows new work only for the verified, non-logging-out admin session.
+ * @param {Function} onSubmitted Refreshes source views after each confirmed upload acceptance.
+ * @param {Function} onComplete Closes the dialog only after all rows were accepted, not indexed.
+ * @returns {object} items carry selection/hash/transfer errors and statuses; add/start/retry/remove/
+ * clearFinished edit the queue. selected/checking/running/pending drive controls and the shell banner.
+ * Local/backend duplicates release File references; failed retained transfers can be retried while
+ * other files continue. Unmount aborts workers/requests; closing only the dialog preserves this hook.
  */
 export default function useUploadQueue(enabled, onSubmitted, onComplete) {
   const [items, setItems] = useState([]);
@@ -76,6 +81,7 @@ export default function useUploadQueue(enabled, onSubmitted, onComplete) {
       if (!controller.signal.aborted) setItems((old) => [...old]);
     });
   }, [enabled, items]);
+  /** Snapshot a FileList, validate metadata and enqueue hashing; selection alone never uploads. */
   const add = useCallback((files) => {
     // FileList is live: snapshot it before resetting the picker, rather than
     // reading it later inside React's deferred state updater.

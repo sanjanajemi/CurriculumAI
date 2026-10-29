@@ -1,6 +1,10 @@
 import { useId } from 'react';
 
-/** The open C and three connected nodes represent learning connections, without answer-tier branding. */
+/**
+ * Render the original scalable emblem with a per-instance gradient ID to avoid SVG collisions.
+ * size sets both dimensions; the icon is decorative, so its parent supplies any accessible name.
+ * The open C/connected nodes represent learning connections, independently of answer tiers.
+ */
 export default function CurriculumAIIcon({ className = '', size = 44 }) {
   const gradient = useId();
   return (

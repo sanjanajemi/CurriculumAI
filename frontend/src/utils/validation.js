@@ -2,11 +2,13 @@
 // Match the backend's initial 60-second resend cooldown; Retry-After overrides it.
 export const RESEND_COOLDOWN_SECONDS = 60;
 
+/** Return early email shape/length feedback as a field map; normalization/uniqueness are server decisions. */
 export function emailErrors(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.trim().length <= 254
     ? {} : { email: 'Enter a valid email address.' };
 }
 
+/** Check local length/matching only and return a field map; never claim full Django policy acceptance. */
 export function passwordErrors(password, confirmation) {
   const errors = {};
   if (password.length < 8) errors.password = 'Use at least 8 characters.';

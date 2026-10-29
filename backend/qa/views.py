@@ -23,6 +23,7 @@ from drf_spectacular.utils import extend_schema_view
 
 from chat.selectors import conversations_for_user
 from .api_config import MAX_ANSWER_REQUEST_BYTES
+from .diagnostics import answer_diagnostics
 from .fallback.common import FRIENDLY_ERROR, FallbackResult, FallbackStatus
 from .multiturn import answer_question
 from .permissions import IsGuestOrStudent
@@ -91,7 +92,9 @@ class AnswerView(APIView):
         if user is not None:
             # Foreign and absent conversation UUIDs have the same response.
             get_object_or_404(conversations_for_user(user), pk=values['conversation_id'])
-        response = answer_question(user=user, **values)
+        with answer_diagnostics() as diagnostic:
+            response = answer_question(user=user, **values)
+            diagnostic.report(response.result)
         result = response.result
         if isinstance(result, FallbackResult) and result.status == FallbackStatus.FAILURE:
             if result.error_code == 'ACCESS_DENIED':

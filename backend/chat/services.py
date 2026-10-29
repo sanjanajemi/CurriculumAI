@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Max
 from django.http import Http404
+from django.utils import timezone
 
 from .encryption import encrypt_text, message_content, message_context, title_context
 from .models import Conversation, Message
@@ -81,7 +82,18 @@ def automatic_title(question):
 
 
 def create_conversation(user):
-    """Create an owned conversation with an encrypted initial title in one transaction."""
+    """Create an owned conversation with an encrypted initial title in one transaction.
+
+    Args:
+        user: Authenticated student, rechecked under an account row lock.
+
+    Returns:
+        Saved Conversation with an encrypted "New chat" title and no messages.
+
+    Raises:
+        ChatAccessDenied: Caller is a guest, disabled account or administrator.
+        ChatEncryptionError: Encryption/key validation fails; no row is committed.
+    """
     with transaction.atomic():
         student = _locked_student(user)
         conversation = Conversation(owner=student)
@@ -104,6 +116,21 @@ def rename_conversation(user, conversation_id, title):
         return conversation
 
 
+def set_conversation_archived(user, conversation_id, *, archived):
+    """Archive/restore an owned chat under the existing account/conversation locks.
+
+    Repeated calls are idempotent. Do not rewrite ciphertext, messages, citations
+    or activity timestamps: restoring returns the same history in its usual order.
+    """
+    with transaction.atomic():
+        student = _locked_student(user)
+        conversation = _owned_conversation(student, conversation_id, lock=True)
+        if archived != (conversation.archived_at is not None):
+            conversation.archived_at = timezone.now() if archived else None
+            conversation.save(update_fields=['archived_at'])
+        return conversation
+
+
 def delete_conversation(user, conversation_id):
     """Lock and delete only the caller's owned conversation, cascading its messages and
     citations.
@@ -119,8 +146,29 @@ def _append_message(user, conversation_id, content, *, role, tier='', fallback_r
 
     Account then conversation locks prevent concurrent MAX+1 allocation races.
     The first student question also sets an encrypted title unless manually named.
-    Return the saved Message; invalid input/access and storage/encryption failures
-    propagate to the API's safe error boundary."""
+    This internal function receives role/tier metadata from the public wrappers;
+    callers must not pass client-selected assistant metadata.
+
+    Args:
+        user: Enabled student whose account is locked first.
+        conversation_id: Owned conversation UUID, locked before sequence allocation.
+        content: Nonblank plaintext within MESSAGE_LIMIT; encrypted before saving.
+        role: Server-selected student or assistant role.
+        tier: Assistant response tier, or empty for student turns.
+        fallback_reason: Known reason for Tier 2 only; otherwise empty.
+
+    Returns:
+        Saved Message with a unique zero-based sequence and ciphertext content.
+
+    Raises:
+        InvalidChatInput: Message text is invalid.
+        ChatAccessDenied: Account is not an enabled student.
+        Http404: Conversation is absent or belongs to another owner.
+        ChatEncryptionError: Text encryption or key validation fails.
+
+    Database errors also propagate to the safe API/service boundary. Message/title
+    writes roll back together; no provider call occurs in this storage service.
+    """
     content = _validate_text(content, limit=MESSAGE_LIMIT)
     with transaction.atomic():
         student = _locked_student(user)

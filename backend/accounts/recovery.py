@@ -49,6 +49,16 @@ def request_password_reset(email):
     # Identical cooldown behavior for eligible, disabled and unknown addresses.
     """Apply the same email-keyed cooldown to every request and email Django reset links
     only to eligible accounts.
+
+    Args:
+        email: Canonical, validated mailbox supplied by the request serializer.
+
+    Returns:
+        None for unknown, ineligible, cooldown-limited and delivered requests alike.
+
+    Updates a hashed cache key and may synchronously send email. Delivery errors
+    are logged without recipient/token details and suppressed; this does not
+    guarantee equal response timing across account states.
     """
     key = 'password-reset-email:' + salted_hmac('accounts.password-reset', email).hexdigest()
     # Cache keys need not contain the raw mailbox, and the same cooldown/receipt
@@ -103,8 +113,23 @@ def check_reset_link(uid, token):
 
 
 def reset_password(uid, token, password, password_confirm):
-    """Lock the account, recheck its token and use SetPasswordForm; a changed password
-    invalidates the token and old sessions.
+    """Consume valid reset proof by saving a new password hash under an account lock.
+
+    Args:
+        uid: URL-safe base64 account ID from the reset link, received in the body.
+        token: Django's time-limited reset token, also received in the body.
+        password: Proposed new password, checked by SetPasswordForm.
+        password_confirm: Matching new-password confirmation.
+
+    Returns:
+        None on success. The HTTP adapter separately logs out this browser.
+
+    Raises:
+        InvalidResetLink: Account is ineligible or token is invalid/expired.
+        PasswordFormInvalid: New passwords fail confirmation or Django policy.
+
+    Changing the hash invalidates the token and old session authentication hashes;
+    this service does not issue a new login session or send another email.
     """
     with transaction.atomic():
         user = _reset_user(uid, lock=True)

@@ -1,6 +1,10 @@
-/** Last-resort recovery for render/lazy-module failures, separate from ordinary API feedback. */
 import { Component } from 'react';
 
+/**
+ * Last-resort React boundary for descendant render/lazy-module failures.
+ * Retain only a failure flag and offer a full reload without exposing exception details.
+ * Ordinary rejected API requests and event-handler errors must be handled by their callers.
+ */
 export default class AppErrorBoundary extends Component {
   state = { failed: false };
 

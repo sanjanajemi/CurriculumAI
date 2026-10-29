@@ -4,6 +4,7 @@ persistence.
 Belongs to qa.
 """
 from dataclasses import replace
+from ..diagnostics import capture_error, citation_regeneration, stage
 from uuid import UUID
 
 from django.db import DatabaseError, transaction
@@ -19,9 +20,19 @@ from ..generation_config import MAX_EVIDENCE_CHUNKS
 from ..retrieval import RetrievalStatus, _eligible_chunks
 from ..routing import RoutingDecision, RoutingOutcome, evaluate_evidence
 from ..routing_config import RoutingConfig
-from .common import CitationSnapshot, GenerationError, GenerationResult
+from .common import CitationQuoteMismatch, CitationSnapshot, GenerationError, GenerationResult
 from .openai_provider import OpenAITier1Provider
 from .prompts import build_prompt, validate_response
+
+
+# Only the recovery prompt changes; question, evidence, context and schema stay identical.
+_QUOTE_REGENERATION_INSTRUCTIONS = '''
+Regenerate the complete structured response. A previous attempt failed the exact
+citation-quotation check. Copy every citation quote directly as one exact,
+contiguous substring of its corresponding supplied evidence passage. Preserve
+whitespace and punctuation; do not paraphrase, reconstruct or join separated text.
+Keep one citation entry per unique used marker and obey all original grounding,
+whole-question support and response-format requirements.'''
 
 
 def _evidence(decision):
@@ -100,20 +111,37 @@ def _latest_question(user, conversation_id, question, *, lock=False):
 
 def generate_tier1(question, decision, *, provider=None, user=None, conversation_id=None,
                    context=None, expected_student_message_id=None):
-    """Assess whole-question support and generate with one provider call.
+    """Assess whole-question support; regenerate once only for an exact-quote mismatch.
 
-    question stays separate from bounded context; only decision.evidence supplies
-    citation material. provider is injectable for tests. An authenticated caller
-    must supply an owned conversation with the latest unanswered question;
-    expected_student_message_id anchors that turn across the network wait.
+    Args:
+        question: Current question, kept separate from conversation context.
+        decision: Tier 1 RoutingDecision whose evidence is the only citation material.
+        provider: Optional JSON-generation adapter; defaults to OpenAI.
+        user: Session student, or None for a non-persistent guest answer.
+        conversation_id: Owned conversation with the latest unanswered question;
+            required for an authenticated caller and disallowed for guests.
+        context: Optional bounded ContextWindow used for interpretation, not evidence.
+        expected_student_message_id: Optional turn ID to recheck across the network wait.
 
-    Return GenerationResult, in memory for guests or with an encrypted assistant
-    message and atomically saved citations for students. Recheck turn/evidence
-    freshness after generation; no row lock spans the provider request. Raise
-    GenerationError for rejected support, provider, validation or storage failures;
-    the dispatcher alone decides whether an error permits Tier 2."""
+    Returns:
+        GenerationResult with validated citation snapshots and, for students, the
+        encrypted assistant message ID. Guests receive an in-memory result only.
+
+    Raises:
+        GenerationError: Rejected support, stale evidence/turn, denied access,
+            provider, response, citation, encryption or database failure. Only
+            INSUFFICIENT_SUPPORT permits evidence-based fallback; the dispatcher
+            separately allowlists citation/response rejection and STALE_EVIDENCE
+            for technical recovery after this service unwinds its transaction.
+
+    No row lock spans the provider request. Final freshness checks, encrypted
+    message creation and citation writes share a transaction to prevent partial
+    assistant answers.
+    """
     try:
+        stage('EVIDENCE_PREPARATION', tier='TIER_1')
         evidence = _evidence(decision)
+        stage('PROMPT_PREPARATION')
         prompt = build_prompt(question, evidence, context=context)
         authenticated = user is not None and user.is_authenticated
         if authenticated and conversation_id is None:
@@ -121,23 +149,56 @@ def generate_tier1(question, decision, *, provider=None, user=None, conversation
         if not authenticated and conversation_id is not None:
             raise GenerationError('ACCESS_DENIED')
         with transaction.atomic():
+            stage('CONVERSATION_EVIDENCE_CHECK')
             turn_id = (_latest_question(user, conversation_id, question)
                        if authenticated else None)
             if expected_student_message_id is not None and turn_id != expected_student_message_id:
                 raise GenerationError('STALE_CONVERSATION')
             snapshots = _load_evidence(evidence)
+        stage('PROVIDER_CONFIGURATION')
         provider = OpenAITier1Provider() if provider is None else provider
-        try:
-            payload = provider.generate(prompt)
-        except GenerationError:
-            raise
-        except Exception:
-            raise GenerationError('PROVIDER_FAILURE') from None
-        answer, positions = validate_response(payload, evidence)
+        quote_error = None
+        for attempt in range(2):
+            try:
+                stage('PROVIDER_REQUEST')
+                payload = provider.generate(prompt)
+            except GenerationError as error:
+                if attempt and error.code == 'INVALID_RESPONSE':
+                    # Malformed repair output still belongs to citation recovery;
+                    # provider outages and safety refusals retain their own codes.
+                    raise quote_error from None
+                raise
+            except Exception:
+                raise GenerationError('PROVIDER_FAILURE') from None
+            try:
+                stage('RESPONSE_STRUCTURE')
+                answer, positions = validate_response(payload, evidence)
+                break
+            except CitationQuoteMismatch as error:
+                if attempt:
+                    raise
+                quote_error = error
+                # Check freshness before spending on regeneration; no locks span
+                # either provider call, and nothing from the rejected answer is saved.
+                stage('REGENERATION_ELIGIBILITY_CHECK')
+                with transaction.atomic():
+                    if authenticated and _latest_question(user, conversation_id, question) != turn_id:
+                        raise GenerationError('STALE_CONVERSATION')
+                    if _load_evidence(evidence) != snapshots:
+                        raise GenerationError('STALE_EVIDENCE')
+                prompt = replace(prompt, instructions=prompt.instructions + _QUOTE_REGENERATION_INSTRUCTIONS)
+                citation_regeneration()
+            except GenerationError as error:
+                if attempt and error.code in {'INSUFFICIENT_SUPPORT', 'INVALID_RESPONSE', 'EMPTY_ANSWER', 'INVALID_CITATION'}:
+                    # Retain the original citation-recovery reason rather than
+                    # pretending the initial evidence was insufficient.
+                    raise quote_error from None
+                raise
         citations = tuple(snapshots[i - 1] for i in positions)
         result = GenerationResult(answer=answer, citations=citations)
         try:
             with transaction.atomic():
+                stage('FINAL_ELIGIBILITY_CHECK')
                 # Account -> conversation -> sources -> chunks; all locks are
                 # held only during final validation and the atomic write.
                 if authenticated and _latest_question(user, conversation_id, question, lock=True) != turn_id:
@@ -145,16 +206,20 @@ def generate_tier1(question, decision, *, provider=None, user=None, conversation
                 if _load_evidence(evidence, lock=True) != snapshots:
                     raise GenerationError('STALE_EVIDENCE')
                 if authenticated:
+                    stage('ASSISTANT_PERSISTENCE', persistence=True)
                     message = append_assistant_message(user, conversation_id, answer, tier=Message.Tier.TIER_1)
                     Citation.objects.bulk_create([
                         Citation(message=message, source_id=c.source_identifier_snapshot,
                                  chunk_id=c.chunk_id, **c.record_fields()) for c in citations
                     ])
                     result = replace(result, assistant_message_id=message.pk)
+            if attempt:
+                citation_regeneration(succeeded=True)
             return result
         except DatabaseError:
             raise GenerationError('STORAGE_FAILURE') from None
-    except GenerationError:
+    except GenerationError as error:
+        capture_error(error.code)
         raise
     except (ChatAccessDenied, Http404):
         raise GenerationError('ACCESS_DENIED') from None

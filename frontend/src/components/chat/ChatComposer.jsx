@@ -2,7 +2,12 @@ import { useLayoutEffect, useRef } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { byteLength, QUESTION_BYTES } from '../../utils/chat';
 
-/** A single labelled textarea preserves programming whitespace and native keyboard editing. */
+/**
+ * Controlled question input: the parent owns value, validation, pending state and sending.
+ * Resize to the draft up to 180px; enforce the UTF-8 request budget without rewriting code.
+ * Enter sends, Shift+Enter adds a line, and IME composition is left to the browser.
+ * Pending answers make the draft read-only; the guest flag changes the persistence notice.
+ */
 export default function ChatComposer({ value, onChange, onSend, pending, disabled, error, guest }) {
   const input = useRef(null);
   useLayoutEffect(() => {

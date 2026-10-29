@@ -55,9 +55,23 @@ def _grant_hash(grant, *, admin):
 def confirm_password(user_id, current_password, *, admin, challenge_model):
     """Check Django password proof and replace this owner's browser-bound grant.
 
-    Returns an opaque grant for SERVER session storage, never the HTTP body.
-    A previous resend deadline survives reconfirmation to prevent cooldown bypass.
-    Raises CurrentPasswordInvalid or AccountAccessDenied without recording passwords.
+    Args:
+        user_id: Session owner's account ID; never selected from an HTTP payload.
+        current_password: Plaintext proof checked with Django's password hasher.
+        admin: Role fixed by the calling student/administrator service wrapper.
+        challenge_model: Corresponding role-specific email-verification model.
+
+    Returns:
+        Opaque grant for server session storage only, never the HTTP response body.
+
+    Raises:
+        CurrentPasswordInvalid: Password proof fails.
+        AccountAccessDenied: Account is disabled, absent or has the wrong role.
+        AccountDeletionPending: A student has an outstanding deletion request.
+
+    Replaces challenge proof under an account lock, storing only the grant HMAC
+    and password-hash snapshot. A previous resend deadline survives reconfirmation
+    to prevent cooldown bypass; no plaintext password is recorded.
     """
     with transaction.atomic():
         user = _locked_owner(user_id, admin=admin)
@@ -97,10 +111,27 @@ def _validate_replacement(user, email):
 def request_email_code(user_id, grant, email, *, admin, challenge_model, send_email=send_mail):
     """Email a securely random six-digit code only after password confirmation.
 
-    Returns timing metadata only. Email/code state and cooldown roll back if delivery
-    fails. Sending is synchronous; service logs omit codes, but the development
-    console mailer prints email bodies.
-    Raises controlled proof, recipient, cooldown or delivery errors.
+    Args:
+        user_id: Session owner's account ID.
+        grant: Opaque proof retained in this browser's server-managed session.
+        email: Validated replacement address; canonicalized and uniqueness-checked.
+        admin: Role fixed by the caller's service wrapper.
+        challenge_model: Role-specific challenge model selected by that wrapper.
+        send_email: Injectable synchronous mail sender; tests use an isolated backend.
+
+    Returns:
+        Receipt with detail, server_time, expires_at and resend_after; no code/hash.
+
+    Raises:
+        PasswordProofRequired: Missing, stale or mismatched password grant.
+        SameEmail: Replacement is the current canonical address.
+        EmailUnavailable: Another account already uses the replacement.
+        ResendTooSoon: Challenge is still in its resend cooldown.
+        EmailDeliveryUnavailable: Delivery failed; challenge and cooldown roll back.
+
+    Owner/role and pending-deletion errors also propagate from _locked_owner.
+    Sending occurs under the account transaction. Service logs omit codes, but
+    the development console mailer prints email bodies.
     """
     email = get_user_model().objects.normalize_email(email)
     with transaction.atomic():
@@ -136,9 +167,26 @@ def request_email_code(user_id, grant, email, *, admin, challenge_model, send_em
 def verify_and_change_email(user_id, grant, code, *, admin, challenge_model):
     """Consume mailbox proof and change the same account's login email in one transaction.
 
-    The account lock serializes confirmation/resend/completion. Wrong-attempt counts
-    commit before rejection; uniqueness races roll back the email change. Role and
-    permissions are untouched, and Django's session identity remains the same user ID.
+    Args:
+        user_id: Session owner's account ID.
+        grant: Password-proof grant from the server-managed browser session.
+        code: Submitted six-digit replacement-mailbox code.
+        admin: Role fixed by the calling service wrapper.
+        challenge_model: Matching role-specific challenge table.
+
+    Returns:
+        Updated User, retaining its ID, role, password and owned records. The view
+        removes the consumed grant from session state.
+
+    Raises:
+        PasswordProofRequired: Browser/identity/password proof is no longer valid.
+        InvalidVerification: Code is missing, expired, wrong or attempt-limited.
+        EmailUnavailable: Replacement was taken, including a uniqueness race.
+        SameEmail: Replacement now equals the account's canonical email.
+
+    Owner/role and pending-deletion errors also propagate from _locked_owner.
+    The account lock serializes proof mutations. Wrong-attempt increments commit
+    before rejection; successful identity update and challenge deletion are atomic.
     """
     changed = None
     with transaction.atomic():

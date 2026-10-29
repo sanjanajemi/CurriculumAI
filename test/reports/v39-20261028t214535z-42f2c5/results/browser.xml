@@ -1,0 +1,60 @@
+<testsuites id="" name="" tests="8" failures="0" skipped="0" errors="0" time="33.14776">
+<testsuite name="B_cases.spec.js" timestamp="2026-10-28T21:46:41.465Z" hostname="" tests="8" failures="0" skipped="0" time="24.302" errors="0">
+<testcase name="B01 — student registration, verification, logout and login interface" classname="B_cases.spec.js" time="5.913">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B01-—-student-regi-5fe74--logout-and-login-interface\attachments\Actual-browser-screenshot-63d23cde059058480d1c6da92c12ceb34be90e1f.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B02 — guest submission, pending state, answer and tier identification" classname="B_cases.spec.js" time="1.745">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B02-—-guest-submis-7906e-wer-and-tier-identification\attachments\Actual-browser-screenshot-ef55bbff8636c53cfe9827519ff96ce8d2a0efe4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B03 — conversation navigation, reopen, rename and confirmed deletion" classname="B_cases.spec.js" time="2.807">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B03-—-conversation-6cda4-name-and-confirmed-deletion\attachments\Actual-browser-screenshot-fd5b6cd84f1e393bd329ce8997f35d529a6803ec.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B04 — expanded citations retain historical metadata after source deletion" classname="B_cases.spec.js" time="2.061">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B04-—-expanded-cit-c7330-adata-after-source-deletion\attachments\Actual-browser-screenshot-3921aac1a43e692130e1adc3b2ea92d0b28b990f.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B05 — all six external fallback explanations appear without course citations" classname="B_cases.spec.js" time="3.205">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B05-—-all-six-exte-4bdfb-ar-without-course-citations\attachments\Actual-browser-screenshot-af1cc93de2be31003cf1e271bf93ff91b42aaba6.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B06 — source lifecycle, ingestion stages and aggregate usage displays" classname="B_cases.spec.js" time="2.937">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B06-—-source-lifec-139ea-nd-aggregate-usage-displays\attachments\Actual-browser-screenshot-ff2c9d6910ce4bf7c3504d0e6ffa2514a4563ce5.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B07 — independent tier model controls, confirmation and saved API contract" classname="B_cases.spec.js" time="3.531">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B07-—-independent--d7745-tion-and-saved-API-contract\attachments\Actual-browser-screenshot-25d8fc6a4b20237cbc30f4b2e6ede19539b16cd4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="B08 — registration opens chat without requesting an unavailable old deferred bundle" classname="B_cases.spec.js" time="2.103">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\B_cases-B08-—-registration-1e6a9-ailable-old-deferred-bundle\attachments\Actual-browser-screenshot-1e04d9e5acac05f7307528f5d797ffaa954028e2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

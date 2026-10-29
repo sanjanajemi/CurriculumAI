@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.tmp/
+screenshots/
+test-results/
+playwright-report/
+blob-report/
+.cache/
+.git/
+.env
+.env.*
+*.log
+tests/

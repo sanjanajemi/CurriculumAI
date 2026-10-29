@@ -1,0 +1,68 @@
+{
+  "hash": "4552f20e",
+  "configHash": "808a0bbe",
+  "lockfileHash": "f4093039",
+  "browserHash": "94baa980",
+  "optimized": {
+    "framer-motion": {
+      "src": "../../../../../frontend/node_modules/framer-motion/dist/es/index.mjs",
+      "file": "framer-motion.js",
+      "fileHash": "4b7a0548",
+      "needsInterop": false
+    },
+    "lucide-react": {
+      "src": "../../../../../frontend/node_modules/lucide-react/dist/esm/lucide-react.mjs",
+      "file": "lucide-react.js",
+      "fileHash": "1e416005",
+      "needsInterop": false
+    },
+    "react-dom": {
+      "src": "../../../../../frontend/node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "0b55c7f3",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../../../../frontend/node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "77e14f7a",
+      "needsInterop": true
+    },
+    "react-markdown": {
+      "src": "../../../../../frontend/node_modules/react-markdown/index.js",
+      "file": "react-markdown.js",
+      "fileHash": "baad08f9",
+      "needsInterop": false
+    },
+    "react-router-dom": {
+      "src": "../../../../../frontend/node_modules/react-router-dom/dist/index.mjs",
+      "file": "react-router-dom.js",
+      "fileHash": "13ab65d6",
+      "needsInterop": false
+    },
+    "react": {
+      "src": "../../../../../frontend/node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "44cf3cfd",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../../../../frontend/node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "3433881c",
+      "needsInterop": true
+    },
+    "react/jsx-runtime": {
+      "src": "../../../../../frontend/node_modules/react/jsx-runtime.js",
+      "file": "react_jsx-runtime.js",
+      "fileHash": "f1994f65",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "rolldown-runtime-DC62tzP2": {
+      "file": "rolldown-runtime-DC62tzP2.js",
+      "isDynamicEntry": false
+    }
+  }
+}

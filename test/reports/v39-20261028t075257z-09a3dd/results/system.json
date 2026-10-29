@@ -1,0 +1,254 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\playwright\\cli.js",
+      "test",
+      "--config",
+      "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+      "--grep",
+      "(S01|S02|S03) "
+    ],
+    "configFile": "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+    "rootDir": "C:/My_All_Projects/CurriculumAI/test/system_test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/My_All_Projects/CurriculumAI/test/reports/v39-20261028t075257z-09a3dd/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/My_All_Projects/CurriculumAI/test/system_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results\\browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\My_All_Projects\\CurriculumAI\\test\\system_test",
+        "snapshotDir": "C:\\My_All_Projects\\CurriculumAI\\test\\system_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:59464",
+          "channel": "msedge",
+          "serviceWorkers": "block",
+          "trace": "off",
+          "launchOptions": {}
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results/system.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results/system.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results/system-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "S_workflows.spec.js",
+      "file": "S_workflows.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S03 — live administrator upload, independent worker and newly cited evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11631,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T07:53:30.161Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results\\browser-artifacts\\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\\attachments\\Actual-browser-screenshot-cbaf4cb2b3226637d09bea60f81d3d5555e63727.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-ca4da410925abfb3200e",
+          "file": "S_workflows.spec.js",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "S01 — live Tier 1 answer, expanded citations and reopened registered history",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5980,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T07:53:42.377Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results\\browser-artifacts\\S_workflows-S01-—-live-Tie-bd57a-reopened-registered-history\\attachments\\Actual-browser-screenshot-fdc769cde88a288a4c3bc51da267f0d38811c3ed.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-92b31ef5f917df0c77f5",
+          "file": "S_workflows.spec.js",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "S02 — live unsupported question routes to labelled external answer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9093,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T07:53:48.369Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t075257z-09a3dd\\results\\browser-artifacts\\S_workflows-S02-—-live-uns-9e4ec-to-labelled-external-answer\\attachments\\Actual-browser-screenshot-e334d7e99454709d993a862e9e5e38851dfb5338.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-2513028db6499dffbc6c",
+          "file": "S_workflows.spec.js",
+          "line": 92,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T07:53:29.294Z",
+    "duration": 28414.415,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

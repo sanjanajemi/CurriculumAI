@@ -1,18 +1,24 @@
-/** Identity comes from /me, never storage or a guessed role. Backend permissions remain authoritative. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as auth from '../api/auth';
 import { ApiError, SESSION_RECHECK_EVENT } from '../api/client';
 import { AuthContext } from './auth-context';
 
-/** Publish server-verified identity and a refresh action to route/workspace gates.
- * Sequence checks discard stale reads; unavailable verification hides private UI.
+/**
+ * Publish {status, user, refreshIdentity} from Django's /me response to route/workspace gates.
+ * Status distinguishes checking, guest, student, administrator and unavailable verification;
+ * neither local storage nor client form progress establishes a role. Focus/pageshow/visibility
+ * and denied protected requests trigger revalidation. Sequence IDs ignore stale responses and
+ * cleanup removes listeners; backend permissions still enforce access independently of React.
  */
 export default function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'checking', user: null });
   const sequence = useRef(0);
 
-  /** Resolve verified identity or null for a guest; unexpected failure marks it unavailable.
-   * background keeps the current frame mounted until this authoritative check finishes.
+  /**
+   * @param {object} [options] background retains the current state while /me is in flight.
+   * @returns {Promise<object|null>} Verified user, or null on 401/403; other failures reject
+   * with safe ApiError text and mark the latest check unavailable. Only the newest request
+   * updates context, preventing an older account response from replacing a newer identity.
    */
   const refreshIdentity = useCallback(async ({ background = false } = {}) => {
     const request = ++sequence.current;

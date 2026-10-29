@@ -5,19 +5,33 @@ import CurriculumAIWordmark from '../branding/CurriculumAIWordmark';
 
 const SEEN = 'curriculumai.startup-seen';
 let seenInMemory = false;
+/** Read the presentation-only session flag, falling back to module memory if storage is restricted. */
 function alreadySeen() {
   try { return seenInMemory || sessionStorage.getItem(SEEN) === '1'; } catch { return seenInMemory; }
 }
 
-/** The single sessionStorage flag is presentation only; it contains no identity or authentication material. */
+/**
+ * Cover already-mounted children with the once-per-tab-session logo fade, leaving them inert/hidden.
+ * Reserve wordmark space until its font loads, then reveal it without scaling or blur. The normal
+ * hold is 3050ms plus the exit fade; reduced motion uses 180ms. Cleanup clears the timer and ignores
+ * stale font readiness; the page heading receives focus after the hold. No identity is stored here.
+ */
 export default function Startup({ children }) {
   const [show, setShow] = useState(() => !alreadySeen());
+  const [wordmarkReady, setWordmarkReady] = useState(false);
   const reduced = useReducedMotion();
+  useEffect(() => {
+    let active = true;
+    // Keep the reserved wordmark space empty until its font is ready, avoiding a fallback-font flash.
+    const ready = document.fonts?.load('750 34px "Plus Jakarta Sans Variable"', 'CurriculumAI');
+    Promise.resolve(ready).then(() => { if (active) setWordmarkReady(true); }, () => { if (active) setWordmarkReady(true); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (!show) return;
     seenInMemory = true;
     try { sessionStorage.setItem(SEEN, '1'); } catch { /* Restricted storage still permits opening the app. */ }
-    const timer = setTimeout(() => setShow(false), reduced ? 180 : 1550);
+    const timer = setTimeout(() => setShow(false), reduced ? 180 : 3050);
     return () => clearTimeout(timer);
   }, [show, reduced]);
   useEffect(() => {
@@ -27,9 +41,8 @@ export default function Startup({ children }) {
     <div inert={show || undefined} aria-hidden={show || undefined}>{children}</div>
     <AnimatePresence>{show && <Motion.div className="startup" role="status" aria-label="Opening CurriculumAI" data-testid="startup" exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
       <div className="startup-content brand-dark">
-        <Motion.div className="startup-light" aria-hidden="true" initial={reduced ? false : { opacity: 0, x: -36 }} animate={reduced ? { opacity: 0, x: 0 } : { opacity: [0, 0.65, 0], x: [-36, 10, 40] }} transition={{ duration: reduced ? 0 : 1.45, ease: 'easeInOut' }} />
-        <Motion.div className="startup-emblem" initial={reduced ? false : { opacity: 0, scale: 0.94, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: reduced ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}><CurriculumAIIcon size={100} /></Motion.div>
-        <Motion.div initial={reduced ? false : { opacity: 0, y: 7, filter: 'blur(2px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: reduced ? 0 : 0.45, duration: reduced ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}><CurriculumAIWordmark /></Motion.div>
+        <Motion.div className="startup-emblem" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.4, ease: 'easeOut' }}><CurriculumAIIcon size={104} /></Motion.div>
+        <Motion.div className="startup-wordmark" initial={{ opacity: 0 }} animate={{ opacity: wordmarkReady ? 1 : 0 }} transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.15 }}><CurriculumAIWordmark /></Motion.div>
       </div>
     </Motion.div>}</AnimatePresence>
   </>;

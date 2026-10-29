@@ -30,7 +30,7 @@ SOURCE_SCHEMAS = {
             'Duplicate binary file', response_only=True, status_codes=['409'], value={
                 'code': 'DUPLICATE_SOURCE', 'detail': 'This file has already been uploaded.'})),
         responses={409: DuplicateSourceResponseSerializer},
-        description='Use the binary file picker with one real .pdf, .pptx or .docx (maximum 200 MB = 209715200 bytes, inclusive) and an optional title. Extension, signature/package and filename are validated. Independent expanded-package/parser safety limits still apply. SHA-256 identifies file bytes independently of names. An existing binary returns 409 DUPLICATE_SOURCE before storage/ingestion. Returns QUEUED for a new file; a backend worker performs extraction and indexing later. Files are private, not public media URLs.')},
+        description='Use the binary file picker with one real .pdf, .pptx or .docx (maximum 200 MB = 200000000 bytes, inclusive) and an optional title. Extension, signature/package and filename are validated. Independent expanded-package/parser safety limits still apply. SHA-256 identifies file bytes independently of names. An existing binary returns 409 DUPLICATE_SOURCE before storage/ingestion. Returns QUEUED for a new file; a backend worker performs extraction and indexing later. Files are private, not public media URLs.')},
     'WebsiteSourceView': {'post': operation('Knowledge sources', 'Register a website for later ingestion', 'administrator',
         request=WebsiteSourceSerializer, response=KnowledgeSourceSerializer, status=201, write=True,
         errors=(400, 403, 415, 503), examples=(OpenApiExample('Public website', request_only=True,

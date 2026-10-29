@@ -171,6 +171,9 @@
 .admin-security-steps li[aria-current=step]::before { background: #2563eb; color: white; }
 .admin-account-form { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 28px; display: grid; gap: 22px; }
 .admin-account-form h2 { font-size: 17px; letter-spacing: -.03em; margin: 0; }
+.admin-model-configuration { width: min(100%, 860px); margin-inline: auto; }
+.admin-model-configuration .admin-eyebrow { display: flex; align-items: center; gap: 7px; }
+.admin-model-configuration select { width: 100%; min-width: 0; }
 .admin-account-form > p:first-of-type { margin: -11px 0 2px; color: var(--muted); font-size: 11px; line-height: 1.8; }
 .admin-account-form .button { width: auto; justify-self: start; min-height: 43px; font-size: 12px; }
 .admin-account-form .form-field label { font-size: 12px; }

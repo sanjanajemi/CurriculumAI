@@ -52,6 +52,21 @@ def _deadline(source):
 def request_deletion(user, source_id):
     """Lock the administrator/source, preserve prior state and set a fixed undo deadline;
     invalidate any old ingestion attempt immediately.
+
+    Args:
+        user: Session administrator, rechecked under an account lock.
+        source_id: Existing source UUID to mark PENDING_DELETION.
+
+    Returns:
+        Updated KnowledgeSource. A repeated valid request preserves its deadline.
+
+    Raises:
+        SourceAccessDenied: Caller is not an enabled administrator.
+        KnowledgeSource.DoesNotExist: Source has already been removed.
+        DeletionConflict: Source state or stored deadline is invalid.
+
+    No rows/files are deleted yet. Status immediately removes retrieval eligibility;
+    the independent cleanup worker performs permanent deletion after expiry.
     """
     with transaction.atomic():
         _locked_administrator(user)
@@ -76,6 +91,19 @@ def request_deletion(user, source_id):
 def undo_deletion(user, source_id):
     """Restore a valid prior state strictly before expiry; interrupted processing requeues
     a full restart instead of reviving a stale worker.
+
+    Args:
+        user: Session administrator, rechecked under an account lock.
+        source_id: Pending source UUID to lock and restore.
+
+    Returns:
+        KnowledgeSource with deletion metadata cleared. Prior PROCESSING becomes
+        QUEUED with reset progress; other valid prior states are restored as-is.
+
+    Raises:
+        SourceAccessDenied: Caller is not an enabled administrator.
+        KnowledgeSource.DoesNotExist: Cleanup has already removed the source.
+        DeletionConflict: Not pending, expired or invalid stored deletion state.
     """
     with transaction.atomic():
         _locked_administrator(user)
@@ -149,9 +177,21 @@ def process_due_deletions(*, limit=DELETION_BATCH_SIZE):
     Delete rows, then storage before commit: storage failure restores rows/links;
     a commit failure may leave a missing file, which a later retry tolerates.
 
-    Return DeletionResult counts. Failed rows stay pending without starving later
-    pages. CASCADE removes chunks/vectors; SET_NULL preserves citation snapshots.
-    No conversation content is read. Invalid limit raises ValueError."""
+    Args:
+        limit: Page size from 1 to 1000, not a total deletion cap.
+
+    Returns:
+        DeletionResult with deleted, failed and skipped counts. Failed rows stay
+        pending without starving later pages; locked/no-longer-due rows are skipped.
+
+    Raises:
+        ValueError: Invalid page size. Database errors while enumerating pages may
+            propagate to the command; per-source failures are counted instead.
+
+    CASCADE removes chunks/vectors; SET_NULL preserves citation snapshots. No
+    conversation content is read. Durable per-source transactions require callers
+    to run outside an enclosing transaction.
+    """
     if type(limit) is not int or not 1 <= limit <= 1000:
         raise ValueError('Deletion batch size must be between 1 and 1000.')
     cutoff, cursor = timezone.now(), None

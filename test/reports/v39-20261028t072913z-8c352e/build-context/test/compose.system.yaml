@@ -1,0 +1,34 @@
+# Opt-in supplement to compose.verify.yaml, only after separate live-provider approval.
+services:
+  api:
+    extends:
+      file: compose.verify.yaml
+      service: tests
+    command: [python, manage.py, runserver, '0.0.0.0:8000', --noreload, '--settings=test.helpers.settings']
+    environment:
+      DB_NAME: verify39_system
+      VERIFY39_LIVE: approved
+      VERIFY39_SYSTEM_PASSWORD: ${VERIFY39_SYSTEM_PASSWORD:?Live approval required}
+      OPENAI_API_KEY: ${VERIFY39_OPENAI_API_KEY:?Live approval required}
+      OPENAI_CHAT_MODEL: ${VERIFY39_GENERATION_MODEL:?Explicit live model required}
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:${VERIFY39_SYSTEM_PORT}
+      CSRF_TRUSTED_ORIGINS: http://127.0.0.1:${VERIFY39_SYSTEM_PORT}
+    volumes:
+      - ${VERIFY39_SYSTEM_MEDIA}:/tmp/verify39-media
+    networks: [test_only, provider]
+  worker:
+    extends:
+      file: compose.system.yaml
+      service: api
+    command: [python, manage.py, process_ingestion_queue, --watch, --poll-seconds, '1', '--settings=test.helpers.settings']
+  frontend:
+    image: curriculumai-verify39-frontend:${VERIFY39_RUN_ID}
+    build:
+      context: ${VERIFY39_FRONT_CONTEXT}
+    environment:
+      DEV_API_TARGET: http://api:8000
+    ports:
+      - '127.0.0.1:${VERIFY39_SYSTEM_PORT}:5173'
+    networks: [test_only]
+networks:
+  provider: {}

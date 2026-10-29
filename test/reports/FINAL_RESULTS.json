@@ -1,0 +1,1283 @@
+{
+  "created_utc": "2026-10-28T08:00:30.640198+00:00",
+  "note": "Consolidated named executions, not one 39-case run.",
+  "git_revision": "129ee5ebfef7d527d2a99d006ccd9335266015ab",
+  "application_hashes_match": true,
+  "runs": [
+    "v39-20261028t071200z-c653d5",
+    "v39-20261028t075257z-09a3dd"
+  ],
+  "counts": {
+    "PASS": 39,
+    "FAIL": 0,
+    "SKIP": 0,
+    "BLOCKED": 0,
+    "NOT_EXECUTED": 0
+  },
+  "cases": [
+    {
+      "id": "U01",
+      "category": "unit_test",
+      "title": "Document extraction preserves text and locations",
+      "requirements": [
+        "FR08",
+        "NFR06"
+      ],
+      "checks": [
+        "knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title",
+        "knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text",
+        "knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.065,
+      "checks_executed": 3,
+      "output": "test_pdf_raw_text_page_numbers_and_document_title (knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title) ... ok\ntest_pptx_slide_order_group_and_table_text (knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text) ... ok\ntest_docx_order_headings_paragraphs_and_nested_tables (knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.059s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "U02",
+      "category": "unit_test",
+      "title": "Chunk size, overlap, ordering and metadata",
+      "requirements": [
+        "FR08",
+        "NFR06"
+      ],
+      "checks": [
+        "knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content",
+        "knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction",
+        "knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes",
+        "knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.009,
+      "checks_executed": 4,
+      "output": "test_default_size_and_overlap_on_long_scala_content (knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content) ... ok\ntest_exact_overlap_and_reconstruction (knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction) ... ok\ntest_size_hard_splits_order_and_zero_based_indexes (knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes) ... ok\ntest_preserve_source_extraction_and_code_metadata_without_system_fields (knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "U03",
+      "category": "unit_test",
+      "title": "Citation marker and contiguous quotation validation",
+      "requirements": [
+        "FR03",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected",
+        "qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected",
+        "qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote"
+      ],
+      "legacy": [
+        "F10",
+        "F11"
+      ],
+      "status": "PASS",
+      "seconds": 0.016,
+      "checks_executed": 3,
+      "output": "test_unknown_noncanonical_and_unclosed_markers_rejected (qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected) ... ok\ntest_unused_missing_or_duplicate_citation_entries_rejected (qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected) ... ok\ntest_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote (qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote)\nUniqueness does not permit paraphrased or joined source fragments. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "U04",
+      "category": "unit_test",
+      "title": "Controlled whole-question judgements override similarity alone",
+      "requirements": [
+        "FR02",
+        "FR03",
+        "FR04"
+      ],
+      "checks": [
+        "qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations"
+      ],
+      "legacy": [
+        "F05",
+        "F06"
+      ],
+      "status": "PASS",
+      "seconds": 1.94,
+      "checks_executed": 3,
+      "output": "test_low_similarity_supported_answer_reaches_both_validation_layers (qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers)\nA valid answer citing score 0.322 succeeds after routing AND generation checks. ... ok\ntest_high_similarity_still_requires_semantic_support (qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support)\nNear-domain similarity cannot overrule a supported=false assessment. ... ok\ntest_partial_support_dispatches_external_without_course_citations (qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations)\nA supported filtering definition cannot cover an absent fold implementation. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 1.930s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "U05",
+      "category": "unit_test",
+      "title": "Fallback categories and protected errors remain distinct",
+      "requirements": [
+        "FR04",
+        "FR05"
+      ],
+      "checks": [
+        "qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category"
+      ],
+      "legacy": [
+        "F09"
+      ],
+      "status": "PASS",
+      "seconds": 0.113,
+      "checks_executed": 3,
+      "output": "test_backend_notice_for_each_reason_not_conflated (qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated) ... ok\ntest_security_provider_and_integrity_failures_never_trigger_recovery (qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery) ... ok\ntest_retrieval_failure_has_its_own_diagnostic_category (qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.039s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "U06",
+      "category": "unit_test",
+      "title": "Request-local independent tier model snapshots",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [
+        "qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot"
+      ],
+      "legacy": [
+        "F07"
+      ],
+      "status": "PASS",
+      "seconds": 0.221,
+      "checks_executed": 3,
+      "output": "test_request_snapshot_and_context_isolation (qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation) ... ok\ntest_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation (qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation) ... ok\ntest_tier1_insufficient_then_tier2_uses_original_snapshot (qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.215s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I01",
+      "category": "integration_test",
+      "title": "Synthetic PDF upload to indexed pgvector retrieval",
+      "requirements": [
+        "FR02",
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.362,
+      "checks_executed": 1,
+      "output": "test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector (test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.288s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I02",
+      "category": "integration_test",
+      "title": "Retrieved upload to validated encrypted answer and citations",
+      "requirements": [
+        "FR01",
+        "FR03",
+        "FR07",
+        "FR08",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer"
+      ],
+      "legacy": [
+        "F16"
+      ],
+      "status": "PASS",
+      "seconds": 0.305,
+      "checks_executed": 1,
+      "output": "test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer (qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.295s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I03",
+      "category": "integration_test",
+      "title": "One quotation repair and exhausted repair recovery",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair",
+        "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2"
+      ],
+      "legacy": [
+        "F12",
+        "F13"
+      ],
+      "status": "PASS",
+      "seconds": 1.105,
+      "checks_executed": 2,
+      "output": "test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair (qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair) ... ok\ntest_two_bad_quotes_stop_at_two_calls_and_save_only_tier2 (qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.098s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I04",
+      "category": "integration_test",
+      "title": "Private history encryption and denial before decryption",
+      "requirements": [
+        "FR07",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption",
+        "chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext",
+        "chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title"
+      ],
+      "legacy": [
+        "F14"
+      ],
+      "status": "PASS",
+      "seconds": 0.572,
+      "checks_executed": 3,
+      "output": "test_unauthorized_access_never_attempts_decryption (chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption) ... ok\ntest_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext (chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext) ... ok\ntest_ciphertext_cannot_be_copied_to_another_chat_message_or_title (chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.564s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I05",
+      "category": "integration_test",
+      "title": "Historical citations survive source deletion",
+      "requirements": [
+        "FR03",
+        "FR09",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer",
+        "qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.985,
+      "checks_executed": 2,
+      "output": "test_source_deletion_preserves_snapshots_and_encrypted_answer (qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer) ... ok\ntest_snapshots_for_website_pptx_docx_and_multiple_citations (qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.984s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I06",
+      "category": "integration_test",
+      "title": "Tier models, audit, rollback and real Django process restart",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [
+        "test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 4.335,
+      "checks_executed": 3,
+      "output": "test_configuration_survives_stopping_and_restarting_django_server (test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server)\nTwo actual WSGI processes read committed settings through the real HTTP API. ... ok\ntest_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited (qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited) ... ok\ntest_audit_failure_rolls_back_configuration (qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 4.334s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I07",
+      "category": "integration_test",
+      "title": "Concurrent duplicate registration and worker exclusion",
+      "requirements": [
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued",
+        "knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied"
+      ],
+      "legacy": [
+        "F01",
+        "F02"
+      ],
+      "status": "PASS",
+      "seconds": 0.371,
+      "checks_executed": 2,
+      "output": "test_two_simultaneous_uploads_only_one_stored_and_queued (knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued)\nForce both existence checks to miss; uniqueness admits exactly one upload. ... ok\ntest_stages_are_committed_visible_to_another_session_and_second_worker_is_denied (knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.286s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "I08",
+      "category": "integration_test",
+      "title": "Real cosine-distance ranking and indexed-source eligibility",
+      "requirements": [
+        "FR02",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores"
+      ],
+      "legacy": [
+        "F04"
+      ],
+      "status": "PASS",
+      "seconds": 0.016,
+      "checks_executed": 1,
+      "output": "test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores (qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.015s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT01",
+      "category": "functional_test",
+      "title": "Student registration, verification, authentication and account lifecycle",
+      "requirements": [
+        "FR06",
+        "NFR04"
+      ],
+      "checks": [
+        "accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in",
+        "accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity",
+        "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+        "accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected",
+        "accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login",
+        "accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session",
+        "accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 15.828,
+      "checks_executed": 7,
+      "output": "test_full_flow_creates_student_only_after_verification_and_logs_in (accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in)\nAccount completion authenticates immediately without a second login request. ... ok\ntest_email_login_rotates_session_and_returns_only_safe_identity (accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity) ... ok\ntest_logout_requires_post_and_current_csrf_then_invalidates_session (accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session) ... ok\ntest_request_reset_then_new_password_login_and_token_replay_rejected (accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected) ... ok\ntest_completion_updates_same_owner_role_permissions_history_session_and_login (accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login) ... ok\ntest_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session (accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session) ... ok\ntest_deletion_is_durable_idempotent_and_undo_keeps_account (accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account)\nRepeated clicks cannot extend grace; undo keeps data and authenticated session. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 15.745s\n\nOK\n",
+      "actual": "7 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT02",
+      "category": "functional_test",
+      "title": "Guest answers create no registered conversation records",
+      "requirements": [
+        "FR01",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots",
+        "qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.226,
+      "checks_executed": 2,
+      "output": "test_guest_tier1_returns_only_safe_citation_snapshots (qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots)\nGuest course answers have valid citations and no permanent conversation data. ... ok\ntest_guest_empty_corpus_tier2_notice_and_no_citations (qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations)\nEmpty corpus has its own external notice and never persists guest history. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.221s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT03",
+      "category": "functional_test",
+      "title": "Continue, reopen, rename and delete owned conversations",
+      "requirements": [
+        "FR01",
+        "FR07",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order",
+        "chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages",
+        "chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history",
+        "chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history",
+        "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.171,
+      "checks_executed": 5,
+      "output": "test_later_question_keeps_first_title_and_sequence_order (chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order) ... ok\ntest_rename_after_first_question_encrypts_title_and_keeps_messages (chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages) ... ok\ntest_reopen_after_logout_and_login_restores_decrypted_history (chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history) ... ok\ntest_chat_deletion_requires_confirmation_and_cascades_only_owned_history (chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history) ... ok\ntest_foreign_and_unknown_chat_are_404_for_every_owner_operation (chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 1.168s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT04",
+      "category": "functional_test",
+      "title": "Tier 1 labels, trusted source identity and locations",
+      "requirements": [
+        "FR03",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations",
+        "qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 2.493,
+      "checks_executed": 2,
+      "output": "test_authenticated_tier1_persists_encrypted_messages_and_citations (qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations)\nOwner requests save exactly one encrypted turn pair and source-linked citation. ... ok\ntest_citation_position_is_original_marker_not_renumbered (qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 2.492s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT05",
+      "category": "functional_test",
+      "title": "Tier 2 unsupported-question notices and citation exclusion",
+      "requirements": [
+        "FR04",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call",
+        "qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.557,
+      "checks_executed": 3,
+      "output": "test_actual_empty_corpus_routes_to_external_without_embedding_call (qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call) ... ok\ntest_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2 (qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2) ... ok\ntest_malformed_structure_empty_answer_and_invalid_citation_shape_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.555s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "FT06",
+      "category": "functional_test",
+      "title": "Administrator authentication, account changes and permissions",
+      "requirements": [
+        "FR12",
+        "NFR04"
+      ],
+      "checks": [
+        "accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected",
+        "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 9.523,
+      "checks_executed": 5,
+      "output": "test_staff_uses_same_login_with_admin_role_and_no_internal_metadata (accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata) ... ok\ntest_success_preserves_account_role_permissions_session_and_consumes_proof (accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof) ... ok\ntest_password_change_is_hashed_timestamped_retains_session_without_email (accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email) ... ok\ntest_guest_student_and_disabled_admin_are_rejected (accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected) ... ok\ntest_logout_requires_post_and_current_csrf_then_invalidates_session (accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 9.455s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E01",
+      "category": "edge_case_test",
+      "title": "Invalid structure, formats and actual byte overflow rejected",
+      "requirements": [
+        "FR08",
+        "NFR03",
+        "NFR04"
+      ],
+      "checks": [
+        "knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected",
+        "knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source",
+        "knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml",
+        "knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.077,
+      "checks_executed": 4,
+      "output": "test_missing_empty_unsupported_and_mismatched_files_rejected (knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected) ... ok\ntest_actual_stream_limit_returns_413_without_file_or_source (knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source) ... ok\ntest_content_markers_reject_mismatched_files_without_reading_office_xml (knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml) ... ok\ntest_file_size_exact_boundary_and_empty_files (knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files)\nEnforce decimal 200 MB for all formats without allocating large fixtures. ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.075s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E02",
+      "category": "edge_case_test",
+      "title": "Unsafe destinations and redirects rejected before connection",
+      "requirements": [
+        "FR08",
+        "NFR04"
+      ],
+      "checks": [
+        "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.238,
+      "checks_executed": 4,
+      "output": "test_unsafe_syntax_and_local_addresses_never_open_connection (knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection) ... ok\ntest_mixed_public_private_dns_rejected_before_fetch (knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch) ... ok\ntest_unsafe_redirect_never_fetches_unsafe_destination (knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination) ... ok\ntest_redirect_dns_rebinding_rejected_before_second_connection (knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.236s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E03",
+      "category": "edge_case_test",
+      "title": "Duplicate protection, invalid vectors, failure isolation and retry",
+      "requirements": [
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats",
+        "knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes",
+        "knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks"
+      ],
+      "legacy": [
+        "F03"
+      ],
+      "status": "PASS",
+      "seconds": 0.515,
+      "checks_executed": 3,
+      "output": "test_same_bytes_same_name_and_renamed_all_formats (knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats)\nEach supported binary format rejects both same-name and renamed copies. ... ok\ntest_zero_vector_fails_and_next_source_still_indexes (knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes)\nLegal pgvector zero values must fail ingestion rather than publish unusable evidence. ... ok\ntest_retry_restarts_extraction_and_replaces_partial_chunks (knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.514s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E04",
+      "category": "edge_case_test",
+      "title": "Empty corpus and partial or absent support remain distinct",
+      "requirements": [
+        "FR02",
+        "FR04",
+        "FR05"
+      ],
+      "checks": [
+        "qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+        "qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 2.34,
+      "checks_executed": 3,
+      "output": "test_empty_corpus_remains_distinct_and_skips_embedding (qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding)\nNo source material needs neither a query embedding nor a grounded assessment. ... ok\ntest_partial_support_dispatches_external_without_course_citations (qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations)\nA supported filtering definition cannot cover an absent fold implementation. ... ok\ntest_insufficient_evidence_is_distinct_from_retrieval_failure (qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure)\nSemantic refusal and technical retrieval failure keep distinct HTTP notices. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 2.339s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E05",
+      "category": "edge_case_test",
+      "title": "Fabricated, duplicate, inconsistent and altered citations rejected",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected",
+        "qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected",
+        "qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.083,
+      "checks_executed": 4,
+      "output": "test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected (qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected) ... ok\ntest_no_inline_citation_rejected (qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected) ... ok\ntest_duplicate_marker_with_exact_quotes_still_rejected (qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected)\nReproduce S2: known markers and exact quotes cannot excuse duplicate entries. ... ok\ntest_citation_failures_recover_without_regeneration_or_guest_persistence (qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.082s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E06",
+      "category": "edge_case_test",
+      "title": "Provider, safety, encryption, access and persistence failures protected",
+      "requirements": [
+        "FR05",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success",
+        "qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer",
+        "qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.015,
+      "checks_executed": 5,
+      "output": "test_provider_failure_or_refusal_during_quotation_repair_does_not_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover) ... ok\ntest_security_provider_and_integrity_failures_never_trigger_recovery (qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery) ... ok\ntest_tier2_persistence_failure_cannot_report_success (qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success) ... ok\ntest_encryption_failure_after_provider_does_not_write_partial_answer (qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer) ... ok\ntest_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp (qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 1.013s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E07",
+      "category": "edge_case_test",
+      "title": "Owner-only history, administrator restrictions and CSRF",
+      "requirements": [
+        "FR07",
+        "FR12",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+        "chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records",
+        "chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations",
+        "accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests"
+      ],
+      "legacy": [
+        "F15"
+      ],
+      "status": "PASS",
+      "seconds": 2.134,
+      "checks_executed": 4,
+      "output": "test_foreign_and_unknown_chat_are_404_for_every_owner_operation (chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation) ... ok\ntest_staff_superusers_and_disabled_accounts_denied_even_owned_records (chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records) ... ok\ntest_csrf_and_cross_origin_required_for_mutations (chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations) ... ok\ntest_login_requires_csrf_even_for_anonymous_requests (accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.132s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "E08",
+      "category": "edge_case_test",
+      "title": "Stale evidence rejected and recovered without rejected content",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "FR09",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover"
+      ],
+      "legacy": [
+        "F08"
+      ],
+      "status": "PASS",
+      "seconds": 0.108,
+      "checks_executed": 2,
+      "output": "test_stale_sources_recover_after_transaction_with_original_bounded_context (qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context) ... ok\ntest_final_source_query_failure_is_controlled_and_does_not_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.107s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover",
+          "status": "PASS"
+        }
+      ],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B01",
+      "category": "browser_test",
+      "title": "Registration, verification and login interface",
+      "requirements": [
+        "FR06",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B01 \u2014 student registration, verification, logout and login interface",
+      "seconds": 3.675,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B02",
+      "category": "browser_test",
+      "title": "Guest submission, loading, answer and tier display",
+      "requirements": [
+        "FR01",
+        "NFR01",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B02 \u2014 guest submission, pending state, answer and tier identification",
+      "seconds": 1.225,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B03",
+      "category": "browser_test",
+      "title": "Conversation navigation, reopening, rename and deletion",
+      "requirements": [
+        "FR07",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B03 \u2014 conversation navigation, reopen, rename and confirmed deletion",
+      "seconds": 1.843,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B04",
+      "category": "browser_test",
+      "title": "Expandable citations after source deletion",
+      "requirements": [
+        "FR03",
+        "FR09",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [
+        "F17"
+      ],
+      "status": "PASS",
+      "actual": "B04 \u2014 expanded citations retain historical metadata after source deletion",
+      "seconds": 1.366,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B05",
+      "category": "browser_test",
+      "title": "Tier 2 labels and all reason-specific notices",
+      "requirements": [
+        "FR04",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B05 \u2014 all six external fallback explanations appear without course citations",
+      "seconds": 1.842,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B06",
+      "category": "browser_test",
+      "title": "Administrator source states, stages and aggregate usage",
+      "requirements": [
+        "FR08",
+        "FR10",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [
+        "F18"
+      ],
+      "status": "PASS",
+      "actual": "B06 \u2014 source lifecycle, ingestion stages and aggregate usage displays",
+      "seconds": 1.748,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B07",
+      "category": "browser_test",
+      "title": "Independent Tier 1 and Tier 2 settings interface",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [],
+      "legacy": [
+        "F19"
+      ],
+      "status": "PASS",
+      "actual": "B07 \u2014 independent tier model controls, confirmation and saved API contract",
+      "seconds": 2.638,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "B08",
+      "category": "browser_test",
+      "title": "Registration avoids unavailable deferred chat bundle",
+      "requirements": [
+        "FR06",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [
+        "F20"
+      ],
+      "status": "PASS",
+      "actual": "B08 \u2014 registration opens chat without requesting an unavailable old deferred bundle",
+      "seconds": 1.935,
+      "evidence": "test/reports/v39-20261028t071200z-c653d5/results/browser.json",
+      "check_results": [],
+      "run_id": "v39-20261028t071200z-c653d5"
+    },
+    {
+      "id": "S01",
+      "category": "system_test",
+      "title": "Real student Tier 1 answer, citations and reopened history",
+      "requirements": [
+        "FR01",
+        "FR03",
+        "FR07"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "S01 \u00e2\u20ac\u201d live Tier 1 answer, expanded citations and reopened registered history (real isolated services and live provider)",
+      "evidence": "test/reports/v39-20261028t075257z-09a3dd/results/system.json",
+      "check_results": [],
+      "run_id": "v39-20261028t075257z-09a3dd"
+    },
+    {
+      "id": "S02",
+      "category": "system_test",
+      "title": "Real external Tier 2 fallback and notice",
+      "requirements": [
+        "FR04",
+        "FR05"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "S02 \u00e2\u20ac\u201d live unsupported question routes to labelled external answer (real isolated services and live provider)",
+      "evidence": "test/reports/v39-20261028t075257z-09a3dd/results/system.json",
+      "check_results": [],
+      "run_id": "v39-20261028t075257z-09a3dd"
+    },
+    {
+      "id": "S03",
+      "category": "system_test",
+      "title": "Real administrator upload, worker indexing and cited retrieval",
+      "requirements": [
+        "FR02",
+        "FR03",
+        "FR08"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "S03 \u00e2\u20ac\u201d live administrator upload, independent worker and newly cited evidence (real isolated services and live provider)",
+      "evidence": "test/reports/v39-20261028t075257z-09a3dd/results/system.json",
+      "check_results": [],
+      "run_id": "v39-20261028t075257z-09a3dd"
+    }
+  ]
+}

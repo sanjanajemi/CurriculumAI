@@ -1,4 +1,3 @@
-/** Student/guest presentation over the existing RAG service; no retrieval or AI logic lives here. */
 import { useLayoutEffect, useRef } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Menu, PanelLeftClose, ShieldCheck } from 'lucide-react';
@@ -8,6 +7,13 @@ import ChatComposer from '../../components/chat/ChatComposer';
 import ChatSuggestions from '../../components/chat/ChatSuggestions';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 
+/**
+ * Present the guest/student chat using StudentWorkspace's outlet state and useChat actions.
+ * Render history, answer tiers/citations, pending feedback and explicit retry controls;
+ * guests keep local turns while registered students reopen backend-owned conversations.
+ * Follow new turns to the bottom, but preserve the reading position when older messages
+ * are prepended. Session/loading flags disable input; retrieval and encryption stay in Django.
+ */
 export default function ChatPage() {
   const { user, sessionReady, chat, accountBusy, accountError, collapsed, toggleSidebar, openNavigation } = useOutletContext();
   const { thread } = chat;
@@ -31,6 +37,7 @@ export default function ChatPage() {
         <div className="conversation-content">
           {accountError && <p className="chat-error" role="alert">{accountError}</p>}
           {thread.earlierPage && <button className="load-earlier" disabled={thread.loading} onClick={async () => {
+            // Added history grows above the viewport; compensate by that height to keep the same text in view.
             const previousHeight = scroll.current?.scrollHeight ?? 0;
             const previousTop = scroll.current?.scrollTop ?? 0;
             await chat.loadEarlier();

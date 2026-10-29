@@ -14,9 +14,21 @@ from .web import extract_website
 def extract_source(source: KnowledgeSource) -> ExtractedContent:
     """Return ExtractedContent with ordered raw segments and source locations.
 
-    Dispatch by registered type and read through Django storage or the bounded web
-    extractor. ExtractionError hides parser/storage/fetch details. Extraction
-    neither persists chunks nor changes source status; ingestion owns those steps."""
+    Args:
+        source: KnowledgeSource identifying either a private stored file or website.
+
+    Returns:
+        ExtractedContent with ordered raw segments, one-based page/slide locations
+        where available, and source/extraction metadata. No cleaning is performed.
+
+    Raises:
+        ExtractionError: Unsupported type, unreadable/empty/over-budget document,
+            unsafe destination or failed website fetch. Parser/storage exceptions
+            are converted to fixed safe codes at this dispatcher boundary.
+
+    Reads Django storage or fetches one bounded public web page. Neither chunks nor
+    status updates are persisted here; ingestion owns those steps.
+    """
     extractors = {'PDF': extract_pdf, 'PPTX': extract_pptx, 'DOCX': extract_docx}
     if source.source_type not in (*extractors, 'WEBSITE'):
         raise ExtractionError('UNSUPPORTED_SOURCE')

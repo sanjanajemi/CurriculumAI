@@ -1,4 +1,3 @@
-/** Detail reads expose safe source metadata and aggregate usage, never chunks or private chats. */
 import { useEffect, useState } from 'react';
 import Dialog from '../common/Dialog';
 import LoadingIndicator from '../common/LoadingIndicator';
@@ -8,7 +7,12 @@ import { UndoDeletion } from './SourceTable';
 import { getSource } from '../../api/knowledge';
 import { adminError, sourceName, stageLabel, needsSourceRefresh, SOURCE_POLL_MS } from '../../utils/admin';
 
-/** Seed from the selected row, then refresh server state; revision invalidates reads after mutations. */
+/**
+ * Seed a modal from the selected source row, then fetch fresh metadata and aggregate usage.
+ * revision invalidates reads after shell mutations; active states poll serially while visible.
+ * Cleanup aborts requests/timers/listeners, and errors provide explicit retry rather than silently
+ * continuing polling. Lifecycle buttons call shell actions; no chunks or individual chats are read.
+ */
 export default function SourceDetails({ initial, onClose, onRetry, onDelete, onUndo, busyId, revision }) {
   const [source, setSource] = useState(initial); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);

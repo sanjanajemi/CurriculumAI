@@ -1,0 +1,57 @@
+ Image curriculumai-verify39-frontend:v39-20261028t072913z-8c352e Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 707B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 465B done
+#2 DONE 0.0s
+
+#3 [auth] library/node:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/node:24-alpine
+#4 DONE 1.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 176B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
+#6 resolve docker.io/library/node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 5.13kB done
+#7 DONE 0.0s
+
+#8 [5/6] COPY . .
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [4/6] RUN npm ci --no-audit --no-fund
+#10 CACHED
+
+#11 [3/6] COPY package.json package-lock.json ./
+#11 CACHED
+
+#12 [6/6] RUN npm run build     && mkdir -p node_modules/.vite-temp     && chown -R node:node node_modules/.vite-temp
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:e8731c50a6a13731257d22458d0afe7892b76d8e2fc531397aa4851f8de42b3f
+#13 exporting manifest sha256:e8731c50a6a13731257d22458d0afe7892b76d8e2fc531397aa4851f8de42b3f 0.0s done
+#13 exporting config sha256:81b92db9591039129b0fc22cf326294236b2db7ca16e74ddd843bddf6c17bb2a 0.0s done
+#13 exporting attestation manifest sha256:0a60ddc678e79e604b8665e8cca84475acb7d02c544aacdfa6f11fe489a944e3 0.0s done
+#13 exporting manifest list sha256:02639ca5628cb6aa9a79fc6d8eb2c0d35329f7588c3a5458d13e2f529460d317 0.0s done
+#13 naming to docker.io/library/curriculumai-verify39-frontend:v39-20261028t072913z-8c352e
+#13 naming to docker.io/library/curriculumai-verify39-frontend:v39-20261028t072913z-8c352e done
+#13 unpacking to docker.io/library/curriculumai-verify39-frontend:v39-20261028t072913z-8c352e 0.0s done
+#13 DONE 0.2s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image curriculumai-verify39-frontend:v39-20261028t072913z-8c352e Built 

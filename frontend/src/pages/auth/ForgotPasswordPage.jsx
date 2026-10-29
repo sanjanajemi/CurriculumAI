@@ -9,7 +9,11 @@ import FormField from '../../components/common/FormField';
 import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 
-/** Show the same recovery receipt for eligible and unknown email addresses. */
+/**
+ * Validate an email and request password recovery through useForm's locked API submission.
+ * An accepted request clears the email and shows the same receipt for eligible/unknown accounts;
+ * request failures remain safe form feedback. Opening and validating the emailed link happens elsewhere.
+ */
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);

@@ -1,9 +1,9 @@
-/** Read-only own-account overview; sensitive changes live on dedicated pages. */
 import { Link } from 'react-router-dom';
 import { ChevronRight, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import useAdminProfile from '../../hooks/useAdminProfile';
 
+/** Format a genuine password-change timestamp locally; absent/malformed values have no inferred date. */
 function passwordDate(value) {
   if (!value || !Number.isFinite(Date.parse(value))) return 'Not available';
   // Render the genuine server timestamp in the viewer's local timezone; never infer history.
@@ -12,6 +12,11 @@ function passwordDate(value) {
   }).format(new Date(value));
 }
 
+/**
+ * Load the administrator's own email/password-change timestamp through useAdminProfile.
+ * Render loading, safe errors/retry or read-only details, then link to dedicated email/password
+ * workflows. This overview neither edits credentials nor requests another user's account/chat.
+ */
 export default function AdminAccountPage() {
   const { profile, error, reload } = useAdminProfile();
   return <div className="admin-account-overview"><div className="admin-page-heading"><div><p className="admin-eyebrow"><ShieldCheck className="admin-account-shield" size={16} aria-hidden="true" />ACCOUNT & SECURITY</p><h1>My Account</h1><p>Your sign-in details and account security.</p></div></div>

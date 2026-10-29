@@ -1,7 +1,12 @@
 import { BookOpen, ChevronDown } from 'lucide-react';
 import { citationMarker } from '../../utils/chat';
 
-/** Citation snapshots remain useful after source deletion. No private file URL is guessed. */
+/**
+ * Expand backend-supplied citation snapshots into source names, locators and availability.
+ * Fresh marker IDs and saved citation positions share the same labels via citationMarker.
+ * Snapshots remain readable after source deletion; URLs are displayed as text and no private
+ * download path is constructed. An absent citation list renders nothing.
+ */
 export default function CitationList({ citations }) {
   if (!citations?.length) return null;
   return <section className="citation-list" aria-label="Course citations"><p className="citation-heading"><BookOpen size={14} /> Course references</p>

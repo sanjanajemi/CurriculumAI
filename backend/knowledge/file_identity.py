@@ -14,7 +14,12 @@ HASH_READ_BYTES = 1024 * 1024
 
 
 def stream_sha256(stream):
-    """Hash bounded byte blocks and rewind, without buffering a large upload."""
+    """Return a hexadecimal SHA-256 digest of all bytes from a seekable binary stream.
+
+    Reads in bounded blocks and leaves the cursor at zero, not its original offset,
+    so subsequent storage sees the whole file. Read/seek errors propagate to the
+    caller's failure boundary. This neither extracts content nor writes to storage.
+    """
     digest = hashlib.sha256()
     try:
         stream.seek(0)

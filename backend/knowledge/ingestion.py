@@ -143,12 +143,20 @@ class _GuardedProvider:
 class IngestionWorker:
     """Sequential backend-owned source preparation with durable stage progress.
 
-    Injectable providers make paid/network work mockable. Source failure does not halt
-    later queued sources; infrastructure/lock failures stop unsafe continuation.
+    A session advisory lock owns the whole drain/watch loop; source/attempt locks
+    protect short stage transactions. Injectable providers keep paid network work
+    mockable. Domain failure marks one source FAILED and permits the next job;
+    infrastructure/lock failure stops unsafe continuation. INDEXED is published
+    only after chunk identity, metadata and cosine-usable vectors pass verification.
     """
     def __init__(self, *, provider=None, on_progress=None):
-        """Accept injectable provider/progress callbacks; real provider construction is
-        deferred until embeddings are needed.
+        """Configure a worker without starting queue or provider work.
+
+        Args:
+            provider: Optional embedding adapter; real provider construction is
+                deferred until a source reaches embedding generation.
+            on_progress: Optional callback(source_id, stage, status) for safe CLI
+                progress. Callback exceptions cannot change ingestion state.
         """
         self.provider = provider
         self.on_progress = on_progress
@@ -338,11 +346,24 @@ class IngestionWorker:
     def run(self, *, watch=False, poll_seconds=INGESTION_POLL_SECONDS):
         """Hold the singleton session lock while draining or watching the persistent queue.
 
-        Return QueueResult after a non-watch drain; watch mode waits for more sources.
         Stage transactions are short, but session ownership spans commits and provider
         calls. Source failures permit the next job; lost locks/database failures stop
-        unsafe continuation. QueueError reports infrastructure failure; ValueError
-        rejects polling intervals and KeyboardInterrupt stops the worker."""
+        unsafe continuation. Abandoned PROCESSING attempts are first marked FAILED.
+
+        Args:
+            watch: Keep polling an empty queue until interrupted, rather than return.
+            poll_seconds: Empty-queue wait in watch mode, between 0.1 and 60 seconds.
+
+        Returns:
+            QueueResult counts after a non-watch drain. Watch mode does not return
+            while waiting for future work.
+
+        Raises:
+            QueueError: Busy/lost advisory lock, unsupported database or DB failure.
+            ValueError: Polling interval is outside the accepted range.
+            KeyboardInterrupt: Worker interrupted; an active attempt is marked
+                failed when possible before propagating the interruption.
+        """
         if not isinstance(poll_seconds, (int, float)) or not 0.1 <= poll_seconds <= 60:
             raise ValueError('Polling interval must be between 0.1 and 60 seconds.')
         indexed = failed = cancelled = 0

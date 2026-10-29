@@ -1,4 +1,3 @@
-/** Route by server-verified identity; UI gates supplement Django permissions. */
 import { lazy, Suspense, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -24,6 +23,7 @@ import StudentPasswordChangePage from '../pages/account/StudentPasswordChangePag
 import StudentWorkspace from '../components/chat/StudentWorkspace';
 const AdminShell = lazy(() => import('../components/admin/AdminShell'));
 
+/** Wait for an authoritative identity check before showing guest auth pages; offer retry if unavailable. */
 function SessionGate() {
   const { status, refreshIdentity } = useAuth();
   if (status === 'checking') return <div className="auth-card"><LoadingIndicator /></div>;
@@ -31,17 +31,24 @@ function SessionGate() {
   return <Outlet />;
 }
 
+/** Redirect verified account holders away from registration/login to their role's workspace. */
 function GuestOnly() {
   const { user } = useAuth();
   return user ? <Navigate to={homeFor(user)} replace /> : <Outlet />;
 }
 
+/** Resolve the root URL to login or the verified user's workspace without creating a new session. */
 function Home() {
   const { user } = useAuth();
   return <Navigate to={user ? homeFor(user) : '/login'} replace />;
 }
 
-/** Keep a workspace during rechecks, but disable it until the same owner is verified. */
+/**
+ * Gate chat/account routes and retain the same owner's workspace during identity rechecks.
+ * Guests may chat but cannot enter account settings; administrators use their separate shell.
+ * Owner/role keys replace workspace state; verified email changes update the supplied user.
+ * sessionReady hides retained UI while verification is unresolved, preserving in-progress forms.
+ */
 function StudentEntry() {
   const account = useLocation().pathname.startsWith('/account');
   const { status, user, refreshIdentity } = useAuth();
@@ -56,7 +63,11 @@ function StudentEntry() {
   return <StudentWorkspace key={identity.key} user={identity.user} sessionReady={key === identity.key} sessionStatus={status} />;
 }
 
-/** Mount admin state only for the verified account; role changes replace the shell. */
+/**
+ * Gate and lazily mount administrator routes from AuthProvider's verified identity.
+ * Retain the keyed shell during rechecks so uploads/security forms survive; sessionReady
+ * hides it until verification returns. Students/guests redirect out rather than inheriting it.
+ */
 function AdminEntry() {
   const { status, user, refreshIdentity } = useAuth();
   const [identity, setIdentity] = useState(null);
@@ -67,6 +78,12 @@ function AdminEntry() {
   return <Suspense fallback={<LoadingIndicator />}><AdminShell key={identity.key} user={identity.user} sessionReady={key === identity.key} /></Suspense>;
 }
 
+/**
+ * Compose role-gated chat/account/admin routes and the shared authentication layout.
+ * Reset-password remains outside session verification so recovery can work with a broken
+ * existing session. Unknown routes and obsolete email-step URLs redirect to canonical pages.
+ * These UI gates supplement Django permissions; they do not authorize API operations.
+ */
 export default function AppRoutes() {
   return <Routes>
     <Route element={<StudentEntry />}>

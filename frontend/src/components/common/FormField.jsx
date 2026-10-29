@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-/** Label one native input and connect its hint/error descriptions.
- * digitSlots is a visual overlay, retaining one accessible input for paste/editing.
+/**
+ * Label a caller-controlled native input, associate hint/error text and forward input props/events.
+ * Password visibility is local UI state. digitSlots mirrors a single six-digit input rather than
+ * creating six fields, retaining native paste, selection, backspace and one-time-code autofill.
+ * Validation and digit sanitization remain the parent form's responsibility.
  */
 export default function FormField({ name, label, error, hint, type = 'text', accessory, digitSlots = false, ...props }) {
   const [visible, setVisible] = useState(false);

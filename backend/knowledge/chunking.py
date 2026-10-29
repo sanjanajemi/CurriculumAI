@@ -103,7 +103,19 @@ def _validate(content, config):
 
 
 def clean_extracted_content(content: ExtractedContent, *, config=None) -> ExtractedContent:
-    """Return cleaned segments with locations intact; reject invalid or entirely empty content."""
+    """Copy extracted content with cleaned text and unchanged source locations.
+
+    Args:
+        content: Structured extraction result; input segments are not mutated.
+        config: Optional ChunkingConfig used to validate input safety budgets.
+
+    Returns:
+        ExtractedContent retaining even empty segments so segment indexes remain
+        traceable. Code/preformatted metadata requests spacing preservation.
+
+    Raises:
+        ChunkingError: Invalid/over-budget input or no usable text after cleaning.
+    """
     _validate(content, DEFAULT_CHUNKING_CONFIG if config is None else config)
     segments = []
     for segment in content.segments:
@@ -166,10 +178,22 @@ def _windows(text, config):
 def build_chunks(content: ExtractedContent, *, config=None) -> tuple[ChunkDraft, ...]:
     """Return ordered, zero-based chunk drafts without database writes.
 
-    config controls character windows and overlap, not tokenizer tokens. Windows
-    stay within page/slide/section groups; metadata maps overlaps to cleaned segment
-    offsets, not file byte positions. Raise ChunkingError for invalid/empty content
-    or exceeded budgets. The storage service replaces old chunks separately."""
+    Args:
+        content: Structured extraction result; segment text is cleaned defensively
+            even if the caller already used clean_extracted_content.
+        config: Optional ChunkingConfig controlling character size, overlap and caps;
+            these counts are not tokenizer tokens.
+
+    Returns:
+        Tuple of ChunkDraft objects indexed from zero in source order. Windows stay
+        within page/slide/section groups. Location offsets refer to cleaned segment
+        characters, not file bytes.
+
+    Raises:
+        ChunkingError: Invalid/empty content or exceeded input/window budgets.
+
+    Input objects are not mutated. The storage service replaces old chunks separately.
+    """
     config = DEFAULT_CHUNKING_CONFIG if config is None else config
     _validate(content, config)
     extraction_metadata = _safe_metadata(content.metadata, _EXTRACTION_KEYS)

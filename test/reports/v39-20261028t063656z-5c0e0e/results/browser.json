@@ -1,0 +1,141 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\playwright\\cli.js",
+      "test",
+      "--config",
+      "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+      "--grep",
+      "^(B01|B02|B03|B04|B05|B06|B07|B08) "
+    ],
+    "configFile": "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+    "rootDir": "C:/My_All_Projects/CurriculumAI/test/browser_test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/My_All_Projects/CurriculumAI/test/reports/v39-20261028t063656z-5c0e0e/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "C:/My_All_Projects/CurriculumAI/test/browser_test",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t063656z-5c0e0e\\results\\browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "",
+        "testDir": "C:\\My_All_Projects\\CurriculumAI\\test\\browser_test",
+        "snapshotDir": "C:\\My_All_Projects\\CurriculumAI\\test\\browser_test",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:52494",
+          "channel": "msedge",
+          "serviceWorkers": "block",
+          "trace": "off",
+          "launchOptions": {
+            "args": [
+              "--proxy-server=http://127.0.0.1:9",
+              "--proxy-bypass-list=127.0.0.1"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t063656z-5c0e0e\\results/browser.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t063656z-5c0e0e\\results/browser.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t063656z-5c0e0e\\results/browser-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\vite\\bin\\vite.js\" --config \"C:\\My_All_Projects\\CurriculumAI\\test\\helpers\\vite.config.mjs\" --configLoader runner",
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\/frontend",
+      "url": "http://127.0.0.1:52494",
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "ReferenceError: exports is not defined",
+      "stack": "ReferenceError: exports is not defined\n    at C:\\My_All_Projects\\CurriculumAI\\test\\helpers\\browser.mjs:3:23\n    at Object.<anonymous> (C:\\My_All_Projects\\CurriculumAI\\test\\browser_test\\B_cases.spec.js:2:1)",
+      "location": {
+        "file": "C:\\My_All_Projects\\CurriculumAI\\test\\helpers\\browser.mjs",
+        "column": 23,
+        "line": 3
+      },
+      "snippet": "\u001b[90m   at \u001b[39m..\\helpers\\browser.mjs:3\n\n  1 | import { createRequire } from 'node:module';\n  2 | import { pathToFileURL } from 'node:url';\n> 3 | import path from 'node:path';\n    |                       ^\n  4 | import { mkdir } from 'node:fs/promises';\n  5 |\n  6 | const require = createRequire(new URL('../../frontend/package.json', import.meta.url));"
+    },
+    {
+      "message": "Error: No tests found",
+      "stack": "Error: No tests found"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-10-28T06:36:57.604Z",
+    "duration": 8272.091,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

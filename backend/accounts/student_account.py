@@ -74,6 +74,20 @@ def change_password(user_id, current_password, password, password_confirm):
     Lock the owner against deletion/email updates. A real password change updates
     the existing server-controlled timestamp and invalidates temporary proofs.
     The HTTP view rotates the current session hash; other sessions expire.
+
+    Args:
+        user_id: Current session student's account ID.
+        current_password: Existing-password proof; no mailbox access is required.
+        password: Different new password satisfying Django policy.
+        password_confirm: New-password confirmation.
+
+    Returns:
+        Saved User with a new hash and password_changed_at timestamp.
+
+    Raises:
+        AccountAccessDenied: Account is absent, disabled or not a student.
+        AccountDeletionPending: Deletion must be undone before identity changes.
+        PasswordFormInvalid: Password proof, confirmation or policy fails.
     """
     with transaction.atomic():
         user = _locked_account(user_id, admin=False)
@@ -95,7 +109,22 @@ def change_password(user_id, current_password, password, password_confirm):
 
 
 def schedule_deletion(user_id, current_password):
-    """Start a two-minute undo window once, after password proof under a row lock."""
+    """Start a two-minute undo window after owner password proof under a row lock.
+
+    Args:
+        user_id: Current session student's account ID.
+        current_password: Password proof required even for a repeated request.
+
+    Returns:
+        User with deletion_requested_at set; repeated requests keep the old deadline.
+
+    Raises:
+        AccountAccessDenied: Account is absent, disabled or not a student.
+        CurrentPasswordInvalid: Owner password proof fails.
+
+    Clears temporary security proofs but leaves the account/session and chats in
+    place during the grace period. The cleanup worker performs the later cascade.
+    """
     with transaction.atomic():
         user = _locked_account(user_id, admin=False)
         if not user.check_password(current_password):
@@ -127,7 +156,14 @@ def process_pending_account_deletions(limit=100):
     Each deletion has its own transaction; row locks serialize undo and cleanup.
     Cascades remove owned encrypted chats, while uploaded source ownership uses
     SET_NULL. Failures remain pending for retry and never log personal details.
-    Returns (deleted_count, failed_count); bounded sweeps avoid monopolizing work.
+
+    Args:
+        limit: Maximum candidate accounts selected for this sweep; the standalone
+            deletion command uses the bounded default.
+
+    Returns:
+        Tuple (deleted_count, failed_count). Locked or no-longer-eligible candidates
+        are skipped; database failures increment failed_count and remain retryable.
     """
     cutoff = timezone.now() - DELETION_GRACE
     candidates = list(get_user_model().objects.filter(

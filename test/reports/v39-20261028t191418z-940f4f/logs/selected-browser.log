@@ -1,0 +1,24 @@
+[WebServer] (node:39092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:25152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+(node:25152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 1 ..\..\browser_test\B_cases.spec.js:38:1 › B01 — student registration, verification, logout and login interface (7.9s)
+  ok 2 ..\..\browser_test\B_cases.spec.js:52:1 › B02 — guest submission, pending state, answer and tier identification (2.6s)
+  ok 3 ..\..\browser_test\B_cases.spec.js:71:1 › B03 — conversation navigation, reopen, rename and confirmed deletion (3.7s)
+  ok 4 ..\..\browser_test\B_cases.spec.js:99:1 › B04 — expanded citations retain historical metadata after source deletion (1.7s)
+  ok 5 ..\..\browser_test\B_cases.spec.js:116:1 › B05 — all six external fallback explanations appear without course citations (2.9s)
+  ok 6 ..\..\browser_test\B_cases.spec.js:131:1 › B06 — source lifecycle, ingestion stages and aggregate usage displays (2.5s)
+  ok 7 ..\..\browser_test\B_cases.spec.js:146:1 › B07 — independent tier model controls, confirmation and saved API contract (3.4s)
+  ok 8 ..\..\browser_test\B_cases.spec.js:168:1 › B08 — registration opens chat without requesting an unavailable old deferred bundle (2.4s)
+
+  8 passed (39.1s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report results\browser-html[39m
+[36m[39m

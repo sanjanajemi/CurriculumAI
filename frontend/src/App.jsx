@@ -5,7 +5,11 @@ import RegistrationProvider from './context/RegistrationProvider';
 import Startup from './components/layout/Startup';
 import AppRoutes from './routes/AppRoutes';
 
-/** Share verified identity and transient registration progress across routed screens. */
+/**
+ * Compose the browser router, reduced-motion policy and app-wide state providers.
+ * AuthProvider owns verified identity, RegistrationProvider owns transient signup progress,
+ * and Startup covers already-mounted routes with the one-session visual opening.
+ */
 export default function App() {
   return <MotionConfig reducedMotion="user"><BrowserRouter><AuthProvider><RegistrationProvider><Startup><AppRoutes /></Startup></RegistrationProvider></AuthProvider></BrowserRouter></MotionConfig>;
 }

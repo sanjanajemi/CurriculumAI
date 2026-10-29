@@ -11,7 +11,8 @@ from knowledge.embeddings.common import validate_text
 from knowledge.embeddings import EmbeddingError
 from ..context import ContextError, prompt_context
 from ..generation_config import MAX_CONTEXT_BYTES, MAX_EVIDENCE_CHUNKS, MAX_RESPONSE_BYTES
-from .common import GenerationError, GenerationPrompt
+from .common import CitationQuoteMismatch, GenerationError, GenerationPrompt
+from ..diagnostics import stage
 
 
 INSTRUCTIONS = '''Answer the student's conceptual Scala question using ONLY the
@@ -129,6 +130,7 @@ def validate_response(payload, evidence):
     require known inline markers, one citation entry per used marker and exact
     contiguous quotes. These checks prove traceability, not semantic entailment;
     this function performs no database or provider work."""
+    stage('RESPONSE_STRUCTURE')
     if (not isinstance(payload, dict) or set(payload) != {'supported', 'answer', 'citations'}
             or type(payload['supported']) is not bool or not isinstance(payload['answer'], str)
             or not isinstance(payload['citations'], list)):
@@ -140,26 +142,40 @@ def validate_response(payload, evidence):
         raise GenerationError('INVALID_RESPONSE') from None
     if len(answer) > MESSAGE_LIMIT or size > MAX_RESPONSE_BYTES:
         raise GenerationError('INVALID_RESPONSE')
+    stage('RESPONSE_SUPPORT')
     if not payload['supported']:
         raise GenerationError('INSUFFICIENT_SUPPORT')
     if not answer:
         raise GenerationError('EMPTY_ANSWER')
+    stage('CITATION_MARKERS')
     allowed = {f'[S{i}]': i for i in range(1, len(evidence) + 1)}
     inline = set(_MARKER.findall(answer))
     if not inline or not inline.issubset(allowed):
         raise GenerationError('INVALID_CITATION')
     cited = set()
     for citation in payload['citations']:
+        stage('CITATION_ENTRIES_AND_QUOTES')
         if not isinstance(citation, dict) or set(citation) != {'marker', 'quote'}:
-            raise GenerationError('INVALID_RESPONSE')
+            stage('CITATION_ENTRY_STRUCTURE')
+            raise GenerationError('INVALID_CITATION')
         marker, quote = citation['marker'], citation['quote']
         if (not isinstance(marker, str) or marker not in allowed or marker in cited
                 or not isinstance(quote, str) or not quote.strip()
                 or quote not in evidence[allowed[marker] - 1].text):
+            # Classify the rejection without recording any marker, quote or answer text.
+            if not isinstance(marker, str) or marker not in allowed:
+                stage('CITATION_UNKNOWN_MARKER')
+            elif marker in cited:
+                stage('CITATION_DUPLICATE_MARKER')
+            else:
+                stage('CITATION_EXACT_QUOTE')
+                if isinstance(quote, str) and quote.strip():
+                    raise CitationQuoteMismatch()
             raise GenerationError('INVALID_CITATION')
         cited.add(marker)
     # Matching markers and verbatim quotes establishes source traceability. It
     # cannot prove that a model's interpretation is entailed by those quotes.
+    stage('CITATION_REFERENCE_AGREEMENT')
     if cited != inline:
         raise GenerationError('INVALID_CITATION')
     return answer, tuple(sorted(allowed[marker] for marker in cited))

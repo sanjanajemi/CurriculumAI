@@ -118,7 +118,20 @@ def _bounded(newest_first, config):
 
 
 def guest_context(history=None, *, config=None):
-    """History excludes the current question. Only the recent tail is inspected."""
+    """Build a bounded, chronological context window without database access.
+
+    Args:
+        history: Prior dictionaries with exactly role/content keys and user or
+            assistant roles; excludes the current question. None means no history.
+        config: Optional ContextConfig controlling excerpt and message budgets.
+
+    Returns:
+        ContextWindow of recent excerpts; older entries outside the selected tail
+        are not inspected. No guest history is persisted.
+
+    Raises:
+        ContextError: Invalid history, selected text or configuration.
+    """
     config = context_configuration(config)
     history = () if history is None else history
     if not isinstance(history, (list, tuple)) or len(history) > MAX_GUEST_HISTORY_MESSAGES:
@@ -137,7 +150,24 @@ def guest_context(history=None, *, config=None):
 
 
 def stored_context(user, conversation_id, *, before_message_id, config=None):
-    """Scope ownership before reading ciphertext; exclude the current student turn."""
+    """Decrypt only bounded recent history preceding an owner-authorized turn.
+
+    Args:
+        user: Student whose ownership scopes the conversation query.
+        conversation_id: Conversation UUID, never an authorization credential.
+        before_message_id: Student message anchoring the exclusive sequence cutoff.
+        config: Optional ContextConfig limiting selected rows and plaintext excerpts.
+
+    Returns:
+        ContextWindow in chronological order, excluding the anchor and later turns.
+
+    Raises:
+        ContextError: Missing student anchor or invalid context/configuration.
+        Http404: Conversation is absent or outside the student ownership scope.
+        ChatEncryptionError: A selected encrypted message cannot be authenticated.
+
+    Plaintext exists temporarily in backend memory; this function writes no rows.
+    """
     config = context_configuration(config)
     conversation = _owned_conversation(user, conversation_id)
     anchor = conversation.messages.filter(pk=before_message_id, role=Message.Role.STUDENT).first()

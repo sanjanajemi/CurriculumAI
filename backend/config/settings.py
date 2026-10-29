@@ -214,8 +214,8 @@ STATIC_URL = 'static/'
 # Private source storage. MEDIA_URL is configuration only; no public serving route.
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/private-media/'
-# Inclusive raw upload cap in binary megabytes; archive/parser budgets are separate.
-KNOWLEDGE_MAX_FILE_BYTES = 200 * 1024 * 1024
+# Inclusive decimal upload cap (1 MB = 1,000,000 bytes); archive/parser budgets are separate.
+KNOWLEDGE_MAX_FILE_BYTES = 200 * 1000 * 1000
 
 # Backend-only embedding inputs, validated when the service is explicitly called.
 # Earlier APIs and mocked tests can run without an OpenAI key.

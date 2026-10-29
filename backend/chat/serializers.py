@@ -30,6 +30,11 @@ class CreateConversationSerializer(StrictInputSerializer):
     pass
 
 
+class ConversationListQuerySerializer(serializers.Serializer):
+    """Default to active history; explicitly select archived records when requested."""
+    archived = serializers.BooleanField(default=False)
+
+
 class RenameConversationSerializer(StrictInputSerializer):
     """Accept only a bounded, nonblank replacement title."""
     title = serializers.CharField(max_length=TITLE_LIMIT, trim_whitespace=False)
@@ -71,7 +76,7 @@ class ConversationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Conversation
-        fields = ('id', 'title', 'created_at', 'updated_at')
+        fields = ('id', 'title', 'created_at', 'updated_at', 'archived_at')
         read_only_fields = fields
 
     def get_title(self, conversation) -> str:

@@ -1,0 +1,2315 @@
+{
+  "run_id": "v39-20261028t191418z-940f4f",
+  "started_utc": "2026-10-28T19:14:22.365693+00:00",
+  "finished_utc": "2026-10-28T19:25:59.414429+00:00",
+  "git_revision": "129ee5ebfef7d527d2a99d006ccd9335266015ab",
+  "working_tree_before": " M .dockerignore\n M .gitignore\n M PRODUCT.md\n M README.md\n M backend/accounts/account_management.py\n M backend/accounts/email_change.py\n M backend/accounts/models.py\n M backend/accounts/recovery.py\n M backend/accounts/registration.py\n M backend/accounts/selectors.py\n M backend/accounts/student_account.py\n M backend/accounts/test_auth.py\n M backend/chat/api_schema.py\n M backend/chat/models.py\n M backend/chat/selectors.py\n M backend/chat/serializers.py\n M backend/chat/services.py\n M backend/chat/test_storage.py\n M backend/chat/urls.py\n M backend/chat/views.py\n M backend/config/openapi_settings.py\n M backend/config/settings.py\n M backend/config/test_openapi.py\n M backend/knowledge/api_schema.py\n M backend/knowledge/chunk_storage.py\n M backend/knowledge/chunking.py\n M backend/knowledge/deletion.py\n M backend/knowledge/embeddings/common.py\n M backend/knowledge/embeddings/service.py\n M backend/knowledge/extraction/service.py\n M backend/knowledge/file_identity.py\n M backend/knowledge/ingestion.py\n M backend/knowledge/management/commands/process_ingestion_queue.py\n M backend/knowledge/management/commands/process_pending_deletions.py\n M backend/knowledge/services.py\n M backend/knowledge/test_duplicates.py\n M backend/knowledge/test_ingestion.py\n M backend/knowledge/test_uploads.py\n M backend/knowledge/validation.py\n M backend/qa/answers.py\n M backend/qa/api_schema.py\n M backend/qa/context.py\n M backend/qa/fallback/common.py\n M backend/qa/fallback/openai_provider.py\n M backend/qa/fallback/service.py\n M backend/qa/generation/common.py\n M backend/qa/generation/openai_provider.py\n M backend/qa/generation/prompts.py\n M backend/qa/generation/service.py\n M backend/qa/generation_config.py\n M backend/qa/models.py\n M backend/qa/multiturn.py\n M backend/qa/retrieval.py\n M backend/qa/routing.py\n M backend/qa/serializers.py\n M backend/qa/test_fallback.py\n M backend/qa/test_generation.py\n M backend/qa/test_hybrid_routing.py\n M backend/qa/test_multiturn.py\n M backend/qa/test_retrieval.py\n M backend/qa/urls.py\n M backend/qa/views.py\n M frontend/package.json\n M frontend/src/App.jsx\n M frontend/src/api/account.js\n M frontend/src/api/admin.js\n M frontend/src/api/auth.js\n M frontend/src/api/chat.js\n M frontend/src/api/client.js\n M frontend/src/api/knowledge.js\n M frontend/src/api/pagination.js\n M frontend/src/components/account/DeleteAccountDialog.jsx\n M frontend/src/components/admin/AdminShared.jsx\n M frontend/src/components/admin/AdminShell.jsx\n M frontend/src/components/admin/ProcessingProgress.jsx\n M frontend/src/components/admin/SourceDetails.jsx\n M frontend/src/components/admin/SourceStatusBadge.jsx\n M frontend/src/components/admin/SourceTable.jsx\n M frontend/src/components/admin/UploadPanel.jsx\n M frontend/src/components/branding/CurriculumAIIcon.jsx\n M frontend/src/components/chat/ChatComposer.jsx\n M frontend/src/components/chat/ChatSidebar.jsx\n M frontend/src/components/chat/ChatSuggestions.jsx\n M frontend/src/components/chat/CitationList.jsx\n M frontend/src/components/chat/ConversationDialog.jsx\n M frontend/src/components/chat/MessageList.jsx\n M frontend/src/components/chat/StudentWorkspace.jsx\n M frontend/src/components/common/AppErrorBoundary.jsx\n M frontend/src/components/common/Button.jsx\n M frontend/src/components/common/Dialog.jsx\n M frontend/src/components/common/FormField.jsx\n M frontend/src/components/common/LoadingIndicator.jsx\n M frontend/src/components/common/RegistrationSteps.jsx\n M frontend/src/components/layout/AuthCard.jsx\n M frontend/src/components/layout/AuthLayout.jsx\n M frontend/src/components/layout/Startup.jsx\n M frontend/src/context/AuthProvider.jsx\n M frontend/src/context/RegistrationProvider.jsx\n M frontend/src/context/auth-context.js\n M frontend/src/context/registration-context.js\n M frontend/src/hooks/useAdminPage.js\n M frontend/src/hooks/useAdminProfile.js\n M frontend/src/hooks/useAuth.js\n M frontend/src/hooks/useChat.js\n M frontend/src/hooks/useCountdown.js\n M frontend/src/hooks/useForm.js\n M frontend/src/hooks/useRegistration.js\n M frontend/src/hooks/useUploadQueue.js\n M frontend/src/main.jsx\n M frontend/src/pages/account/AccountLayout.jsx\n M frontend/src/pages/account/AccountPage.jsx\n M frontend/src/pages/account/StudentEmailChangePage.jsx\n M frontend/src/pages/account/StudentPasswordChangePage.jsx\n M frontend/src/pages/admin/AdminAccountPage.jsx\n M frontend/src/pages/admin/AdminEmailChangePage.jsx\n M frontend/src/pages/admin/AdminOverviewPage.jsx\n M frontend/src/pages/admin/AdminPasswordChangePage.jsx\n M frontend/src/pages/admin/AdminUsersPage.jsx\n M frontend/src/pages/admin/KnowledgeSourcesPage.jsx\n M frontend/src/pages/auth/ForgotPasswordPage.jsx\n M frontend/src/pages/auth/LoginPage.jsx\n M frontend/src/pages/auth/RegisterPage.jsx\n M frontend/src/pages/auth/ResetPasswordPage.jsx\n M frontend/src/pages/auth/VerifyEmailPage.jsx\n M frontend/src/pages/chat/ChatPage.jsx\n M frontend/src/routes/AppRoutes.jsx\n M frontend/src/styles/admin.css\n M frontend/src/styles/auth.css\n M frontend/src/styles/chat.css\n M frontend/src/utils/account.js\n M frontend/src/utils/admin.js\n M frontend/src/utils/chat.js\n M frontend/src/utils/fileHash.js\n M frontend/src/utils/validation.js\n M frontend/src/workers/fileHash.worker.js\n M frontend/tests/admin.test.js\n M frontend/tests/browser/account.spec.js\n M frontend/tests/browser/admin-fixtures.js\n M frontend/tests/browser/admin.spec.js\n M frontend/tests/browser/auth.spec.js\n M frontend/tests/browser/chat-fixtures.js\n M frontend/tests/browser/chat.spec.js\n M frontend/tests/browser/robustness.spec.js\n M frontend/tests/chat.test.js\n?? backend/chat/migrations/0004_conversation_archived_at.py\n?? backend/chat/migrations/0005_message_technical_fallback_reasons.py\n?? backend/chat/test_archiving.py\n?? backend/qa/diagnostics.py\n?? backend/qa/migrations/0001_generation_configuration.py\n?? backend/qa/migrations/0002_separate_tier_models.py\n?? backend/qa/model_configuration_api.py\n?? backend/qa/model_selection.py\n?? backend/qa/test_conversation_diagnostics.py\n?? backend/qa/test_ingestion_answer_integration.py\n?? backend/qa/test_model_selection.py\n?? backend/qa/test_technical_recovery.py\n?? debug.log\n?? docs/\n?? env.zip\n?? frontend/src/components/chat/CopyMessageButton.jsx\n?? frontend/src/pages/admin/AdminModelConfigurationPage.jsx\n?? frontend/tests/browser/admin-model.spec.js\n?? frontend/tests/browser/archive-chat.spec.js\n?? frontend/tests/browser/copy-message.spec.js\n?? test/\n",
+  "working_tree_after": " M .dockerignore\n M .gitignore\n M PRODUCT.md\n M README.md\n M backend/accounts/account_management.py\n M backend/accounts/email_change.py\n M backend/accounts/models.py\n M backend/accounts/recovery.py\n M backend/accounts/registration.py\n M backend/accounts/selectors.py\n M backend/accounts/student_account.py\n M backend/accounts/test_auth.py\n M backend/chat/api_schema.py\n M backend/chat/models.py\n M backend/chat/selectors.py\n M backend/chat/serializers.py\n M backend/chat/services.py\n M backend/chat/test_storage.py\n M backend/chat/urls.py\n M backend/chat/views.py\n M backend/config/openapi_settings.py\n M backend/config/settings.py\n M backend/config/test_openapi.py\n M backend/knowledge/api_schema.py\n M backend/knowledge/chunk_storage.py\n M backend/knowledge/chunking.py\n M backend/knowledge/deletion.py\n M backend/knowledge/embeddings/common.py\n M backend/knowledge/embeddings/service.py\n M backend/knowledge/extraction/service.py\n M backend/knowledge/file_identity.py\n M backend/knowledge/ingestion.py\n M backend/knowledge/management/commands/process_ingestion_queue.py\n M backend/knowledge/management/commands/process_pending_deletions.py\n M backend/knowledge/services.py\n M backend/knowledge/test_duplicates.py\n M backend/knowledge/test_ingestion.py\n M backend/knowledge/test_uploads.py\n M backend/knowledge/validation.py\n M backend/qa/answers.py\n M backend/qa/api_schema.py\n M backend/qa/context.py\n M backend/qa/fallback/common.py\n M backend/qa/fallback/openai_provider.py\n M backend/qa/fallback/service.py\n M backend/qa/generation/common.py\n M backend/qa/generation/openai_provider.py\n M backend/qa/generation/prompts.py\n M backend/qa/generation/service.py\n M backend/qa/generation_config.py\n M backend/qa/models.py\n M backend/qa/multiturn.py\n M backend/qa/retrieval.py\n M backend/qa/routing.py\n M backend/qa/serializers.py\n M backend/qa/test_fallback.py\n M backend/qa/test_generation.py\n M backend/qa/test_hybrid_routing.py\n M backend/qa/test_multiturn.py\n M backend/qa/test_retrieval.py\n M backend/qa/urls.py\n M backend/qa/views.py\n M frontend/package.json\n M frontend/src/App.jsx\n M frontend/src/api/account.js\n M frontend/src/api/admin.js\n M frontend/src/api/auth.js\n M frontend/src/api/chat.js\n M frontend/src/api/client.js\n M frontend/src/api/knowledge.js\n M frontend/src/api/pagination.js\n M frontend/src/components/account/DeleteAccountDialog.jsx\n M frontend/src/components/admin/AdminShared.jsx\n M frontend/src/components/admin/AdminShell.jsx\n M frontend/src/components/admin/ProcessingProgress.jsx\n M frontend/src/components/admin/SourceDetails.jsx\n M frontend/src/components/admin/SourceStatusBadge.jsx\n M frontend/src/components/admin/SourceTable.jsx\n M frontend/src/components/admin/UploadPanel.jsx\n M frontend/src/components/branding/CurriculumAIIcon.jsx\n M frontend/src/components/chat/ChatComposer.jsx\n M frontend/src/components/chat/ChatSidebar.jsx\n M frontend/src/components/chat/ChatSuggestions.jsx\n M frontend/src/components/chat/CitationList.jsx\n M frontend/src/components/chat/ConversationDialog.jsx\n M frontend/src/components/chat/MessageList.jsx\n M frontend/src/components/chat/StudentWorkspace.jsx\n M frontend/src/components/common/AppErrorBoundary.jsx\n M frontend/src/components/common/Button.jsx\n M frontend/src/components/common/Dialog.jsx\n M frontend/src/components/common/FormField.jsx\n M frontend/src/components/common/LoadingIndicator.jsx\n M frontend/src/components/common/RegistrationSteps.jsx\n M frontend/src/components/layout/AuthCard.jsx\n M frontend/src/components/layout/AuthLayout.jsx\n M frontend/src/components/layout/Startup.jsx\n M frontend/src/context/AuthProvider.jsx\n M frontend/src/context/RegistrationProvider.jsx\n M frontend/src/context/auth-context.js\n M frontend/src/context/registration-context.js\n M frontend/src/hooks/useAdminPage.js\n M frontend/src/hooks/useAdminProfile.js\n M frontend/src/hooks/useAuth.js\n M frontend/src/hooks/useChat.js\n M frontend/src/hooks/useCountdown.js\n M frontend/src/hooks/useForm.js\n M frontend/src/hooks/useRegistration.js\n M frontend/src/hooks/useUploadQueue.js\n M frontend/src/main.jsx\n M frontend/src/pages/account/AccountLayout.jsx\n M frontend/src/pages/account/AccountPage.jsx\n M frontend/src/pages/account/StudentEmailChangePage.jsx\n M frontend/src/pages/account/StudentPasswordChangePage.jsx\n M frontend/src/pages/admin/AdminAccountPage.jsx\n M frontend/src/pages/admin/AdminEmailChangePage.jsx\n M frontend/src/pages/admin/AdminOverviewPage.jsx\n M frontend/src/pages/admin/AdminPasswordChangePage.jsx\n M frontend/src/pages/admin/AdminUsersPage.jsx\n M frontend/src/pages/admin/KnowledgeSourcesPage.jsx\n M frontend/src/pages/auth/ForgotPasswordPage.jsx\n M frontend/src/pages/auth/LoginPage.jsx\n M frontend/src/pages/auth/RegisterPage.jsx\n M frontend/src/pages/auth/ResetPasswordPage.jsx\n M frontend/src/pages/auth/VerifyEmailPage.jsx\n M frontend/src/pages/chat/ChatPage.jsx\n M frontend/src/routes/AppRoutes.jsx\n M frontend/src/styles/admin.css\n M frontend/src/styles/auth.css\n M frontend/src/styles/chat.css\n M frontend/src/utils/account.js\n M frontend/src/utils/admin.js\n M frontend/src/utils/chat.js\n M frontend/src/utils/fileHash.js\n M frontend/src/utils/validation.js\n M frontend/src/workers/fileHash.worker.js\n M frontend/tests/admin.test.js\n M frontend/tests/browser/account.spec.js\n M frontend/tests/browser/admin-fixtures.js\n M frontend/tests/browser/admin.spec.js\n M frontend/tests/browser/auth.spec.js\n M frontend/tests/browser/chat-fixtures.js\n M frontend/tests/browser/chat.spec.js\n M frontend/tests/browser/robustness.spec.js\n M frontend/tests/chat.test.js\n?? backend/chat/migrations/0004_conversation_archived_at.py\n?? backend/chat/migrations/0005_message_technical_fallback_reasons.py\n?? backend/chat/test_archiving.py\n?? backend/qa/diagnostics.py\n?? backend/qa/migrations/0001_generation_configuration.py\n?? backend/qa/migrations/0002_separate_tier_models.py\n?? backend/qa/model_configuration_api.py\n?? backend/qa/model_selection.py\n?? backend/qa/test_conversation_diagnostics.py\n?? backend/qa/test_ingestion_answer_integration.py\n?? backend/qa/test_model_selection.py\n?? backend/qa/test_technical_recovery.py\n?? debug.log\n?? docs/\n?? env.zip\n?? frontend/src/components/chat/CopyMessageButton.jsx\n?? frontend/src/pages/admin/AdminModelConfigurationPage.jsx\n?? frontend/tests/browser/admin-model.spec.js\n?? frontend/tests/browser/archive-chat.spec.js\n?? frontend/tests/browser/copy-message.spec.js\n?? test/\n",
+  "source_sha256_before": {
+    "backend/manage.py": "101d7ecaca11028f214b4fbb5cfa1a0820285684a8f0243cb3fda5387bd66104",
+    "backend/requirements.txt": "3a81ff96581632043fd0ff34503e62c28b24b085b32089b8ea0bcb3e6c155bad",
+    "backend/accounts/account_management.py": "7725f01ce43533aeb1d75b7442fdf4d8127c5d6ff7c93f478dbb57ce3abd5b54",
+    "backend/accounts/account_views.py": "2596c4e349444da20802174d4f18f5930b16e0a4394ca386076b1943220ce788",
+    "backend/accounts/admin.py": "6268dd662332b7b894f6f7c665c2c036d897b98ff27ed70607b578a47705944f",
+    "backend/accounts/admin_account.py": "e750cf5062b22be4cadb204344fd1a467ac4818764f4246d1c34af7ea5696675",
+    "backend/accounts/admin_views.py": "cd37abe352cdeee5ed2a5eb2208e0f5645a2d79888d0b72df45b3f14adc7987f",
+    "backend/accounts/api_schema.py": "4c528fd41a181a45eb83b218577ad08a1ea62a5c68a850b81c0633c92812138e",
+    "backend/accounts/apps.py": "d18cd07a2b5da5f3c3926bf09db9094467a1dbffc452e906bd4e2fb919bd0fe3",
+    "backend/accounts/email_change.py": "0452f924b89a2b117254bc8ba4989dd7c9970fb20e81e9fdf06b5f8adc6a67ce",
+    "backend/accounts/middleware.py": "95199c898555cb46e49d427b186d0232a591da57cdad6f9a226aa2dfba05254b",
+    "backend/accounts/models.py": "368ccce5046fd53af82f01233358a86b10cd40af8fc6691a977968bc6357f246",
+    "backend/accounts/permissions.py": "d67345e3e0d58a5f51dae0da080fed76e2e102593b7cea8987b7656b0108c7ab",
+    "backend/accounts/recovery.py": "aa8d8ebe2873d4a3356eb3e93530dfa3c7ee4c833754cbb677effa79b1d14673",
+    "backend/accounts/registration.py": "bb800f5caf6be087c1b77ec5faf8502b20a864d758940180e720eed049e80094",
+    "backend/accounts/selectors.py": "5a0aaefd26742af38da84fc12cd8a915fc19745f233d7ffa45431cf809916d44",
+    "backend/accounts/serializers.py": "823e0786ad8cb407b64c772c15dac99ad3766c54a2fbca35b0808b8fa0e2866b",
+    "backend/accounts/student_account.py": "52307a22f8cd78d328555f3bedca0e0ff9ab7de436996da608243253c26f87ea",
+    "backend/accounts/student_views.py": "51b2c2ee8b9c7935d211e3ac829d23c89c3bb5e4667ba3d99530dc381aee8314",
+    "backend/accounts/tests.py": "78cc0544d3edc5b4cc2ce1e9c3cc12f752e91e8e418f4e01dd202efc6481f4b7",
+    "backend/accounts/test_account_management.py": "e97acbe231e1d6153565b33112be0bfd217382e8657a171cc1cce119408c640e",
+    "backend/accounts/test_admin_account.py": "07e557f41311746df5a773aa01d2782d4fa60e6fe1933d88cc66591cb54d03c4",
+    "backend/accounts/test_auth.py": "0eba20676274ee3662e7ac12f0d685277e8f92bcf7bbfd6dcbee70bc68e73d01",
+    "backend/accounts/test_errors.py": "b92af496856ec2c6b14470e65787490f054f4a35327aae9f6cb98cf49f7a7adc",
+    "backend/accounts/test_login_throttle.py": "f701e6f29a116145dd9e85a3e1d26d64e7f9bf62cb8c78d233f72f32fad79d39",
+    "backend/accounts/test_registration.py": "c46ccf11b77ce283ede8059d8b166064063390d8c68deae3a27cf488f97f111d",
+    "backend/accounts/test_student_account.py": "f536933ea6175a560b4f1d5cd79d6d8e426d27e00c1049b2030ee600a77d1999",
+    "backend/accounts/throttles.py": "dc1292a0154022186d756a9f3ff9fafdec934e19486e8ee33e18070dad8838bd",
+    "backend/accounts/urls.py": "ece5a451520c47ffe36e2e70c38fd1eb9d4823aeb1c86569ffdd5ecf1ac95bbf",
+    "backend/accounts/views.py": "2d2c3a8dd8f11708626cc31e7625d653689fcec6a633147efd501482a2ea35b2",
+    "backend/accounts/__init__.py": "941c644da759919cb677b38a1b5567916d1f58ef2f833b0227cd714257942ca9",
+    "backend/accounts/migrations/0001_initial.py": "93df34b87b5cb13327230a5c9319acbd00ce51001ee295b1332b4dcde7c5866b",
+    "backend/accounts/migrations/0002_pendingemailverification.py": "b7bea7d9f4c853b735abeb775e41bc1dc9ad8505f1cfe4a41acb73751ddc91f4",
+    "backend/accounts/migrations/0003_user_deletion_requested_at_and_more.py": "4449064e01af0c66660db774aa5fff270f552a754f09a16e4ac3f2feef597083",
+    "backend/accounts/migrations/0004_user_password_changed_at_and_more.py": "c14439e139e975940a3b54a5f5174fde65a05b139ea07b02c58b2648bc264e01",
+    "backend/accounts/migrations/0005_student_email_change_verification.py": "ed3137a6e7c6f6985c69ec5d30e8a1afacbde3b5f218195216f8a6729fbc3af1",
+    "backend/accounts/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/chat/admin.py": "3395ecb24aff3ad08fb69a4d79a987556c292a836d642e16e7fde614666f826c",
+    "backend/chat/api_schema.py": "003d806243485d06e52efdf8a480567728e89aab522d26beb29e92681535e4c9",
+    "backend/chat/apps.py": "7e720fb0585987ff330fb4213b90180799245a8ed71a0eb158b3872892e7fcb4",
+    "backend/chat/encryption.py": "d06507775335e9da70dbe50e392428c54ee9db9b5567bac0d8fe7d00d77ff3fa",
+    "backend/chat/models.py": "3f54ccd8525d2201b575686c84e6a87e562032d54fd33e45578395e8557b8d3e",
+    "backend/chat/permissions.py": "dca8fdc7c237e8a7788ad54d69c1ccc5f2300df7b3801bf87e12b9e22c78a369",
+    "backend/chat/selectors.py": "604d59321c3c5bbbc9f350cf911b3c50cead99b146cb50161e3aaadc769449d2",
+    "backend/chat/serializers.py": "0bb55c421dc310771919b1509b7b8b2d4cf69e5c6e9c16bba828e0c241f95793",
+    "backend/chat/services.py": "7649601c9b7b4021e577b1110705784ebd7a80d05df852de0a274f5ea286a28f",
+    "backend/chat/tests.py": "81d813d966bd4a6ed263773628d39d65aaac1b967aeeece066d4a47e62208e8a",
+    "backend/chat/test_archiving.py": "e4672d7fae86b6c0f0b1f0bf8aa3ee0a28e13cc9e8dd9ace6b33c1ae61bdd559",
+    "backend/chat/test_permissions.py": "4de825b26ab2efe3f1155d62df6440a8b86fe39aa2e7359b4f27da50efbee686",
+    "backend/chat/test_storage.py": "ddcccfa940b99cda2bc8adb65507381b57d5d349856dac6a290e89b258d71c32",
+    "backend/chat/urls.py": "3c2310c5850d7623d8e5277cba12f38e0b499f944d672bb0c47f93314dead2ce",
+    "backend/chat/views.py": "d8ab508d388b00eec85ff86ab277bb3e88557cb75759795a3ca9b7fd6b74a245",
+    "backend/chat/__init__.py": "bc63887b08d57b20def32c6080d5219439bca192996be18780d8ac1b50ef83ca",
+    "backend/chat/migrations/0001_initial.py": "a6cde31b7a0f613a5edc55e0dfa52e749e07b790ef635a79a63fe6a5d540ecb0",
+    "backend/chat/migrations/0002_citation_chunk.py": "5f91da1987ac216f532681e557b2a66348751ddb2be7fe59aa8bd71906cdeb1f",
+    "backend/chat/migrations/0003_conversation_manual_title.py": "2b2192938f0f62420793678e1a0e54eb26e08c780475d27c6322bb6b29d76c1f",
+    "backend/chat/migrations/0004_conversation_archived_at.py": "32c0adf2c2e1c8b048054f477fa9d7a7ccb48041abe7c40b9ed0894524d495b7",
+    "backend/chat/migrations/0005_message_technical_fallback_reasons.py": "84b2a752226ca5cbe92e1e64fc0144f48ad5ffc4dda790a5ffca1aad479e2cbe",
+    "backend/chat/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/config/asgi.py": "8966cccc7617ce85c4ae865915312bb6bf50b8145404b34e63213a1e08f8e040",
+    "backend/config/environment.py": "66a670e54fabf8c0be1ffe76cc4fe5621dc7fec648b9ec09f532ddd40acc4e21",
+    "backend/config/middleware.py": "7ec8df9b8fc7b77a72c6fafb77e7636b0c07e5a5d63cab67bc3681d20f208484",
+    "backend/config/openapi_settings.py": "d771985ff72c64e0a854d02034158bc7df7c6d5ad8ca2ae7b743034ab35d0962",
+    "backend/config/schema.py": "78eca7d5da43833616b4944408e8b038be1b5e51ae5eb0d614a55bdcc39b5c72",
+    "backend/config/settings.py": "8791548a276d18ac830a0894bfc1363f6ddecc8efde9bd980d2d6f65efb95319",
+    "backend/config/test_environment.py": "213194516b1411de1bcb1f73a7e348d213825b0e80ae576a41c843d1bae69314",
+    "backend/config/test_openapi.py": "62ba3c21853c0b877e9f98120fef8cd87704d084e73b477481ec2affe81c528e",
+    "backend/config/test_security_boundaries.py": "2e0c08835f555ff619b0fe05a68c95cfc0188eb06872a2e421f0101c8d1578ef",
+    "backend/config/urls.py": "b144353352cadd7f2801a0456ce15bcb7f4b47dc88b67ff7ebf6300a0c01ee01",
+    "backend/config/wsgi.py": "d27b7b1eaee5618dbf1f133ff0025a1479293ab52eb22d113dda78ecfd6ca65e",
+    "backend/config/__init__.py": "fb006ddb6e1b580ff683a2536bff3a3a04704fec39a158d99bf6726f03339862",
+    "backend/docs/OPENAPI.md": "d6af23b6dfb33ebcd3eabf9b0e928f52456baa151027dc274ea0c8cc47bbafc6",
+    "backend/knowledge/admin.py": "b9026aee66e0934fd00cc3573f95d1e71f8a7db00d49127e3caf55df5bebd33e",
+    "backend/knowledge/api_schema.py": "c49b12f484c15633829642efd875c8836f1e6f4dce54cd929ec882f0adef72ec",
+    "backend/knowledge/apps.py": "fad0b3227e078ace2f019e21d13554a8deaf092e11e1788dbc46dec0108be8a0",
+    "backend/knowledge/chunking.py": "b37e168ec42f9e98ba6ace3642bac731166467bbd8a58a7f4f896457668a02f9",
+    "backend/knowledge/chunking_config.py": "f6eeb12fec460904d22c501118e702853026ba8b4db94857dd32e2dcdc164283",
+    "backend/knowledge/chunk_storage.py": "9d487a4031e2250fbc5d0a8751e01b38218ff2f725ad0c839b0bef72619622fa",
+    "backend/knowledge/cleaning.py": "acb56d1fbc989e017fb8380fc87431afaf01a7da13169f41c44448f319d64bb4",
+    "backend/knowledge/deletion.py": "0600be6be819416c616b94f79e05d1b53485f1fc204d867a9a1a0f1b49e2aec1",
+    "backend/knowledge/embedding_config.py": "d36da762d4c01ea24d3c5f07a61d9f2763fb95f6aaf8c1649eb9e73515684267",
+    "backend/knowledge/file_identity.py": "ce24eff25a4c7386ec13dc9d19f2ad8b5d3a58b67a89039496d34ea75dc51bea",
+    "backend/knowledge/ingestion.py": "0617efd54c98886c13e0c4b98c5c4d245ce45c28b70744224acef95725068acc",
+    "backend/knowledge/ingestion_config.py": "4154ec5bb17a5c90d4e28b8099b97a0fe91807e3fe20cf1fab951b1d0f041cb3",
+    "backend/knowledge/ingestion_lock.py": "686aad097d4f3d8d2e1892751f61181667da09817b9dc83c3b379c14d636426a",
+    "backend/knowledge/models.py": "8fd327fc53b7f6fcc3400bb25952cd5bb7289a066b096422c93cdfed4014ad9e",
+    "backend/knowledge/serializers.py": "847a016c036399bc6477ddfe254c5ec22df3338b781e987eb7e6c741b96b26cf",
+    "backend/knowledge/services.py": "9b0a07b574231bc1d69034aa781f6490568e50aec25ad91fb6afac8c5228bae0",
+    "backend/knowledge/test_chunking.py": "1bfa28682f9917148389861faba77f611c522e15e8170ba4a39570bbbcf6c70b",
+    "backend/knowledge/test_deletion.py": "33151dcb9dc8ebcaefba70dfcc605ea1abda94ef91c207826c8b36433bcf908c",
+    "backend/knowledge/test_duplicates.py": "74d64e7c0d27770b49c1148437c2f634aa7778beb271ff40a682e27002b6e3f7",
+    "backend/knowledge/test_embeddings.py": "efa4ce8fd65d04e9be1abd17c63715ca9636857a967bb93d9549459c22f6b9f2",
+    "backend/knowledge/test_extraction.py": "a5e93c475394fe551c00513b16d7ea372ec05e03cf1c3279854c5f2d41f73db4",
+    "backend/knowledge/test_ingestion.py": "1e8442eb3ef83a27b38627f276f99fe3f98248522405e012958458811f22797e",
+    "backend/knowledge/test_uploads.py": "2f2a2023d0c19b1b4d5fa4d87393291a699d8604b1afb5c9ae51063411a735bf",
+    "backend/knowledge/test_usage.py": "a4038f90ca940c65fef8179a4dd0ee6e2bed81f4f94499d4b9d9d8550a2b9595",
+    "backend/knowledge/upload_handlers.py": "6422c710027d56f394108d72bc7d08b7bd07b25a9ffbaf669659850dda76dcab",
+    "backend/knowledge/urls.py": "fbb81d5cefdb2421b1511cc848439f0dc4a72217c41750b10ea1b7298493528f",
+    "backend/knowledge/usage.py": "f90389928b142312da9247e7fe9386aca082c1249313aa6aea3d7444a1c71cb9",
+    "backend/knowledge/validation.py": "fe539bf0c5a3d3bd54ae05668636af125c9b25977a3b0fd5871cfbccd7182751",
+    "backend/knowledge/views.py": "b1af2401e5840dfe6d5e988b1ad582529aef00c51930e12324d7f7f516f17390",
+    "backend/knowledge/__init__.py": "0796f3175b7349ff9a8d330f480fbf64e2d3458cd56783d9c688ed1e618208d8",
+    "backend/knowledge/embeddings/common.py": "25b2c89f2b76dab6bdd531a8ba3ee48dffcf2c17cf03db072d3fc2cdfd8c5d32",
+    "backend/knowledge/embeddings/openai_provider.py": "c71397a1ef89e894117d44affe5f4e119140c326249f3e702cb215316c2ffa5f",
+    "backend/knowledge/embeddings/service.py": "ccf8d9f064f329e7c24ad329ab5bb84cf5b6e7eeb3f0e28265a5f1637f39a0f3",
+    "backend/knowledge/embeddings/__init__.py": "2d4bc214f9a5115968ea2ff79272c728101649f0e23c6fd6b4aae5256c21388c",
+    "backend/knowledge/extraction/common.py": "ef44ecab3699bd02f178ede37061ae69e8ba45cab464211d976a80c8b10da4de",
+    "backend/knowledge/extraction/docx.py": "a09dcc60ac16351d2110dab3d04627e1ea010a0a96d2e90ec80186870626a388",
+    "backend/knowledge/extraction/pdf.py": "12f09d7193c1f758bd7f4e45ceee430d4d671617026cc233d9eb6109a6947408",
+    "backend/knowledge/extraction/pptx.py": "de4d560b301c78cfaddf4e112100a128c21ce723ca77d93217e57fdd2ae51396",
+    "backend/knowledge/extraction/service.py": "d6ec5b5c7e746a22529e28bee2f9d59b3b6c446b67965e9899be760bdc6d6687",
+    "backend/knowledge/extraction/web.py": "6deb86fd74374488a33a139999321bdd8f359ba6a903e095d349db355a55e455",
+    "backend/knowledge/extraction/__init__.py": "d65a059537020b3b8d556c757000a2716ea0215edf089c552952754572755757",
+    "backend/knowledge/management/__init__.py": "4ec8ed1837b84549137194f52a1904b9b010e2093562eff20b854fdae78c15bf",
+    "backend/knowledge/management/commands/process_ingestion_queue.py": "aeda8da743c4f6d1377ddbccba7b95fe674edd394eb29f7ce41050d5b69290e6",
+    "backend/knowledge/management/commands/process_pending_deletions.py": "aedaf5711e163ae45ee663bad33a8d4a29a07da6822fccaa8e537781dbce77c9",
+    "backend/knowledge/management/commands/__init__.py": "7bc221ea816db3ada2dd37eb5fe033d9768a050efc02409ef09c51b4488af877",
+    "backend/knowledge/migrations/0001_initial.py": "f6e31f7ee822629d8e9a039866b83d619be42efe2921a7811835d439645a92e0",
+    "backend/knowledge/migrations/0002_remove_premature_embedding_fields.py": "23226812e1d59bdf00748cc8eb48d920459687dd50371486c5e50ca921f3510a",
+    "backend/knowledge/migrations/0003_documentchunk_embeddings.py": "97b0fee0dcb47b05b03cf62fb9a09b483e2bf9d3bc2726c4ee355add94f7e9e1",
+    "backend/knowledge/migrations/0004_ingestion_queue.py": "282cef2fa54795dc97acf771f30ecdb298bbd3c3558b90e80a4ab7743e172138",
+    "backend/knowledge/migrations/0005_knowledgesource_content_hash.py": "d6b9954a9db6040b67d23c65bd7285b3e29b46f82ab8f2966b2f796c1928728b",
+    "backend/knowledge/migrations/0006_backfill_canonical_file_hashes.py": "e79717eb77d31a8c9d260ac5ef4bc2f6b2f14ddfdb1785ad6d2f514a78d719f7",
+    "backend/knowledge/migrations/0007_source_binary_hash_constraints.py": "0b5b193ee1712a08f18316af82656e108c7addc0b69ea3ecbc82233c159c2432",
+    "backend/knowledge/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/qa/admin.py": "944058b2477cb66bb4b7d9961f5f1626af947288f1b507db99fe060c7097744e",
+    "backend/qa/answers.py": "ed3b0ae605510cb93be37b2a1f3a8aed0008e7af7574586480143796531ac0f3",
+    "backend/qa/api_config.py": "86db55a48a39b74a5e0bc88af618b184097da373cb2de8474d68da289b260de6",
+    "backend/qa/api_schema.py": "51817ce34cc67041bd29005c239a7e3d0829bc6128396887e00343ec717dcc63",
+    "backend/qa/apps.py": "6ca18a396f398920e628876ebd0698a89b04f395fce10afb78eb1bc712e7ef65",
+    "backend/qa/context.py": "1475a4be612a0a20bb3cd572721ab8a2e27a2edc9400bd1241a37a836b7c2166",
+    "backend/qa/context_config.py": "a4e0d7a6eaa5cd823e5962a8c1e80b84d2ffc52e1b862f903a210d6cebcfe496",
+    "backend/qa/diagnostics.py": "68e511ca04a74f117261f78079fa57b158697cdd2c5068fe601959d02aa1211f",
+    "backend/qa/generation_config.py": "8fd8ae77f07307df649234492118549a8fa0638e5d27fa5655325df829734c4f",
+    "backend/qa/models.py": "c1fe8f33ff9e935d5f0ecfa83f897a7b65b847fb0145605fe97290448b3eaff9",
+    "backend/qa/model_configuration_api.py": "070025f7d0945623dbf6c406f8f017e3ddb5d5e414151981641f7b51c28b2069",
+    "backend/qa/model_selection.py": "d6bef1ff8cb26e4c229e605005e1770d68be9885faa18a4619b86f1bd1d2aaa6",
+    "backend/qa/multiturn.py": "2809487228e61d0dd4d8a36c87a384f4c49efcf9ed8add04faf345061828363e",
+    "backend/qa/permissions.py": "576090d526a89431c322cbf9462f433291a474f7f7db566b15bce54a9b136f17",
+    "backend/qa/retrieval.py": "c7c3c1e8bf68817de276870d848a8083206bc1b7e989254976b4ea633a3efca0",
+    "backend/qa/retrieval_config.py": "4d26687f7d104d33eea5393587d13ab2ea5c55eee6ad2b54ab147d79481062b4",
+    "backend/qa/routing.py": "9f718787b09b732ba7f34fcbe06246b6368494ce29d537713e3dfb2d420abc98",
+    "backend/qa/routing_config.py": "d274cdcb56edb494318cda14f8f2beae691e108a7d533284d5ce7dba0aa28305",
+    "backend/qa/serializers.py": "c0469b2f6eb8e1d886d5c29dfcc28694e6193fc1457b736249e27aa0131ecf33",
+    "backend/qa/test_api.py": "7e54e3597b1082b50d6af24c0dcc57debc256967d7cc6deee5e7895f69e294b8",
+    "backend/qa/test_conversation_diagnostics.py": "b3a1e7aaaff5ae833143342a6b423efb637df383ef5de5931f97dbeaea55fa8f",
+    "backend/qa/test_fallback.py": "882e2ce1425cdf902e0bd9015ebb9f875cf41f09802e40750b2107a4944a8e1f",
+    "backend/qa/test_generation.py": "b80d3d1bddd19aeb5944ebb5b75fce5cd782c48f84bc6af3ff7230a93fb6e891",
+    "backend/qa/test_hybrid_routing.py": "115cd4145d162f68f437a74305031b13a582644716640cc18de33446df1722f9",
+    "backend/qa/test_ingestion_answer_integration.py": "d387ecefb0de92a41eba030c74ef038df36333684deba7f7c81f53c7357506a1",
+    "backend/qa/test_model_selection.py": "9a21c5233621b853001940a60dda1c4ba403375d0da9b4a08501f292cc69ca60",
+    "backend/qa/test_multiturn.py": "36a2a3ec7b294df2ad13ffb571d0586ff08afb1e2ec884ab14fcc7783a41db87",
+    "backend/qa/test_retrieval.py": "c68f693f98a7c3e66d3d3372a20835408211c939cfd87fcf057b87f0b35300d9",
+    "backend/qa/test_routing.py": "50413a0b40c9e8f2cb6f9b03a119167a868c95eda8bb19557dad0450a424b2f2",
+    "backend/qa/test_technical_recovery.py": "b685f9fdf5c131590901e0991e68dd82cad8a72d97010f9612629bedb70e5a62",
+    "backend/qa/throttles.py": "7293789f9bbb63b0306af9959fd413611e87e5124b76d23c2cfbd0ccea6244a9",
+    "backend/qa/urls.py": "db6e2d988d53e72af50606dc03781137f671bbb0e4fed396e44d62a5df68f14c",
+    "backend/qa/views.py": "b78f992baf482e0464affa274edbe238ec61ef79b84815d63839af9678122f8c",
+    "backend/qa/__init__.py": "3405246f4863bfd724f35a044334e5e65501f180e1c404473d27365fe408f37a",
+    "backend/qa/fallback/common.py": "f4b8e5289275c00d286bb6127eb8c51b991fccf495e329e557ffac53b7b388d8",
+    "backend/qa/fallback/openai_provider.py": "d7ff59299549b4354737b81500c0b0532842a39f80e74336bb3999171723a437",
+    "backend/qa/fallback/prompts.py": "f55b7a10e7e4ca23d42b9ba54b469eb214db804aa06618e2d99bccf51ad64292",
+    "backend/qa/fallback/service.py": "3d1994077b0ed6e63f93635fd3aa7bf01568c4d0ff1aeee157b0f1f91e2e3866",
+    "backend/qa/fallback/__init__.py": "98f36bea963d9dfdcdb0b2181fe895ae21d01b980b4de5e9f62f691d0fad9462",
+    "backend/qa/generation/common.py": "7dcbf1ac0c5e807d507fe6fc96b72c8c8034903b344f512b1792097aff7fb35b",
+    "backend/qa/generation/openai_provider.py": "f490dc6060cf0d9be1a5d5c0724634addfd87301d3530960730da29e5099895a",
+    "backend/qa/generation/prompts.py": "5adfc8d89ede72cb25e19a3e2b429521e19804ed0a085172c9b5b80daf375ba9",
+    "backend/qa/generation/service.py": "81f9de72cd859d3c570372887f35b1906c350bf88c35f4cdad22c5b53cdbc9ae",
+    "backend/qa/generation/__init__.py": "1265df015e39491ea417b781607879b12ef0b46426e8e86e3ad4c3455868fc2d",
+    "backend/qa/migrations/0001_generation_configuration.py": "d195f7d4c0910f1548247a30672d38fc1a31544f7e86605e782e2cd6a338bcad",
+    "backend/qa/migrations/0002_separate_tier_models.py": "4f1740c9abfee4141647e28b2bbd82790a47a8aeaf4314ab2c7fd2f235bd820d",
+    "backend/qa/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend/.dockerignore": "337b389b5fd7da5ecabe508df886e3d4feac4801c899ca52f3ca924e3e694bf1",
+    "frontend/.gitignore": "04009a39b9ffa9cf38877f3056cb9d47934d97547038341f002721b2d63656b3",
+    "frontend/Dockerfile": "ccf393608d06ea7782ea9f840a7c7c8abc9105d995075809ace56970bc092fca",
+    "frontend/eslint.config.js": "98844fed7f1437eba6d5d6310077f03f077ca4cd3cfba5cda16e86e8eb550768",
+    "frontend/index.html": "b56af59d2c9c8b89e1aca7e9b5259db019adfbeaeb77ddd01736a804119385e1",
+    "frontend/package-lock.json": "1915d5a1e50da33b5ebba50bedeb64aebbfe7f3be88c658f316d9a8189547528",
+    "frontend/package.json": "7def558bdb321a4be29717a633d0cbb16874c6cfab6ca8c4add6b527799f9197",
+    "frontend/playwright.config.js": "eef6ebdd51d940dd6fdc71d9af48a71550a50332709d3a59e0dd8b47aad38df6",
+    "frontend/vite.config.js": "7034673d5dfe671b20a069c4ebabb7e92c9aba4fa2edda7aa205555a4e895475",
+    "frontend/public/favicon.svg": "e606638668c40acb08ec49477b668056616bc322ce37213f73920469f3f4086a",
+    "frontend/src/App.jsx": "e37c742cc3fa25ad9050e4f2ece35ee0d6906393b387c60056ae5329639a19e3",
+    "frontend/src/main.jsx": "14d3151c8c673e270720c029d629d0d5a34ec39874ea4834973c9d5c97b12c45",
+    "frontend/src/api/account.js": "0ad7c698d3644d0ece8c59e4e3ae00d4264474bf2b8bd4a3664af05948a1360d",
+    "frontend/src/api/admin.js": "b21bc45e059efbcc62eaf4bfe389eafcb95b33c360c1337b804a8b33eef95da9",
+    "frontend/src/api/auth.js": "22846aefd1d5ce81411bedbbbf0601d20d03b85487c2c40073a60927bfcf7247",
+    "frontend/src/api/chat.js": "71a619cc1e912594e77d77314b6c8992e5f9d281cc8845c4c4056b0a45ea8676",
+    "frontend/src/api/client.js": "7154786b5682e285df82339bfc69b0a975bdaf8cd29cd8e7caf3c5742b23fc64",
+    "frontend/src/api/knowledge.js": "4963346a8fa515ff70443cbed0c2a362b9a63df1915ff8d068c8c26649750a23",
+    "frontend/src/api/pagination.js": "b40fe7ef7e22c3bb89a3868b009bd090bbc912c94caa33da3a166ef7857ab178",
+    "frontend/src/components/account/DeleteAccountDialog.jsx": "2332f62ae181ca8783dc7652245ff64c74fdd2924b2b7ddcb7fc36ff50019681",
+    "frontend/src/components/admin/AdminShared.jsx": "deafdb19ab15c06c35de6201398d949e308d82cd8be693d99424478b81ab843b",
+    "frontend/src/components/admin/AdminShell.jsx": "27e3463e55f01bdae2ba3a8db87b2fc2c395793297eb8177a59d2076291f505e",
+    "frontend/src/components/admin/ProcessingProgress.jsx": "7fe0b332b4d183fad9b4005be3764ece518e812cc3252b828c67f3b727bc46dc",
+    "frontend/src/components/admin/SourceDetails.jsx": "afa1b8c184ce88fba7334888fa4c89b1940c3f6851516aba0b47ba0f4fa7bfed",
+    "frontend/src/components/admin/SourceStatusBadge.jsx": "cbc288e9cd09ab156404aec422654c06d24b29da1b1d135f240cc45bcbff5086",
+    "frontend/src/components/admin/SourceTable.jsx": "195106bf84729c19bdc2a183d75ff59f03f82df6dc64c2c2546c54152a4c20ad",
+    "frontend/src/components/admin/UploadPanel.jsx": "a64f19d076ff1f1981a8b694f24a1927dbae1b49e46db9bfe713c6fa6350d82c",
+    "frontend/src/components/branding/CurriculumAIIcon.jsx": "84037b5832f1523dd0b55a32adbebe6644dccf03500bbf65b4138804dbeba70f",
+    "frontend/src/components/branding/CurriculumAILogo.jsx": "ae5a1f2e843a26071f8a7064b0390d2e81539b4f3b289c6381457f7bf0b89a6b",
+    "frontend/src/components/branding/CurriculumAIWordmark.jsx": "03cbe12e5b88eebeb96e33e90ddf00e6cb26d5934fce607b564e01b27e937be6",
+    "frontend/src/components/chat/ChatComposer.jsx": "f48f7e2684c9ceb54b5bde4cf2b0a0febf61991703dc33b03fb23b855d219648",
+    "frontend/src/components/chat/ChatSidebar.jsx": "a89e164a18870025fdb743d4d70e73610720b89f5108b4612c2fad14131c139b",
+    "frontend/src/components/chat/ChatSuggestions.jsx": "7014374ec57efdd85080436f9ae622b9c4651846e22583405e95ecadcaf90e94",
+    "frontend/src/components/chat/CitationList.jsx": "83575fb9702e7cf2ddb5e2c3c24b98289d54f26bf56e995826c48ab429dd3a30",
+    "frontend/src/components/chat/ConversationDialog.jsx": "42c7a5857be8e96668504bcd7dd30e8a366d931d6e6beb49713e0f41dd86ed15",
+    "frontend/src/components/chat/CopyMessageButton.jsx": "13ac4c85c71877569f74385cf4fbdd9daccc77d6264f90cfe0408b4acfe38710",
+    "frontend/src/components/chat/MessageList.jsx": "e330e3aa9f095668c3f7433eaf9550fae982439ff4654e5e4238081d224eb69f",
+    "frontend/src/components/chat/StudentWorkspace.jsx": "691b9e940cb97798f8c240a637ab4512f4c401af7d7b72ae5151c59b677b02b4",
+    "frontend/src/components/common/AppErrorBoundary.jsx": "122992b2e29628db4c97c6c989ae6825b6427339e8d23d9cafe9769514adc380",
+    "frontend/src/components/common/Button.jsx": "95aed9cbf61309ce0b5537719ccdc70b7df5feaafcc50a33e4f73a2a66388076",
+    "frontend/src/components/common/Dialog.jsx": "ccad40994f8142d731f4c597753adb48d411fbf559caaf0c7c4bee1237014387",
+    "frontend/src/components/common/FormField.jsx": "c91c837dc3dfe353235f1414eecdceaaa97a6ef367131943b4907204445cab83",
+    "frontend/src/components/common/LoadingIndicator.jsx": "a28825118cbc60b3279925b7d01f5a67e0e4deefc33f7cbb17abfa1a009b8bf0",
+    "frontend/src/components/common/Notice.jsx": "495a81da788d461c4170b35c55a2715d4591b72ac3a9aab9e516ff1bd6950c2d",
+    "frontend/src/components/common/RegistrationSteps.jsx": "87f1f7936e453a8a3995cb24905c27b3c453baa2845224f92e562bfcacd489de",
+    "frontend/src/components/layout/AuthCard.jsx": "4031eec6af3b615449ec32ce4bc544383386938766f3a024e2b7ba9e7642bb84",
+    "frontend/src/components/layout/AuthLayout.jsx": "cc8e419cdcf38a4e02609be5442ba96d603929d972ee6a0bcb14d762d4463ee0",
+    "frontend/src/components/layout/Startup.jsx": "9085d5777bf495d74345d07c2368d72b4659ddcbaa468ec16fb72700feed37dd",
+    "frontend/src/context/auth-context.js": "eb5692db5b7446849152fe934494d5450e190ca7a5c55537d48750352b26e8e5",
+    "frontend/src/context/AuthProvider.jsx": "a7cabf58d5defbd7ba2f2339310cb63b1a1c6cfed447c1114f29f982c6096af0",
+    "frontend/src/context/registration-context.js": "bbf4c3f0f8fa441483dac02f7ed378f97bf848ae214eab2b13ae16b48d8556f6",
+    "frontend/src/context/RegistrationProvider.jsx": "54bb3885c4fa5c499b042dedbe449011c03fd7743b69a94cd1ebd02a91fa590a",
+    "frontend/src/hooks/useAdminPage.js": "11344058c617dc864279b45b9aee95b13195c181fe8bb9e9b6b9e80977f5c68a",
+    "frontend/src/hooks/useAdminProfile.js": "56f61deee32e12026236751d6954dc01d0e016d9d14164de5ae08f7f8231da31",
+    "frontend/src/hooks/useAuth.js": "82754964e7ad83cec14c2b583b27631ad84c8c3bdcd64391b8b8ee3f027dfb3d",
+    "frontend/src/hooks/useChat.js": "bf643e003402fd827fab3a8fb27dfbff5c584c1132dac023d2ba432859d1f0e4",
+    "frontend/src/hooks/useCountdown.js": "57a5f2df9d6b815a56bf5f87c30bde39f2a3892b895e72ac3ebf590f61eea671",
+    "frontend/src/hooks/useForm.js": "08ca71123b17532ac285d96eb38e2a4e1f54809d7eddc1db5763c195dd2ebe3c",
+    "frontend/src/hooks/useRegistration.js": "3aca780607a921602cd1488c69686259e5397d75a08d622f92b71c0e5205b424",
+    "frontend/src/hooks/useUploadQueue.js": "627149f1e570981f5d4002e7a7573624b94553c44a0ad3cac2f53b5542fef9c5",
+    "frontend/src/pages/account/AccountLayout.jsx": "8e3aa627f7f1d946acbee9914ed235766baaf7546215c8f31ab469b30f6211fc",
+    "frontend/src/pages/account/AccountPage.jsx": "fe6d345c03efc625ac753bdbea1f15d4a1709426046563acf847a19d993840c6",
+    "frontend/src/pages/account/StudentEmailChangePage.jsx": "f5df07fb39cb5701a8700e4611c6748df3e4e8b2e9dc0eb6796a54d5b14b41ed",
+    "frontend/src/pages/account/StudentPasswordChangePage.jsx": "8393ca9e303a4340c6c05e1373554388ed4edff243b03516ef40e374b943a4ce",
+    "frontend/src/pages/admin/AdminAccountPage.jsx": "24758bb6b6296e4b32fa69fbe444ab1b2fb027944076201ec2179a25fde2b17b",
+    "frontend/src/pages/admin/AdminEmailChangePage.jsx": "397f2b80bfd90c0d4f00824ad62f21d923e83df462c5841cb0c45e089991b35e",
+    "frontend/src/pages/admin/AdminModelConfigurationPage.jsx": "7dd677c006636f17b4cd976c197e3febdbf004efb6975b42e353321d826ead7f",
+    "frontend/src/pages/admin/AdminOverviewPage.jsx": "4be59e33d8f7706fa962476fdae473cc4a1b5c28447ab641189fbdc5194f3018",
+    "frontend/src/pages/admin/AdminPasswordChangePage.jsx": "299ad28859fce6c4de271fe5fec6dc16e7cb3148ff2d38726702e2b392ed62ac",
+    "frontend/src/pages/admin/AdminUsersPage.jsx": "320a1e479217635b7a00f75a8157d7c6bd4833c7f22b7193ba7b4995d58e268f",
+    "frontend/src/pages/admin/KnowledgeSourcesPage.jsx": "a41b429a6d0b2024d186fe37b15f3318b9f67f236392e35651134ffd0d8f2d34",
+    "frontend/src/pages/auth/ForgotPasswordPage.jsx": "3ae23bc86f304f7b19c98abcf23653b2a3ceda8f01a78238bca17b33e595fcb9",
+    "frontend/src/pages/auth/LoginPage.jsx": "7fbcb0614936736bb442407d2e1ae8f637b46471d8089c511fdd69f3716e0be1",
+    "frontend/src/pages/auth/RegisterPage.jsx": "821e6b5dd8bc790c1b8bad7fcc9d6404f9a8052405c4b1041f19f52eb442be89",
+    "frontend/src/pages/auth/ResetPasswordPage.jsx": "c2a7547271534c1252befdf52b9b8d2312d2fceeb38e18a8149232d0682e413f",
+    "frontend/src/pages/auth/VerifyEmailPage.jsx": "3ce6b54fc703f73e0d960b73f91e4b4c6ac01c8fd52e5bb382f94d9c52067281",
+    "frontend/src/pages/chat/ChatPage.jsx": "22f6f5c50e7f09b0582215459a2db87a4ce6627867baccd7b6262c13e6587bf7",
+    "frontend/src/routes/AppRoutes.jsx": "446ab338788d0fb6d3173a5ee65cc76bf89376bab1b341904272ef3bb9873d94",
+    "frontend/src/styles/account.css": "31efce75b426ee006c9106bce0e7364bcd594a1e9a2ba21ba8e18471ca4bd0e8",
+    "frontend/src/styles/admin.css": "efd66abf65d3041918d47f8e05cedb751fc2201ef169f31f76716d584d9c75c7",
+    "frontend/src/styles/auth.css": "76d11baaecdb5f55cfa2272554af618662c298a5f48b2dfb2d50338684140e26",
+    "frontend/src/styles/chat.css": "85ce362c1290afcfa5211ca3ef87155e721c4a3154f249657515dacffb572088",
+    "frontend/src/styles/global.css": "167800f6a2ad6b8689a9760c349675a2d5767c35e27a778ec0cc57a11dde6ca9",
+    "frontend/src/styles/tokens.css": "9df522425ca3006112c30c3f245602e02c58f594422e320fae9a664ea3b391c1",
+    "frontend/src/utils/account.js": "571a5884431e58c22585d3bf3bb72305197c83a190765b80dbc318ac3a0e8b5a",
+    "frontend/src/utils/admin.js": "227912b90674ab667c7ef280e60b555330978d3d4f8da450e302f1757a7c3774",
+    "frontend/src/utils/chat.js": "442571a01e4d9b277299c79584c818b8332068f650651da7d0b46d52474bbb6a",
+    "frontend/src/utils/fileHash.js": "c2947e9933c4fae372d7dc0153bfc03236cb79b51eca293684f164c35a98ad68",
+    "frontend/src/utils/validation.js": "bd211485ca4cb5bd004f7953fb8dff742d1f4d08e449b5bcdd25b4336dc0d762",
+    "frontend/src/workers/fileHash.worker.js": "769c41fe996589b22d248adf59ee7e77a204842fe305f8e39a82e0bd5ce6ebce",
+    "frontend/tests/admin.test.js": "291c904a9c4558b557f91ac2bfdc956c0d22b76f70025a366821eafa01de6ea1",
+    "frontend/tests/auth.test.js": "b55e18eeff6ae542ace02a60bf25009c0e5beff187b66bd7f3455d4e82cf222a",
+    "frontend/tests/chat.test.js": "6a97d0c16b455f7bffd2d5502c339b11e0c9681bc41341204c4da87afc139d6a",
+    "frontend/tests/client.test.js": "1e714999c8b06dcdaab05834877bcdc628aca38512ebc5b44edce2325e4570ba",
+    "frontend/tests/fileHash.test.js": "b6463a1a970b98bfa97672bccc4c2ebf406ea77892aed578aaf7905b8d3ffc6e",
+    "frontend/tests/pagination.test.js": "1074c7584b78fc86a52eb016b5f1e64fe93dff8f61cae97ddfabf08dae65969b",
+    "frontend/tests/browser/account.spec.js": "29ac2876f10303f118e50f76068102d92b1939f1713382dca74b40b27d369be9",
+    "frontend/tests/browser/admin-account.spec.js": "116d9350fa39daebbd3e3d182f663fd580b4e66529ec2fbbd7efad635d883ddd",
+    "frontend/tests/browser/admin-fixtures.js": "91be4429e8f54303ffcf21a3652e8917c95a0b6e32c22e2744d465ab511d0823",
+    "frontend/tests/browser/admin-model.spec.js": "02c483ebb81f74cba7963d9ebfd8354b3a21ec3b883c0599741e1e4532facbab",
+    "frontend/tests/browser/admin.spec.js": "1ccd24cce370029bc78f9b31784426c3f32a0b21f2a9f55c8adc4695d6c2260a",
+    "frontend/tests/browser/archive-chat.spec.js": "257eeeb92baf0ca8af53a45c60a06034971a517e4f5b0b6716f13b4e014a75ed",
+    "frontend/tests/browser/auth.spec.js": "514fb051ca8dd707d17fba20b6e573e9f08ea7f7a6a0fd77b4da95f24ef530a9",
+    "frontend/tests/browser/chat-fixtures.js": "ae4f814ed2ee11f05c7408bae9c68b068a07f10f12d8d08312c3401e0427a0d5",
+    "frontend/tests/browser/chat.spec.js": "600c3cdb4442d7bd6eca9959d2b8e24335fc3062e209107ab7c3cf891625ce05",
+    "frontend/tests/browser/copy-message.spec.js": "6207619c9133d56898502e4f13a3dc7b1e24c5f024e1b560dff70590d01d5664",
+    "frontend/tests/browser/live.spec.js": "9c7b7ded30393dcbc757229f0acfc8d19babb3f62069af00813a69d325c3e149",
+    "frontend/tests/browser/robustness.spec.js": "1597882a1a38f3368e68506b13faf1e911271b819395c2a529ecd0a3b511996e",
+    "frontend/tests/browser/upload.spec.js": "9fca9ecea0ccf7cf15f2f67258ca8171a77369dcbb1ba3ad86a83aaa1513fc33",
+    "test/cases.json": "08721b9b584386f881b7b2951f7de262c4a0522871c93b1b81b130174065a6af",
+    "test/compose.system.yaml": "ae761df1f0b883a7fc322697c0f880955309dc888768e901b5a05470937a23ae",
+    "test/compose.verify.yaml": "078ed91dc0210699cf7888f5a3e78de885c412b09b75bd5a2d0427c2ac159d95",
+    "test/Dockerfile": "b503442981e34c8b48199d3b16001dd3224e2e564ed328562b29847a1b26c499",
+    "test/package.json": "07f32a93e8d528ce6a0a3b4e35423834f49de2e983fff7ab2e058e0ba0e5d19a",
+    "test/playwright.config.mjs": "67f114fde4eaf59a85cb7421ac0326bb23eae35454b39b54c2de6ed88a65e392",
+    "test/README.md": "39f5125a55b4028121d87b830df275e0f4ad67a61de2a3ab330e5e7804b2012b",
+    "test/run_all.ps1": "47919da150f4ad0ba5883c5ae99d96d969dc06eb39885ac6abc88944036dbe00",
+    "test/run_all.sh": "10c1afd0f7f2594ab9a111a5a5510faa6f5702af918fcc73ebee81c10d32d459",
+    "test/TEST_CASE_MATRIX.md": "d16e91bdf08abda67c232e618dda5b91030da3f7ed332f155eda800bd9e86ede",
+    "test/__init__.py": "f1bc199b4918864d2f2aecc530aff4ea997daff050cc488529504a4fb670b013",
+    "test/browser_test/B_cases.spec.js": "03ab1c9bca9327dec899bba9c527c7fc2dea415ea2fb7806edd08b2ac64076c9",
+    "test/edge_case_test/test_E_cases.py": "5d43de775cbfb2ebd079eafcb578887c78836c5465f1d5c7004dd9b448df5331",
+    "test/edge_case_test/__init__.py": "f343407d1bc1c5029c4df571067514e369150417a80e2cbf1fdb7e63880c3322",
+    "test/fixtures/empty.env": "51b4efecd0b2f52c552dbb1a31d747637fe6d16655ca35163db40d31f95cc40d",
+    "test/fixtures/init-vector.sql": "9b8d6ba1afbfce80aef02706994f916861068fdf2041d15bb3ec7f033fc0f744",
+    "test/fixtures/integration.py": "3e8818ff9cfa5884d1f9d9aee781140b5ca3d1512e04666416120c8353119515",
+    "test/fixtures/__init__.py": "e4ba92ccea10f5e03fc095447dd28829be1706acd5878fd28afae9e3f5976906",
+    "test/functional_test/test_FT_cases.py": "75186489ebcac21016119e6f037bf111c7d9521ee4d125a507f9db34e87bf583",
+    "test/functional_test/__init__.py": "56ceb8ae9851615f047ab7e85953928bf79406d3312a0ad727b591afb4c2cacc",
+    "test/helpers/apps.py": "107b5077e8872c3dcba41d0f122bb4cc7c7356f5650129543e81379f3cb74c3c",
+    "test/helpers/backend_runner.py": "d8c6d3d8256d70f60c24f32f1e1e0c843dcaecef145c92e298f4fc439b240baa",
+    "test/helpers/browser.mjs": "30b57b5926a8601b13366b8a1947c3d5b97194b92253d7838d7d53b1541ce354",
+    "test/helpers/budget_selfcheck.py": "d9aa89a27828d1e11b741be1c4a74f135bb64d1ddadb8a4ddca002ef1830a55e",
+    "test/helpers/live_budget.py": "47b805cda13524642930e454998ac8e316ac75562a6d9a0e59bf1efc63a8aed5",
+    "test/helpers/merge_reports.py": "52d67dc441c0583a7794483aedb0150675507aae60bdcb1ed11e55416f5488d2",
+    "test/helpers/run_suite.py": "a243c0e9c3e31a4240bf7254d296d96350caecb2667c3e38420f507b9b76bdc6",
+    "test/helpers/selection.py": "a89f3f5aaf3a99d53ec3d597f98a1d509f72751fbbcbd021530de684e114b744",
+    "test/helpers/settings.py": "3fceeda71decdaadc13f7a1599ede08a971293784729ce8a7fcd91a088ed8280",
+    "test/helpers/system_bootstrap.py": "58349914dc425286ac3b76c1871ede9a18846ba6f49d9635b1eec5cd5ba013bb",
+    "test/helpers/vite.config.mjs": "49474de5e25b0d102c41dfec29bf42a92826074c10f7f1d677b159796bc34128",
+    "test/helpers/__init__.py": "02f66932ac918e210cc959168817f9b85e92d75eab140872d7d0455513024594",
+    "test/integration_test/test_I_cases.py": "567f071e33326b483beb4fd013dbfb3ccf383a8fbf0f9149fe047e1d8d637156",
+    "test/integration_test/__init__.py": "37821f7b69707086c8473dfc02100654a1b24c9a7ebf91a7fffb9d7fdc8fae85",
+    "test/system_test/S_workflows.spec.js": "74dfd66d308757b696907d627a4fc9133de9291d2d5ef1001deaa99736007711",
+    "test/unit_test/test_U_cases.py": "6e11787f35b0dcb92d9bc28fbbd6f0de7203a0d7430aa049bce857f653fae662",
+    "test/unit_test/__init__.py": "6573ea8e08808e85c7409ef8b4f980ea96d1320d091ca962fdc9a96dacbcf930"
+  },
+  "source_sha256_after": {
+    "backend/manage.py": "101d7ecaca11028f214b4fbb5cfa1a0820285684a8f0243cb3fda5387bd66104",
+    "backend/requirements.txt": "3a81ff96581632043fd0ff34503e62c28b24b085b32089b8ea0bcb3e6c155bad",
+    "backend/accounts/account_management.py": "7725f01ce43533aeb1d75b7442fdf4d8127c5d6ff7c93f478dbb57ce3abd5b54",
+    "backend/accounts/account_views.py": "2596c4e349444da20802174d4f18f5930b16e0a4394ca386076b1943220ce788",
+    "backend/accounts/admin.py": "6268dd662332b7b894f6f7c665c2c036d897b98ff27ed70607b578a47705944f",
+    "backend/accounts/admin_account.py": "e750cf5062b22be4cadb204344fd1a467ac4818764f4246d1c34af7ea5696675",
+    "backend/accounts/admin_views.py": "cd37abe352cdeee5ed2a5eb2208e0f5645a2d79888d0b72df45b3f14adc7987f",
+    "backend/accounts/api_schema.py": "4c528fd41a181a45eb83b218577ad08a1ea62a5c68a850b81c0633c92812138e",
+    "backend/accounts/apps.py": "d18cd07a2b5da5f3c3926bf09db9094467a1dbffc452e906bd4e2fb919bd0fe3",
+    "backend/accounts/email_change.py": "0452f924b89a2b117254bc8ba4989dd7c9970fb20e81e9fdf06b5f8adc6a67ce",
+    "backend/accounts/middleware.py": "95199c898555cb46e49d427b186d0232a591da57cdad6f9a226aa2dfba05254b",
+    "backend/accounts/models.py": "368ccce5046fd53af82f01233358a86b10cd40af8fc6691a977968bc6357f246",
+    "backend/accounts/permissions.py": "d67345e3e0d58a5f51dae0da080fed76e2e102593b7cea8987b7656b0108c7ab",
+    "backend/accounts/recovery.py": "aa8d8ebe2873d4a3356eb3e93530dfa3c7ee4c833754cbb677effa79b1d14673",
+    "backend/accounts/registration.py": "bb800f5caf6be087c1b77ec5faf8502b20a864d758940180e720eed049e80094",
+    "backend/accounts/selectors.py": "5a0aaefd26742af38da84fc12cd8a915fc19745f233d7ffa45431cf809916d44",
+    "backend/accounts/serializers.py": "823e0786ad8cb407b64c772c15dac99ad3766c54a2fbca35b0808b8fa0e2866b",
+    "backend/accounts/student_account.py": "52307a22f8cd78d328555f3bedca0e0ff9ab7de436996da608243253c26f87ea",
+    "backend/accounts/student_views.py": "51b2c2ee8b9c7935d211e3ac829d23c89c3bb5e4667ba3d99530dc381aee8314",
+    "backend/accounts/tests.py": "78cc0544d3edc5b4cc2ce1e9c3cc12f752e91e8e418f4e01dd202efc6481f4b7",
+    "backend/accounts/test_account_management.py": "e97acbe231e1d6153565b33112be0bfd217382e8657a171cc1cce119408c640e",
+    "backend/accounts/test_admin_account.py": "07e557f41311746df5a773aa01d2782d4fa60e6fe1933d88cc66591cb54d03c4",
+    "backend/accounts/test_auth.py": "0eba20676274ee3662e7ac12f0d685277e8f92bcf7bbfd6dcbee70bc68e73d01",
+    "backend/accounts/test_errors.py": "b92af496856ec2c6b14470e65787490f054f4a35327aae9f6cb98cf49f7a7adc",
+    "backend/accounts/test_login_throttle.py": "f701e6f29a116145dd9e85a3e1d26d64e7f9bf62cb8c78d233f72f32fad79d39",
+    "backend/accounts/test_registration.py": "c46ccf11b77ce283ede8059d8b166064063390d8c68deae3a27cf488f97f111d",
+    "backend/accounts/test_student_account.py": "f536933ea6175a560b4f1d5cd79d6d8e426d27e00c1049b2030ee600a77d1999",
+    "backend/accounts/throttles.py": "dc1292a0154022186d756a9f3ff9fafdec934e19486e8ee33e18070dad8838bd",
+    "backend/accounts/urls.py": "ece5a451520c47ffe36e2e70c38fd1eb9d4823aeb1c86569ffdd5ecf1ac95bbf",
+    "backend/accounts/views.py": "2d2c3a8dd8f11708626cc31e7625d653689fcec6a633147efd501482a2ea35b2",
+    "backend/accounts/__init__.py": "941c644da759919cb677b38a1b5567916d1f58ef2f833b0227cd714257942ca9",
+    "backend/accounts/migrations/0001_initial.py": "93df34b87b5cb13327230a5c9319acbd00ce51001ee295b1332b4dcde7c5866b",
+    "backend/accounts/migrations/0002_pendingemailverification.py": "b7bea7d9f4c853b735abeb775e41bc1dc9ad8505f1cfe4a41acb73751ddc91f4",
+    "backend/accounts/migrations/0003_user_deletion_requested_at_and_more.py": "4449064e01af0c66660db774aa5fff270f552a754f09a16e4ac3f2feef597083",
+    "backend/accounts/migrations/0004_user_password_changed_at_and_more.py": "c14439e139e975940a3b54a5f5174fde65a05b139ea07b02c58b2648bc264e01",
+    "backend/accounts/migrations/0005_student_email_change_verification.py": "ed3137a6e7c6f6985c69ec5d30e8a1afacbde3b5f218195216f8a6729fbc3af1",
+    "backend/accounts/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/chat/admin.py": "3395ecb24aff3ad08fb69a4d79a987556c292a836d642e16e7fde614666f826c",
+    "backend/chat/api_schema.py": "003d806243485d06e52efdf8a480567728e89aab522d26beb29e92681535e4c9",
+    "backend/chat/apps.py": "7e720fb0585987ff330fb4213b90180799245a8ed71a0eb158b3872892e7fcb4",
+    "backend/chat/encryption.py": "d06507775335e9da70dbe50e392428c54ee9db9b5567bac0d8fe7d00d77ff3fa",
+    "backend/chat/models.py": "3f54ccd8525d2201b575686c84e6a87e562032d54fd33e45578395e8557b8d3e",
+    "backend/chat/permissions.py": "dca8fdc7c237e8a7788ad54d69c1ccc5f2300df7b3801bf87e12b9e22c78a369",
+    "backend/chat/selectors.py": "604d59321c3c5bbbc9f350cf911b3c50cead99b146cb50161e3aaadc769449d2",
+    "backend/chat/serializers.py": "0bb55c421dc310771919b1509b7b8b2d4cf69e5c6e9c16bba828e0c241f95793",
+    "backend/chat/services.py": "7649601c9b7b4021e577b1110705784ebd7a80d05df852de0a274f5ea286a28f",
+    "backend/chat/tests.py": "81d813d966bd4a6ed263773628d39d65aaac1b967aeeece066d4a47e62208e8a",
+    "backend/chat/test_archiving.py": "e4672d7fae86b6c0f0b1f0bf8aa3ee0a28e13cc9e8dd9ace6b33c1ae61bdd559",
+    "backend/chat/test_permissions.py": "4de825b26ab2efe3f1155d62df6440a8b86fe39aa2e7359b4f27da50efbee686",
+    "backend/chat/test_storage.py": "ddcccfa940b99cda2bc8adb65507381b57d5d349856dac6a290e89b258d71c32",
+    "backend/chat/urls.py": "3c2310c5850d7623d8e5277cba12f38e0b499f944d672bb0c47f93314dead2ce",
+    "backend/chat/views.py": "d8ab508d388b00eec85ff86ab277bb3e88557cb75759795a3ca9b7fd6b74a245",
+    "backend/chat/__init__.py": "bc63887b08d57b20def32c6080d5219439bca192996be18780d8ac1b50ef83ca",
+    "backend/chat/migrations/0001_initial.py": "a6cde31b7a0f613a5edc55e0dfa52e749e07b790ef635a79a63fe6a5d540ecb0",
+    "backend/chat/migrations/0002_citation_chunk.py": "5f91da1987ac216f532681e557b2a66348751ddb2be7fe59aa8bd71906cdeb1f",
+    "backend/chat/migrations/0003_conversation_manual_title.py": "2b2192938f0f62420793678e1a0e54eb26e08c780475d27c6322bb6b29d76c1f",
+    "backend/chat/migrations/0004_conversation_archived_at.py": "32c0adf2c2e1c8b048054f477fa9d7a7ccb48041abe7c40b9ed0894524d495b7",
+    "backend/chat/migrations/0005_message_technical_fallback_reasons.py": "84b2a752226ca5cbe92e1e64fc0144f48ad5ffc4dda790a5ffca1aad479e2cbe",
+    "backend/chat/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/config/asgi.py": "8966cccc7617ce85c4ae865915312bb6bf50b8145404b34e63213a1e08f8e040",
+    "backend/config/environment.py": "66a670e54fabf8c0be1ffe76cc4fe5621dc7fec648b9ec09f532ddd40acc4e21",
+    "backend/config/middleware.py": "7ec8df9b8fc7b77a72c6fafb77e7636b0c07e5a5d63cab67bc3681d20f208484",
+    "backend/config/openapi_settings.py": "d771985ff72c64e0a854d02034158bc7df7c6d5ad8ca2ae7b743034ab35d0962",
+    "backend/config/schema.py": "78eca7d5da43833616b4944408e8b038be1b5e51ae5eb0d614a55bdcc39b5c72",
+    "backend/config/settings.py": "8791548a276d18ac830a0894bfc1363f6ddecc8efde9bd980d2d6f65efb95319",
+    "backend/config/test_environment.py": "213194516b1411de1bcb1f73a7e348d213825b0e80ae576a41c843d1bae69314",
+    "backend/config/test_openapi.py": "62ba3c21853c0b877e9f98120fef8cd87704d084e73b477481ec2affe81c528e",
+    "backend/config/test_security_boundaries.py": "2e0c08835f555ff619b0fe05a68c95cfc0188eb06872a2e421f0101c8d1578ef",
+    "backend/config/urls.py": "b144353352cadd7f2801a0456ce15bcb7f4b47dc88b67ff7ebf6300a0c01ee01",
+    "backend/config/wsgi.py": "d27b7b1eaee5618dbf1f133ff0025a1479293ab52eb22d113dda78ecfd6ca65e",
+    "backend/config/__init__.py": "fb006ddb6e1b580ff683a2536bff3a3a04704fec39a158d99bf6726f03339862",
+    "backend/docs/OPENAPI.md": "d6af23b6dfb33ebcd3eabf9b0e928f52456baa151027dc274ea0c8cc47bbafc6",
+    "backend/knowledge/admin.py": "b9026aee66e0934fd00cc3573f95d1e71f8a7db00d49127e3caf55df5bebd33e",
+    "backend/knowledge/api_schema.py": "c49b12f484c15633829642efd875c8836f1e6f4dce54cd929ec882f0adef72ec",
+    "backend/knowledge/apps.py": "fad0b3227e078ace2f019e21d13554a8deaf092e11e1788dbc46dec0108be8a0",
+    "backend/knowledge/chunking.py": "b37e168ec42f9e98ba6ace3642bac731166467bbd8a58a7f4f896457668a02f9",
+    "backend/knowledge/chunking_config.py": "f6eeb12fec460904d22c501118e702853026ba8b4db94857dd32e2dcdc164283",
+    "backend/knowledge/chunk_storage.py": "9d487a4031e2250fbc5d0a8751e01b38218ff2f725ad0c839b0bef72619622fa",
+    "backend/knowledge/cleaning.py": "acb56d1fbc989e017fb8380fc87431afaf01a7da13169f41c44448f319d64bb4",
+    "backend/knowledge/deletion.py": "0600be6be819416c616b94f79e05d1b53485f1fc204d867a9a1a0f1b49e2aec1",
+    "backend/knowledge/embedding_config.py": "d36da762d4c01ea24d3c5f07a61d9f2763fb95f6aaf8c1649eb9e73515684267",
+    "backend/knowledge/file_identity.py": "ce24eff25a4c7386ec13dc9d19f2ad8b5d3a58b67a89039496d34ea75dc51bea",
+    "backend/knowledge/ingestion.py": "0617efd54c98886c13e0c4b98c5c4d245ce45c28b70744224acef95725068acc",
+    "backend/knowledge/ingestion_config.py": "4154ec5bb17a5c90d4e28b8099b97a0fe91807e3fe20cf1fab951b1d0f041cb3",
+    "backend/knowledge/ingestion_lock.py": "686aad097d4f3d8d2e1892751f61181667da09817b9dc83c3b379c14d636426a",
+    "backend/knowledge/models.py": "8fd327fc53b7f6fcc3400bb25952cd5bb7289a066b096422c93cdfed4014ad9e",
+    "backend/knowledge/serializers.py": "847a016c036399bc6477ddfe254c5ec22df3338b781e987eb7e6c741b96b26cf",
+    "backend/knowledge/services.py": "9b0a07b574231bc1d69034aa781f6490568e50aec25ad91fb6afac8c5228bae0",
+    "backend/knowledge/test_chunking.py": "1bfa28682f9917148389861faba77f611c522e15e8170ba4a39570bbbcf6c70b",
+    "backend/knowledge/test_deletion.py": "33151dcb9dc8ebcaefba70dfcc605ea1abda94ef91c207826c8b36433bcf908c",
+    "backend/knowledge/test_duplicates.py": "74d64e7c0d27770b49c1148437c2f634aa7778beb271ff40a682e27002b6e3f7",
+    "backend/knowledge/test_embeddings.py": "efa4ce8fd65d04e9be1abd17c63715ca9636857a967bb93d9549459c22f6b9f2",
+    "backend/knowledge/test_extraction.py": "a5e93c475394fe551c00513b16d7ea372ec05e03cf1c3279854c5f2d41f73db4",
+    "backend/knowledge/test_ingestion.py": "1e8442eb3ef83a27b38627f276f99fe3f98248522405e012958458811f22797e",
+    "backend/knowledge/test_uploads.py": "2f2a2023d0c19b1b4d5fa4d87393291a699d8604b1afb5c9ae51063411a735bf",
+    "backend/knowledge/test_usage.py": "a4038f90ca940c65fef8179a4dd0ee6e2bed81f4f94499d4b9d9d8550a2b9595",
+    "backend/knowledge/upload_handlers.py": "6422c710027d56f394108d72bc7d08b7bd07b25a9ffbaf669659850dda76dcab",
+    "backend/knowledge/urls.py": "fbb81d5cefdb2421b1511cc848439f0dc4a72217c41750b10ea1b7298493528f",
+    "backend/knowledge/usage.py": "f90389928b142312da9247e7fe9386aca082c1249313aa6aea3d7444a1c71cb9",
+    "backend/knowledge/validation.py": "fe539bf0c5a3d3bd54ae05668636af125c9b25977a3b0fd5871cfbccd7182751",
+    "backend/knowledge/views.py": "b1af2401e5840dfe6d5e988b1ad582529aef00c51930e12324d7f7f516f17390",
+    "backend/knowledge/__init__.py": "0796f3175b7349ff9a8d330f480fbf64e2d3458cd56783d9c688ed1e618208d8",
+    "backend/knowledge/embeddings/common.py": "25b2c89f2b76dab6bdd531a8ba3ee48dffcf2c17cf03db072d3fc2cdfd8c5d32",
+    "backend/knowledge/embeddings/openai_provider.py": "c71397a1ef89e894117d44affe5f4e119140c326249f3e702cb215316c2ffa5f",
+    "backend/knowledge/embeddings/service.py": "ccf8d9f064f329e7c24ad329ab5bb84cf5b6e7eeb3f0e28265a5f1637f39a0f3",
+    "backend/knowledge/embeddings/__init__.py": "2d4bc214f9a5115968ea2ff79272c728101649f0e23c6fd6b4aae5256c21388c",
+    "backend/knowledge/extraction/common.py": "ef44ecab3699bd02f178ede37061ae69e8ba45cab464211d976a80c8b10da4de",
+    "backend/knowledge/extraction/docx.py": "a09dcc60ac16351d2110dab3d04627e1ea010a0a96d2e90ec80186870626a388",
+    "backend/knowledge/extraction/pdf.py": "12f09d7193c1f758bd7f4e45ceee430d4d671617026cc233d9eb6109a6947408",
+    "backend/knowledge/extraction/pptx.py": "de4d560b301c78cfaddf4e112100a128c21ce723ca77d93217e57fdd2ae51396",
+    "backend/knowledge/extraction/service.py": "d6ec5b5c7e746a22529e28bee2f9d59b3b6c446b67965e9899be760bdc6d6687",
+    "backend/knowledge/extraction/web.py": "6deb86fd74374488a33a139999321bdd8f359ba6a903e095d349db355a55e455",
+    "backend/knowledge/extraction/__init__.py": "d65a059537020b3b8d556c757000a2716ea0215edf089c552952754572755757",
+    "backend/knowledge/management/__init__.py": "4ec8ed1837b84549137194f52a1904b9b010e2093562eff20b854fdae78c15bf",
+    "backend/knowledge/management/commands/process_ingestion_queue.py": "aeda8da743c4f6d1377ddbccba7b95fe674edd394eb29f7ce41050d5b69290e6",
+    "backend/knowledge/management/commands/process_pending_deletions.py": "aedaf5711e163ae45ee663bad33a8d4a29a07da6822fccaa8e537781dbce77c9",
+    "backend/knowledge/management/commands/__init__.py": "7bc221ea816db3ada2dd37eb5fe033d9768a050efc02409ef09c51b4488af877",
+    "backend/knowledge/migrations/0001_initial.py": "f6e31f7ee822629d8e9a039866b83d619be42efe2921a7811835d439645a92e0",
+    "backend/knowledge/migrations/0002_remove_premature_embedding_fields.py": "23226812e1d59bdf00748cc8eb48d920459687dd50371486c5e50ca921f3510a",
+    "backend/knowledge/migrations/0003_documentchunk_embeddings.py": "97b0fee0dcb47b05b03cf62fb9a09b483e2bf9d3bc2726c4ee355add94f7e9e1",
+    "backend/knowledge/migrations/0004_ingestion_queue.py": "282cef2fa54795dc97acf771f30ecdb298bbd3c3558b90e80a4ab7743e172138",
+    "backend/knowledge/migrations/0005_knowledgesource_content_hash.py": "d6b9954a9db6040b67d23c65bd7285b3e29b46f82ab8f2966b2f796c1928728b",
+    "backend/knowledge/migrations/0006_backfill_canonical_file_hashes.py": "e79717eb77d31a8c9d260ac5ef4bc2f6b2f14ddfdb1785ad6d2f514a78d719f7",
+    "backend/knowledge/migrations/0007_source_binary_hash_constraints.py": "0b5b193ee1712a08f18316af82656e108c7addc0b69ea3ecbc82233c159c2432",
+    "backend/knowledge/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/qa/admin.py": "944058b2477cb66bb4b7d9961f5f1626af947288f1b507db99fe060c7097744e",
+    "backend/qa/answers.py": "ed3b0ae605510cb93be37b2a1f3a8aed0008e7af7574586480143796531ac0f3",
+    "backend/qa/api_config.py": "86db55a48a39b74a5e0bc88af618b184097da373cb2de8474d68da289b260de6",
+    "backend/qa/api_schema.py": "51817ce34cc67041bd29005c239a7e3d0829bc6128396887e00343ec717dcc63",
+    "backend/qa/apps.py": "6ca18a396f398920e628876ebd0698a89b04f395fce10afb78eb1bc712e7ef65",
+    "backend/qa/context.py": "1475a4be612a0a20bb3cd572721ab8a2e27a2edc9400bd1241a37a836b7c2166",
+    "backend/qa/context_config.py": "a4e0d7a6eaa5cd823e5962a8c1e80b84d2ffc52e1b862f903a210d6cebcfe496",
+    "backend/qa/diagnostics.py": "68e511ca04a74f117261f78079fa57b158697cdd2c5068fe601959d02aa1211f",
+    "backend/qa/generation_config.py": "8fd8ae77f07307df649234492118549a8fa0638e5d27fa5655325df829734c4f",
+    "backend/qa/models.py": "c1fe8f33ff9e935d5f0ecfa83f897a7b65b847fb0145605fe97290448b3eaff9",
+    "backend/qa/model_configuration_api.py": "070025f7d0945623dbf6c406f8f017e3ddb5d5e414151981641f7b51c28b2069",
+    "backend/qa/model_selection.py": "d6bef1ff8cb26e4c229e605005e1770d68be9885faa18a4619b86f1bd1d2aaa6",
+    "backend/qa/multiturn.py": "2809487228e61d0dd4d8a36c87a384f4c49efcf9ed8add04faf345061828363e",
+    "backend/qa/permissions.py": "576090d526a89431c322cbf9462f433291a474f7f7db566b15bce54a9b136f17",
+    "backend/qa/retrieval.py": "c7c3c1e8bf68817de276870d848a8083206bc1b7e989254976b4ea633a3efca0",
+    "backend/qa/retrieval_config.py": "4d26687f7d104d33eea5393587d13ab2ea5c55eee6ad2b54ab147d79481062b4",
+    "backend/qa/routing.py": "9f718787b09b732ba7f34fcbe06246b6368494ce29d537713e3dfb2d420abc98",
+    "backend/qa/routing_config.py": "d274cdcb56edb494318cda14f8f2beae691e108a7d533284d5ce7dba0aa28305",
+    "backend/qa/serializers.py": "c0469b2f6eb8e1d886d5c29dfcc28694e6193fc1457b736249e27aa0131ecf33",
+    "backend/qa/test_api.py": "7e54e3597b1082b50d6af24c0dcc57debc256967d7cc6deee5e7895f69e294b8",
+    "backend/qa/test_conversation_diagnostics.py": "b3a1e7aaaff5ae833143342a6b423efb637df383ef5de5931f97dbeaea55fa8f",
+    "backend/qa/test_fallback.py": "882e2ce1425cdf902e0bd9015ebb9f875cf41f09802e40750b2107a4944a8e1f",
+    "backend/qa/test_generation.py": "b80d3d1bddd19aeb5944ebb5b75fce5cd782c48f84bc6af3ff7230a93fb6e891",
+    "backend/qa/test_hybrid_routing.py": "115cd4145d162f68f437a74305031b13a582644716640cc18de33446df1722f9",
+    "backend/qa/test_ingestion_answer_integration.py": "d387ecefb0de92a41eba030c74ef038df36333684deba7f7c81f53c7357506a1",
+    "backend/qa/test_model_selection.py": "9a21c5233621b853001940a60dda1c4ba403375d0da9b4a08501f292cc69ca60",
+    "backend/qa/test_multiturn.py": "36a2a3ec7b294df2ad13ffb571d0586ff08afb1e2ec884ab14fcc7783a41db87",
+    "backend/qa/test_retrieval.py": "c68f693f98a7c3e66d3d3372a20835408211c939cfd87fcf057b87f0b35300d9",
+    "backend/qa/test_routing.py": "50413a0b40c9e8f2cb6f9b03a119167a868c95eda8bb19557dad0450a424b2f2",
+    "backend/qa/test_technical_recovery.py": "b685f9fdf5c131590901e0991e68dd82cad8a72d97010f9612629bedb70e5a62",
+    "backend/qa/throttles.py": "7293789f9bbb63b0306af9959fd413611e87e5124b76d23c2cfbd0ccea6244a9",
+    "backend/qa/urls.py": "db6e2d988d53e72af50606dc03781137f671bbb0e4fed396e44d62a5df68f14c",
+    "backend/qa/views.py": "b78f992baf482e0464affa274edbe238ec61ef79b84815d63839af9678122f8c",
+    "backend/qa/__init__.py": "3405246f4863bfd724f35a044334e5e65501f180e1c404473d27365fe408f37a",
+    "backend/qa/fallback/common.py": "f4b8e5289275c00d286bb6127eb8c51b991fccf495e329e557ffac53b7b388d8",
+    "backend/qa/fallback/openai_provider.py": "d7ff59299549b4354737b81500c0b0532842a39f80e74336bb3999171723a437",
+    "backend/qa/fallback/prompts.py": "f55b7a10e7e4ca23d42b9ba54b469eb214db804aa06618e2d99bccf51ad64292",
+    "backend/qa/fallback/service.py": "3d1994077b0ed6e63f93635fd3aa7bf01568c4d0ff1aeee157b0f1f91e2e3866",
+    "backend/qa/fallback/__init__.py": "98f36bea963d9dfdcdb0b2181fe895ae21d01b980b4de5e9f62f691d0fad9462",
+    "backend/qa/generation/common.py": "7dcbf1ac0c5e807d507fe6fc96b72c8c8034903b344f512b1792097aff7fb35b",
+    "backend/qa/generation/openai_provider.py": "f490dc6060cf0d9be1a5d5c0724634addfd87301d3530960730da29e5099895a",
+    "backend/qa/generation/prompts.py": "5adfc8d89ede72cb25e19a3e2b429521e19804ed0a085172c9b5b80daf375ba9",
+    "backend/qa/generation/service.py": "81f9de72cd859d3c570372887f35b1906c350bf88c35f4cdad22c5b53cdbc9ae",
+    "backend/qa/generation/__init__.py": "1265df015e39491ea417b781607879b12ef0b46426e8e86e3ad4c3455868fc2d",
+    "backend/qa/migrations/0001_generation_configuration.py": "d195f7d4c0910f1548247a30672d38fc1a31544f7e86605e782e2cd6a338bcad",
+    "backend/qa/migrations/0002_separate_tier_models.py": "4f1740c9abfee4141647e28b2bbd82790a47a8aeaf4314ab2c7fd2f235bd820d",
+    "backend/qa/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend/.dockerignore": "337b389b5fd7da5ecabe508df886e3d4feac4801c899ca52f3ca924e3e694bf1",
+    "frontend/.gitignore": "04009a39b9ffa9cf38877f3056cb9d47934d97547038341f002721b2d63656b3",
+    "frontend/Dockerfile": "ccf393608d06ea7782ea9f840a7c7c8abc9105d995075809ace56970bc092fca",
+    "frontend/eslint.config.js": "98844fed7f1437eba6d5d6310077f03f077ca4cd3cfba5cda16e86e8eb550768",
+    "frontend/index.html": "b56af59d2c9c8b89e1aca7e9b5259db019adfbeaeb77ddd01736a804119385e1",
+    "frontend/package-lock.json": "1915d5a1e50da33b5ebba50bedeb64aebbfe7f3be88c658f316d9a8189547528",
+    "frontend/package.json": "7def558bdb321a4be29717a633d0cbb16874c6cfab6ca8c4add6b527799f9197",
+    "frontend/playwright.config.js": "eef6ebdd51d940dd6fdc71d9af48a71550a50332709d3a59e0dd8b47aad38df6",
+    "frontend/vite.config.js": "7034673d5dfe671b20a069c4ebabb7e92c9aba4fa2edda7aa205555a4e895475",
+    "frontend/public/favicon.svg": "e606638668c40acb08ec49477b668056616bc322ce37213f73920469f3f4086a",
+    "frontend/src/App.jsx": "e37c742cc3fa25ad9050e4f2ece35ee0d6906393b387c60056ae5329639a19e3",
+    "frontend/src/main.jsx": "14d3151c8c673e270720c029d629d0d5a34ec39874ea4834973c9d5c97b12c45",
+    "frontend/src/api/account.js": "0ad7c698d3644d0ece8c59e4e3ae00d4264474bf2b8bd4a3664af05948a1360d",
+    "frontend/src/api/admin.js": "b21bc45e059efbcc62eaf4bfe389eafcb95b33c360c1337b804a8b33eef95da9",
+    "frontend/src/api/auth.js": "22846aefd1d5ce81411bedbbbf0601d20d03b85487c2c40073a60927bfcf7247",
+    "frontend/src/api/chat.js": "71a619cc1e912594e77d77314b6c8992e5f9d281cc8845c4c4056b0a45ea8676",
+    "frontend/src/api/client.js": "7154786b5682e285df82339bfc69b0a975bdaf8cd29cd8e7caf3c5742b23fc64",
+    "frontend/src/api/knowledge.js": "4963346a8fa515ff70443cbed0c2a362b9a63df1915ff8d068c8c26649750a23",
+    "frontend/src/api/pagination.js": "b40fe7ef7e22c3bb89a3868b009bd090bbc912c94caa33da3a166ef7857ab178",
+    "frontend/src/components/account/DeleteAccountDialog.jsx": "2332f62ae181ca8783dc7652245ff64c74fdd2924b2b7ddcb7fc36ff50019681",
+    "frontend/src/components/admin/AdminShared.jsx": "deafdb19ab15c06c35de6201398d949e308d82cd8be693d99424478b81ab843b",
+    "frontend/src/components/admin/AdminShell.jsx": "27e3463e55f01bdae2ba3a8db87b2fc2c395793297eb8177a59d2076291f505e",
+    "frontend/src/components/admin/ProcessingProgress.jsx": "7fe0b332b4d183fad9b4005be3764ece518e812cc3252b828c67f3b727bc46dc",
+    "frontend/src/components/admin/SourceDetails.jsx": "afa1b8c184ce88fba7334888fa4c89b1940c3f6851516aba0b47ba0f4fa7bfed",
+    "frontend/src/components/admin/SourceStatusBadge.jsx": "cbc288e9cd09ab156404aec422654c06d24b29da1b1d135f240cc45bcbff5086",
+    "frontend/src/components/admin/SourceTable.jsx": "195106bf84729c19bdc2a183d75ff59f03f82df6dc64c2c2546c54152a4c20ad",
+    "frontend/src/components/admin/UploadPanel.jsx": "a64f19d076ff1f1981a8b694f24a1927dbae1b49e46db9bfe713c6fa6350d82c",
+    "frontend/src/components/branding/CurriculumAIIcon.jsx": "84037b5832f1523dd0b55a32adbebe6644dccf03500bbf65b4138804dbeba70f",
+    "frontend/src/components/branding/CurriculumAILogo.jsx": "ae5a1f2e843a26071f8a7064b0390d2e81539b4f3b289c6381457f7bf0b89a6b",
+    "frontend/src/components/branding/CurriculumAIWordmark.jsx": "03cbe12e5b88eebeb96e33e90ddf00e6cb26d5934fce607b564e01b27e937be6",
+    "frontend/src/components/chat/ChatComposer.jsx": "f48f7e2684c9ceb54b5bde4cf2b0a0febf61991703dc33b03fb23b855d219648",
+    "frontend/src/components/chat/ChatSidebar.jsx": "a89e164a18870025fdb743d4d70e73610720b89f5108b4612c2fad14131c139b",
+    "frontend/src/components/chat/ChatSuggestions.jsx": "7014374ec57efdd85080436f9ae622b9c4651846e22583405e95ecadcaf90e94",
+    "frontend/src/components/chat/CitationList.jsx": "83575fb9702e7cf2ddb5e2c3c24b98289d54f26bf56e995826c48ab429dd3a30",
+    "frontend/src/components/chat/ConversationDialog.jsx": "42c7a5857be8e96668504bcd7dd30e8a366d931d6e6beb49713e0f41dd86ed15",
+    "frontend/src/components/chat/CopyMessageButton.jsx": "13ac4c85c71877569f74385cf4fbdd9daccc77d6264f90cfe0408b4acfe38710",
+    "frontend/src/components/chat/MessageList.jsx": "e330e3aa9f095668c3f7433eaf9550fae982439ff4654e5e4238081d224eb69f",
+    "frontend/src/components/chat/StudentWorkspace.jsx": "691b9e940cb97798f8c240a637ab4512f4c401af7d7b72ae5151c59b677b02b4",
+    "frontend/src/components/common/AppErrorBoundary.jsx": "122992b2e29628db4c97c6c989ae6825b6427339e8d23d9cafe9769514adc380",
+    "frontend/src/components/common/Button.jsx": "95aed9cbf61309ce0b5537719ccdc70b7df5feaafcc50a33e4f73a2a66388076",
+    "frontend/src/components/common/Dialog.jsx": "ccad40994f8142d731f4c597753adb48d411fbf559caaf0c7c4bee1237014387",
+    "frontend/src/components/common/FormField.jsx": "c91c837dc3dfe353235f1414eecdceaaa97a6ef367131943b4907204445cab83",
+    "frontend/src/components/common/LoadingIndicator.jsx": "a28825118cbc60b3279925b7d01f5a67e0e4deefc33f7cbb17abfa1a009b8bf0",
+    "frontend/src/components/common/Notice.jsx": "495a81da788d461c4170b35c55a2715d4591b72ac3a9aab9e516ff1bd6950c2d",
+    "frontend/src/components/common/RegistrationSteps.jsx": "87f1f7936e453a8a3995cb24905c27b3c453baa2845224f92e562bfcacd489de",
+    "frontend/src/components/layout/AuthCard.jsx": "4031eec6af3b615449ec32ce4bc544383386938766f3a024e2b7ba9e7642bb84",
+    "frontend/src/components/layout/AuthLayout.jsx": "cc8e419cdcf38a4e02609be5442ba96d603929d972ee6a0bcb14d762d4463ee0",
+    "frontend/src/components/layout/Startup.jsx": "9085d5777bf495d74345d07c2368d72b4659ddcbaa468ec16fb72700feed37dd",
+    "frontend/src/context/auth-context.js": "eb5692db5b7446849152fe934494d5450e190ca7a5c55537d48750352b26e8e5",
+    "frontend/src/context/AuthProvider.jsx": "a7cabf58d5defbd7ba2f2339310cb63b1a1c6cfed447c1114f29f982c6096af0",
+    "frontend/src/context/registration-context.js": "bbf4c3f0f8fa441483dac02f7ed378f97bf848ae214eab2b13ae16b48d8556f6",
+    "frontend/src/context/RegistrationProvider.jsx": "54bb3885c4fa5c499b042dedbe449011c03fd7743b69a94cd1ebd02a91fa590a",
+    "frontend/src/hooks/useAdminPage.js": "11344058c617dc864279b45b9aee95b13195c181fe8bb9e9b6b9e80977f5c68a",
+    "frontend/src/hooks/useAdminProfile.js": "56f61deee32e12026236751d6954dc01d0e016d9d14164de5ae08f7f8231da31",
+    "frontend/src/hooks/useAuth.js": "82754964e7ad83cec14c2b583b27631ad84c8c3bdcd64391b8b8ee3f027dfb3d",
+    "frontend/src/hooks/useChat.js": "bf643e003402fd827fab3a8fb27dfbff5c584c1132dac023d2ba432859d1f0e4",
+    "frontend/src/hooks/useCountdown.js": "57a5f2df9d6b815a56bf5f87c30bde39f2a3892b895e72ac3ebf590f61eea671",
+    "frontend/src/hooks/useForm.js": "08ca71123b17532ac285d96eb38e2a4e1f54809d7eddc1db5763c195dd2ebe3c",
+    "frontend/src/hooks/useRegistration.js": "3aca780607a921602cd1488c69686259e5397d75a08d622f92b71c0e5205b424",
+    "frontend/src/hooks/useUploadQueue.js": "627149f1e570981f5d4002e7a7573624b94553c44a0ad3cac2f53b5542fef9c5",
+    "frontend/src/pages/account/AccountLayout.jsx": "8e3aa627f7f1d946acbee9914ed235766baaf7546215c8f31ab469b30f6211fc",
+    "frontend/src/pages/account/AccountPage.jsx": "fe6d345c03efc625ac753bdbea1f15d4a1709426046563acf847a19d993840c6",
+    "frontend/src/pages/account/StudentEmailChangePage.jsx": "f5df07fb39cb5701a8700e4611c6748df3e4e8b2e9dc0eb6796a54d5b14b41ed",
+    "frontend/src/pages/account/StudentPasswordChangePage.jsx": "8393ca9e303a4340c6c05e1373554388ed4edff243b03516ef40e374b943a4ce",
+    "frontend/src/pages/admin/AdminAccountPage.jsx": "24758bb6b6296e4b32fa69fbe444ab1b2fb027944076201ec2179a25fde2b17b",
+    "frontend/src/pages/admin/AdminEmailChangePage.jsx": "397f2b80bfd90c0d4f00824ad62f21d923e83df462c5841cb0c45e089991b35e",
+    "frontend/src/pages/admin/AdminModelConfigurationPage.jsx": "7dd677c006636f17b4cd976c197e3febdbf004efb6975b42e353321d826ead7f",
+    "frontend/src/pages/admin/AdminOverviewPage.jsx": "4be59e33d8f7706fa962476fdae473cc4a1b5c28447ab641189fbdc5194f3018",
+    "frontend/src/pages/admin/AdminPasswordChangePage.jsx": "299ad28859fce6c4de271fe5fec6dc16e7cb3148ff2d38726702e2b392ed62ac",
+    "frontend/src/pages/admin/AdminUsersPage.jsx": "320a1e479217635b7a00f75a8157d7c6bd4833c7f22b7193ba7b4995d58e268f",
+    "frontend/src/pages/admin/KnowledgeSourcesPage.jsx": "a41b429a6d0b2024d186fe37b15f3318b9f67f236392e35651134ffd0d8f2d34",
+    "frontend/src/pages/auth/ForgotPasswordPage.jsx": "3ae23bc86f304f7b19c98abcf23653b2a3ceda8f01a78238bca17b33e595fcb9",
+    "frontend/src/pages/auth/LoginPage.jsx": "7fbcb0614936736bb442407d2e1ae8f637b46471d8089c511fdd69f3716e0be1",
+    "frontend/src/pages/auth/RegisterPage.jsx": "821e6b5dd8bc790c1b8bad7fcc9d6404f9a8052405c4b1041f19f52eb442be89",
+    "frontend/src/pages/auth/ResetPasswordPage.jsx": "c2a7547271534c1252befdf52b9b8d2312d2fceeb38e18a8149232d0682e413f",
+    "frontend/src/pages/auth/VerifyEmailPage.jsx": "3ce6b54fc703f73e0d960b73f91e4b4c6ac01c8fd52e5bb382f94d9c52067281",
+    "frontend/src/pages/chat/ChatPage.jsx": "22f6f5c50e7f09b0582215459a2db87a4ce6627867baccd7b6262c13e6587bf7",
+    "frontend/src/routes/AppRoutes.jsx": "446ab338788d0fb6d3173a5ee65cc76bf89376bab1b341904272ef3bb9873d94",
+    "frontend/src/styles/account.css": "31efce75b426ee006c9106bce0e7364bcd594a1e9a2ba21ba8e18471ca4bd0e8",
+    "frontend/src/styles/admin.css": "efd66abf65d3041918d47f8e05cedb751fc2201ef169f31f76716d584d9c75c7",
+    "frontend/src/styles/auth.css": "76d11baaecdb5f55cfa2272554af618662c298a5f48b2dfb2d50338684140e26",
+    "frontend/src/styles/chat.css": "85ce362c1290afcfa5211ca3ef87155e721c4a3154f249657515dacffb572088",
+    "frontend/src/styles/global.css": "167800f6a2ad6b8689a9760c349675a2d5767c35e27a778ec0cc57a11dde6ca9",
+    "frontend/src/styles/tokens.css": "9df522425ca3006112c30c3f245602e02c58f594422e320fae9a664ea3b391c1",
+    "frontend/src/utils/account.js": "571a5884431e58c22585d3bf3bb72305197c83a190765b80dbc318ac3a0e8b5a",
+    "frontend/src/utils/admin.js": "227912b90674ab667c7ef280e60b555330978d3d4f8da450e302f1757a7c3774",
+    "frontend/src/utils/chat.js": "442571a01e4d9b277299c79584c818b8332068f650651da7d0b46d52474bbb6a",
+    "frontend/src/utils/fileHash.js": "c2947e9933c4fae372d7dc0153bfc03236cb79b51eca293684f164c35a98ad68",
+    "frontend/src/utils/validation.js": "bd211485ca4cb5bd004f7953fb8dff742d1f4d08e449b5bcdd25b4336dc0d762",
+    "frontend/src/workers/fileHash.worker.js": "769c41fe996589b22d248adf59ee7e77a204842fe305f8e39a82e0bd5ce6ebce",
+    "frontend/tests/admin.test.js": "291c904a9c4558b557f91ac2bfdc956c0d22b76f70025a366821eafa01de6ea1",
+    "frontend/tests/auth.test.js": "b55e18eeff6ae542ace02a60bf25009c0e5beff187b66bd7f3455d4e82cf222a",
+    "frontend/tests/chat.test.js": "6a97d0c16b455f7bffd2d5502c339b11e0c9681bc41341204c4da87afc139d6a",
+    "frontend/tests/client.test.js": "1e714999c8b06dcdaab05834877bcdc628aca38512ebc5b44edce2325e4570ba",
+    "frontend/tests/fileHash.test.js": "b6463a1a970b98bfa97672bccc4c2ebf406ea77892aed578aaf7905b8d3ffc6e",
+    "frontend/tests/pagination.test.js": "1074c7584b78fc86a52eb016b5f1e64fe93dff8f61cae97ddfabf08dae65969b",
+    "frontend/tests/browser/account.spec.js": "29ac2876f10303f118e50f76068102d92b1939f1713382dca74b40b27d369be9",
+    "frontend/tests/browser/admin-account.spec.js": "116d9350fa39daebbd3e3d182f663fd580b4e66529ec2fbbd7efad635d883ddd",
+    "frontend/tests/browser/admin-fixtures.js": "91be4429e8f54303ffcf21a3652e8917c95a0b6e32c22e2744d465ab511d0823",
+    "frontend/tests/browser/admin-model.spec.js": "02c483ebb81f74cba7963d9ebfd8354b3a21ec3b883c0599741e1e4532facbab",
+    "frontend/tests/browser/admin.spec.js": "1ccd24cce370029bc78f9b31784426c3f32a0b21f2a9f55c8adc4695d6c2260a",
+    "frontend/tests/browser/archive-chat.spec.js": "257eeeb92baf0ca8af53a45c60a06034971a517e4f5b0b6716f13b4e014a75ed",
+    "frontend/tests/browser/auth.spec.js": "514fb051ca8dd707d17fba20b6e573e9f08ea7f7a6a0fd77b4da95f24ef530a9",
+    "frontend/tests/browser/chat-fixtures.js": "ae4f814ed2ee11f05c7408bae9c68b068a07f10f12d8d08312c3401e0427a0d5",
+    "frontend/tests/browser/chat.spec.js": "600c3cdb4442d7bd6eca9959d2b8e24335fc3062e209107ab7c3cf891625ce05",
+    "frontend/tests/browser/copy-message.spec.js": "6207619c9133d56898502e4f13a3dc7b1e24c5f024e1b560dff70590d01d5664",
+    "frontend/tests/browser/live.spec.js": "9c7b7ded30393dcbc757229f0acfc8d19babb3f62069af00813a69d325c3e149",
+    "frontend/tests/browser/robustness.spec.js": "1597882a1a38f3368e68506b13faf1e911271b819395c2a529ecd0a3b511996e",
+    "frontend/tests/browser/upload.spec.js": "9fca9ecea0ccf7cf15f2f67258ca8171a77369dcbb1ba3ad86a83aaa1513fc33",
+    "test/cases.json": "08721b9b584386f881b7b2951f7de262c4a0522871c93b1b81b130174065a6af",
+    "test/compose.system.yaml": "ae761df1f0b883a7fc322697c0f880955309dc888768e901b5a05470937a23ae",
+    "test/compose.verify.yaml": "078ed91dc0210699cf7888f5a3e78de885c412b09b75bd5a2d0427c2ac159d95",
+    "test/Dockerfile": "b503442981e34c8b48199d3b16001dd3224e2e564ed328562b29847a1b26c499",
+    "test/package.json": "07f32a93e8d528ce6a0a3b4e35423834f49de2e983fff7ab2e058e0ba0e5d19a",
+    "test/playwright.config.mjs": "67f114fde4eaf59a85cb7421ac0326bb23eae35454b39b54c2de6ed88a65e392",
+    "test/README.md": "39f5125a55b4028121d87b830df275e0f4ad67a61de2a3ab330e5e7804b2012b",
+    "test/run_all.ps1": "47919da150f4ad0ba5883c5ae99d96d969dc06eb39885ac6abc88944036dbe00",
+    "test/run_all.sh": "10c1afd0f7f2594ab9a111a5a5510faa6f5702af918fcc73ebee81c10d32d459",
+    "test/TEST_CASE_MATRIX.md": "d16e91bdf08abda67c232e618dda5b91030da3f7ed332f155eda800bd9e86ede",
+    "test/__init__.py": "f1bc199b4918864d2f2aecc530aff4ea997daff050cc488529504a4fb670b013",
+    "test/browser_test/B_cases.spec.js": "03ab1c9bca9327dec899bba9c527c7fc2dea415ea2fb7806edd08b2ac64076c9",
+    "test/edge_case_test/test_E_cases.py": "5d43de775cbfb2ebd079eafcb578887c78836c5465f1d5c7004dd9b448df5331",
+    "test/edge_case_test/__init__.py": "f343407d1bc1c5029c4df571067514e369150417a80e2cbf1fdb7e63880c3322",
+    "test/fixtures/empty.env": "51b4efecd0b2f52c552dbb1a31d747637fe6d16655ca35163db40d31f95cc40d",
+    "test/fixtures/init-vector.sql": "9b8d6ba1afbfce80aef02706994f916861068fdf2041d15bb3ec7f033fc0f744",
+    "test/fixtures/integration.py": "3e8818ff9cfa5884d1f9d9aee781140b5ca3d1512e04666416120c8353119515",
+    "test/fixtures/__init__.py": "e4ba92ccea10f5e03fc095447dd28829be1706acd5878fd28afae9e3f5976906",
+    "test/functional_test/test_FT_cases.py": "75186489ebcac21016119e6f037bf111c7d9521ee4d125a507f9db34e87bf583",
+    "test/functional_test/__init__.py": "56ceb8ae9851615f047ab7e85953928bf79406d3312a0ad727b591afb4c2cacc",
+    "test/helpers/apps.py": "107b5077e8872c3dcba41d0f122bb4cc7c7356f5650129543e81379f3cb74c3c",
+    "test/helpers/backend_runner.py": "d8c6d3d8256d70f60c24f32f1e1e0c843dcaecef145c92e298f4fc439b240baa",
+    "test/helpers/browser.mjs": "30b57b5926a8601b13366b8a1947c3d5b97194b92253d7838d7d53b1541ce354",
+    "test/helpers/budget_selfcheck.py": "d9aa89a27828d1e11b741be1c4a74f135bb64d1ddadb8a4ddca002ef1830a55e",
+    "test/helpers/live_budget.py": "47b805cda13524642930e454998ac8e316ac75562a6d9a0e59bf1efc63a8aed5",
+    "test/helpers/merge_reports.py": "52d67dc441c0583a7794483aedb0150675507aae60bdcb1ed11e55416f5488d2",
+    "test/helpers/run_suite.py": "a243c0e9c3e31a4240bf7254d296d96350caecb2667c3e38420f507b9b76bdc6",
+    "test/helpers/selection.py": "a89f3f5aaf3a99d53ec3d597f98a1d509f72751fbbcbd021530de684e114b744",
+    "test/helpers/settings.py": "3fceeda71decdaadc13f7a1599ede08a971293784729ce8a7fcd91a088ed8280",
+    "test/helpers/system_bootstrap.py": "58349914dc425286ac3b76c1871ede9a18846ba6f49d9635b1eec5cd5ba013bb",
+    "test/helpers/vite.config.mjs": "49474de5e25b0d102c41dfec29bf42a92826074c10f7f1d677b159796bc34128",
+    "test/helpers/__init__.py": "02f66932ac918e210cc959168817f9b85e92d75eab140872d7d0455513024594",
+    "test/integration_test/test_I_cases.py": "567f071e33326b483beb4fd013dbfb3ccf383a8fbf0f9149fe047e1d8d637156",
+    "test/integration_test/__init__.py": "37821f7b69707086c8473dfc02100654a1b24c9a7ebf91a7fffb9d7fdc8fae85",
+    "test/system_test/S_workflows.spec.js": "74dfd66d308757b696907d627a4fc9133de9291d2d5ef1001deaa99736007711",
+    "test/unit_test/test_U_cases.py": "6e11787f35b0dcb92d9bc28fbbd6f0de7203a0d7430aa049bce857f653fae662",
+    "test/unit_test/__init__.py": "6573ea8e08808e85c7409ef8b4f980ea96d1320d091ca962fdc9a96dacbcf930"
+  },
+  "source_files_changed_during_execution": [],
+  "category": "all",
+  "counts": {
+    "PASS": 36,
+    "FAIL": 0,
+    "SKIP": 0,
+    "BLOCKED": 3,
+    "NOT_EXECUTED": 0
+  },
+  "cases": [
+    {
+      "id": "U01",
+      "category": "unit_test",
+      "title": "Document extraction preserves text and locations",
+      "requirements": [
+        "FR08",
+        "NFR06"
+      ],
+      "checks": [
+        "knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title",
+        "knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text",
+        "knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.114,
+      "checks_executed": 3,
+      "output": "test_pdf_raw_text_page_numbers_and_document_title (knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title) ... ok\ntest_pptx_slide_order_group_and_table_text (knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text) ... ok\ntest_docx_order_headings_paragraphs_and_nested_tables (knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.104s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "U02",
+      "category": "unit_test",
+      "title": "Chunk size, overlap, ordering and metadata",
+      "requirements": [
+        "FR08",
+        "NFR06"
+      ],
+      "checks": [
+        "knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content",
+        "knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction",
+        "knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes",
+        "knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.014,
+      "checks_executed": 4,
+      "output": "test_default_size_and_overlap_on_long_scala_content (knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content) ... ok\ntest_exact_overlap_and_reconstruction (knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction) ... ok\ntest_size_hard_splits_order_and_zero_based_indexes (knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes) ... ok\ntest_preserve_source_extraction_and_code_metadata_without_system_fields (knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "U03",
+      "category": "unit_test",
+      "title": "Citation marker and contiguous quotation validation",
+      "requirements": [
+        "FR03",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected",
+        "qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected",
+        "qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote"
+      ],
+      "legacy": [
+        "F10",
+        "F11"
+      ],
+      "status": "PASS",
+      "seconds": 0.021,
+      "checks_executed": 3,
+      "output": "test_unknown_noncanonical_and_unclosed_markers_rejected (qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected) ... ok\ntest_unused_missing_or_duplicate_citation_entries_rejected (qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected) ... ok\ntest_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote (qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote)\nUniqueness does not permit paraphrased or joined source fragments. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "U04",
+      "category": "unit_test",
+      "title": "Controlled whole-question judgements override similarity alone",
+      "requirements": [
+        "FR02",
+        "FR03",
+        "FR04"
+      ],
+      "checks": [
+        "qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations"
+      ],
+      "legacy": [
+        "F05",
+        "F06"
+      ],
+      "status": "PASS",
+      "seconds": 1.79,
+      "checks_executed": 3,
+      "output": "test_low_similarity_supported_answer_reaches_both_validation_layers (qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers)\nA valid answer citing score 0.322 succeeds after routing AND generation checks. ... ok\ntest_high_similarity_still_requires_semantic_support (qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support)\nNear-domain similarity cannot overrule a supported=false assessment. ... ok\ntest_partial_support_dispatches_external_without_course_citations (qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations)\nA supported filtering definition cannot cover an absent fold implementation. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 1.772s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "U05",
+      "category": "unit_test",
+      "title": "Fallback categories and protected errors remain distinct",
+      "requirements": [
+        "FR04",
+        "FR05"
+      ],
+      "checks": [
+        "qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category"
+      ],
+      "legacy": [
+        "F09"
+      ],
+      "status": "PASS",
+      "seconds": 0.071,
+      "checks_executed": 3,
+      "output": "test_backend_notice_for_each_reason_not_conflated (qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated) ... ok\ntest_security_provider_and_integrity_failures_never_trigger_recovery (qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery) ... ok\ntest_retrieval_failure_has_its_own_diagnostic_category (qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.054s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "U06",
+      "category": "unit_test",
+      "title": "Request-local independent tier model snapshots",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [
+        "qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot"
+      ],
+      "legacy": [
+        "F07"
+      ],
+      "status": "PASS",
+      "seconds": 0.21,
+      "checks_executed": 3,
+      "output": "test_request_snapshot_and_context_isolation (qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation) ... ok\ntest_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation (qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation) ... ok\ntest_tier1_insufficient_then_tier2_uses_original_snapshot (qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.201s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "category": "integration_test",
+      "title": "Synthetic PDF upload to indexed pgvector retrieval",
+      "requirements": [
+        "FR02",
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.22,
+      "checks_executed": 1,
+      "output": "test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector (test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.212s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "category": "integration_test",
+      "title": "Retrieved upload to validated encrypted answer and citations",
+      "requirements": [
+        "FR01",
+        "FR03",
+        "FR07",
+        "FR08",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer"
+      ],
+      "legacy": [
+        "F16"
+      ],
+      "status": "PASS",
+      "seconds": 0.329,
+      "checks_executed": 1,
+      "output": "test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer (qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.325s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "category": "integration_test",
+      "title": "One quotation repair and exhausted repair recovery",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair",
+        "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2"
+      ],
+      "legacy": [
+        "F12",
+        "F13"
+      ],
+      "status": "PASS",
+      "seconds": 1.302,
+      "checks_executed": 2,
+      "output": "test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair (qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair) ... ok\ntest_two_bad_quotes_stop_at_two_calls_and_save_only_tier2 (qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.294s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I04",
+      "category": "integration_test",
+      "title": "Private history encryption and denial before decryption",
+      "requirements": [
+        "FR07",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption",
+        "chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext",
+        "chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title"
+      ],
+      "legacy": [
+        "F14"
+      ],
+      "status": "PASS",
+      "seconds": 0.571,
+      "checks_executed": 3,
+      "output": "test_unauthorized_access_never_attempts_decryption (chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption) ... ok\ntest_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext (chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext) ... ok\ntest_ciphertext_cannot_be_copied_to_another_chat_message_or_title (chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.563s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I05",
+      "category": "integration_test",
+      "title": "Historical citations survive source deletion",
+      "requirements": [
+        "FR03",
+        "FR09",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer",
+        "qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.042,
+      "checks_executed": 2,
+      "output": "test_source_deletion_preserves_snapshots_and_encrypted_answer (qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer) ... ok\ntest_snapshots_for_website_pptx_docx_and_multiple_citations (qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.041s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I06",
+      "category": "integration_test",
+      "title": "Tier models, audit, rollback and real Django process restart",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [
+        "test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited",
+        "qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 4.45,
+      "checks_executed": 3,
+      "output": "test_configuration_survives_stopping_and_restarting_django_server (test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server)\nTwo actual WSGI processes read committed settings through the real HTTP API. ... ok\ntest_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited (qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited) ... ok\ntest_audit_failure_rolls_back_configuration (qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 4.449s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I07",
+      "category": "integration_test",
+      "title": "Concurrent duplicate registration and worker exclusion",
+      "requirements": [
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued",
+        "knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied"
+      ],
+      "legacy": [
+        "F01",
+        "F02"
+      ],
+      "status": "PASS",
+      "seconds": 0.306,
+      "checks_executed": 2,
+      "output": "test_two_simultaneous_uploads_only_one_stored_and_queued (knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued)\nForce both existence checks to miss; uniqueness admits exactly one upload. ... ok\ntest_stages_are_committed_visible_to_another_session_and_second_worker_is_denied (knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.285s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "I08",
+      "category": "integration_test",
+      "title": "Real cosine-distance ranking and indexed-source eligibility",
+      "requirements": [
+        "FR02",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores"
+      ],
+      "legacy": [
+        "F04"
+      ],
+      "status": "PASS",
+      "seconds": 0.016,
+      "checks_executed": 1,
+      "output": "test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores (qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.015s\n\nOK\n",
+      "actual": "1 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT01",
+      "category": "functional_test",
+      "title": "Student registration, verification, authentication and account lifecycle",
+      "requirements": [
+        "FR06",
+        "NFR04"
+      ],
+      "checks": [
+        "accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in",
+        "accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity",
+        "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+        "accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected",
+        "accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login",
+        "accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session",
+        "accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 15.707,
+      "checks_executed": 7,
+      "output": "test_full_flow_creates_student_only_after_verification_and_logs_in (accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in)\nAccount completion authenticates immediately without a second login request. ... ok\ntest_email_login_rotates_session_and_returns_only_safe_identity (accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity) ... ok\ntest_logout_requires_post_and_current_csrf_then_invalidates_session (accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session) ... ok\ntest_request_reset_then_new_password_login_and_token_replay_rejected (accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected) ... ok\ntest_completion_updates_same_owner_role_permissions_history_session_and_login (accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login) ... ok\ntest_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session (accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session) ... ok\ntest_deletion_is_durable_idempotent_and_undo_keeps_account (accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account)\nRepeated clicks cannot extend grace; undo keeps data and authenticated session. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 15.690s\n\nOK\n",
+      "actual": "7 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT02",
+      "category": "functional_test",
+      "title": "Guest answers create no registered conversation records",
+      "requirements": [
+        "FR01",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots",
+        "qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.477,
+      "checks_executed": 2,
+      "output": "test_guest_tier1_returns_only_safe_citation_snapshots (qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots)\nGuest course answers have valid citations and no permanent conversation data. ... ok\ntest_guest_empty_corpus_tier2_notice_and_no_citations (qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations)\nEmpty corpus has its own external notice and never persists guest history. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.471s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT03",
+      "category": "functional_test",
+      "title": "Continue, reopen, rename and delete owned conversations",
+      "requirements": [
+        "FR01",
+        "FR07",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order",
+        "chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages",
+        "chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history",
+        "chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history",
+        "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.501,
+      "checks_executed": 5,
+      "output": "test_later_question_keeps_first_title_and_sequence_order (chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order) ... ok\ntest_rename_after_first_question_encrypts_title_and_keeps_messages (chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages) ... ok\ntest_reopen_after_logout_and_login_restores_decrypted_history (chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history) ... ok\ntest_chat_deletion_requires_confirmation_and_cascades_only_owned_history (chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history) ... ok\ntest_foreign_and_unknown_chat_are_404_for_every_owner_operation (chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 1.499s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT04",
+      "category": "functional_test",
+      "title": "Tier 1 labels, trusted source identity and locations",
+      "requirements": [
+        "FR03",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations",
+        "qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 2.372,
+      "checks_executed": 2,
+      "output": "test_authenticated_tier1_persists_encrypted_messages_and_citations (qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations)\nOwner requests save exactly one encrypted turn pair and source-linked citation. ... ok\ntest_citation_position_is_original_marker_not_renumbered (qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 2.370s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT05",
+      "category": "functional_test",
+      "title": "Tier 2 unsupported-question notices and citation exclusion",
+      "requirements": [
+        "FR04",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call",
+        "qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.513,
+      "checks_executed": 3,
+      "output": "test_actual_empty_corpus_routes_to_external_without_embedding_call (qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call) ... ok\ntest_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2 (qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2) ... ok\ntest_malformed_structure_empty_answer_and_invalid_citation_shape_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.511s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "FT06",
+      "category": "functional_test",
+      "title": "Administrator authentication, account changes and permissions",
+      "requirements": [
+        "FR12",
+        "NFR04"
+      ],
+      "checks": [
+        "accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email",
+        "accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected",
+        "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 9.451,
+      "checks_executed": 5,
+      "output": "test_staff_uses_same_login_with_admin_role_and_no_internal_metadata (accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata) ... ok\ntest_success_preserves_account_role_permissions_session_and_consumes_proof (accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof) ... ok\ntest_password_change_is_hashed_timestamped_retains_session_without_email (accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email) ... ok\ntest_guest_student_and_disabled_admin_are_rejected (accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected) ... ok\ntest_logout_requires_post_and_current_csrf_then_invalidates_session (accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 9.444s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "category": "edge_case_test",
+      "title": "Invalid structure, formats and actual byte overflow rejected",
+      "requirements": [
+        "FR08",
+        "NFR03",
+        "NFR04"
+      ],
+      "checks": [
+        "knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected",
+        "knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source",
+        "knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml",
+        "knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.094,
+      "checks_executed": 4,
+      "output": "test_missing_empty_unsupported_and_mismatched_files_rejected (knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected) ... ok\ntest_actual_stream_limit_returns_413_without_file_or_source (knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source) ... ok\ntest_content_markers_reject_mismatched_files_without_reading_office_xml (knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml) ... ok\ntest_file_size_exact_boundary_and_empty_files (knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files)\nEnforce decimal 200 MB for all formats without allocating large fixtures. ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.092s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "category": "edge_case_test",
+      "title": "Unsafe destinations and redirects rejected before connection",
+      "requirements": [
+        "FR08",
+        "NFR04"
+      ],
+      "checks": [
+        "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination",
+        "knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.226,
+      "checks_executed": 4,
+      "output": "test_unsafe_syntax_and_local_addresses_never_open_connection (knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection) ... ok\ntest_mixed_public_private_dns_rejected_before_fetch (knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch) ... ok\ntest_unsafe_redirect_never_fetches_unsafe_destination (knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination) ... ok\ntest_redirect_dns_rebinding_rejected_before_second_connection (knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.224s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "category": "edge_case_test",
+      "title": "Duplicate protection, invalid vectors, failure isolation and retry",
+      "requirements": [
+        "FR08",
+        "NFR03"
+      ],
+      "checks": [
+        "knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats",
+        "knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes",
+        "knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks"
+      ],
+      "legacy": [
+        "F03"
+      ],
+      "status": "PASS",
+      "seconds": 0.7,
+      "checks_executed": 3,
+      "output": "test_same_bytes_same_name_and_renamed_all_formats (knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats)\nEach supported binary format rejects both same-name and renamed copies. ... ok\ntest_zero_vector_fails_and_next_source_still_indexes (knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes)\nLegal pgvector zero values must fail ingestion rather than publish unusable evidence. ... ok\ntest_retry_restarts_extraction_and_replaces_partial_chunks (knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.699s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes",
+          "status": "PASS"
+        },
+        {
+          "test": "knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "category": "edge_case_test",
+      "title": "Empty corpus and partial or absent support remain distinct",
+      "requirements": [
+        "FR02",
+        "FR04",
+        "FR05"
+      ],
+      "checks": [
+        "qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding",
+        "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+        "qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 2.88,
+      "checks_executed": 3,
+      "output": "test_empty_corpus_remains_distinct_and_skips_embedding (qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding)\nNo source material needs neither a query embedding nor a grounded assessment. ... ok\ntest_partial_support_dispatches_external_without_course_citations (qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations)\nA supported filtering definition cannot cover an absent fold implementation. ... ok\ntest_insufficient_evidence_is_distinct_from_retrieval_failure (qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure)\nSemantic refusal and technical retrieval failure keep distinct HTTP notices. ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 2.879s\n\nOK\n",
+      "actual": "3 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "category": "edge_case_test",
+      "title": "Fabricated, duplicate, inconsistent and altered citations rejected",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [
+        "qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected",
+        "qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected",
+        "qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 0.087,
+      "checks_executed": 4,
+      "output": "test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected (qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected) ... ok\ntest_no_inline_citation_rejected (qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected) ... ok\ntest_duplicate_marker_with_exact_quotes_still_rejected (qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected)\nReproduce S2: known markers and exact quotes cannot excuse duplicate entries. ... ok\ntest_citation_failures_recover_without_regeneration_or_guest_persistence (qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.086s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "category": "edge_case_test",
+      "title": "Provider, safety, encryption, access and persistence failures protected",
+      "requirements": [
+        "FR05",
+        "NFR04"
+      ],
+      "checks": [
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success",
+        "qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer",
+        "qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp"
+      ],
+      "legacy": [],
+      "status": "PASS",
+      "seconds": 1.048,
+      "checks_executed": 5,
+      "output": "test_provider_failure_or_refusal_during_quotation_repair_does_not_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover) ... ok\ntest_security_provider_and_integrity_failures_never_trigger_recovery (qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery) ... ok\ntest_tier2_persistence_failure_cannot_report_success (qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success) ... ok\ntest_encryption_failure_after_provider_does_not_write_partial_answer (qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer) ... ok\ntest_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp (qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 1.046s\n\nOK\n",
+      "actual": "5 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "category": "edge_case_test",
+      "title": "Owner-only history, administrator restrictions and CSRF",
+      "requirements": [
+        "FR07",
+        "FR12",
+        "NFR04"
+      ],
+      "checks": [
+        "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+        "chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records",
+        "chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations",
+        "accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests"
+      ],
+      "legacy": [
+        "F15"
+      ],
+      "status": "PASS",
+      "seconds": 2.401,
+      "checks_executed": 4,
+      "output": "test_foreign_and_unknown_chat_are_404_for_every_owner_operation (chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation) ... ok\ntest_staff_superusers_and_disabled_accounts_denied_even_owned_records (chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records) ... ok\ntest_csrf_and_cross_origin_required_for_mutations (chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations) ... ok\ntest_login_requires_csrf_even_for_anonymous_requests (accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.400s\n\nOK\n",
+      "actual": "4 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records",
+          "status": "PASS"
+        },
+        {
+          "test": "chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations",
+          "status": "PASS"
+        },
+        {
+          "test": "accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "category": "edge_case_test",
+      "title": "Stale evidence rejected and recovered without rejected content",
+      "requirements": [
+        "FR03",
+        "FR05",
+        "FR09",
+        "NFR03"
+      ],
+      "checks": [
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context",
+        "qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover"
+      ],
+      "legacy": [
+        "F08"
+      ],
+      "status": "PASS",
+      "seconds": 0.142,
+      "checks_executed": 2,
+      "output": "test_stale_sources_recover_after_transaction_with_original_bounded_context (qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context) ... ok\ntest_final_source_query_failure_is_controlled_and_does_not_recover (qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.141s\n\nOK\n",
+      "actual": "2 real regression checks executed; PASS.",
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/backend-cases.jsonl",
+      "check_results": [
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context",
+          "status": "PASS"
+        },
+        {
+          "test": "qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "category": "browser_test",
+      "title": "Registration, verification and login interface",
+      "requirements": [
+        "FR06",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B01 \u2014 student registration, verification, logout and login interface",
+      "seconds": 7.94,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B02",
+      "category": "browser_test",
+      "title": "Guest submission, loading, answer and tier display",
+      "requirements": [
+        "FR01",
+        "NFR01",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B02 \u2014 guest submission, pending state, answer and tier identification",
+      "seconds": 2.591,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B03",
+      "category": "browser_test",
+      "title": "Conversation navigation, reopening, rename and deletion",
+      "requirements": [
+        "FR07",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B03 \u2014 conversation navigation, reopen, rename and confirmed deletion",
+      "seconds": 3.741,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B04",
+      "category": "browser_test",
+      "title": "Expandable citations after source deletion",
+      "requirements": [
+        "FR03",
+        "FR09",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [
+        "F17"
+      ],
+      "status": "PASS",
+      "actual": "B04 \u2014 expanded citations retain historical metadata after source deletion",
+      "seconds": 1.718,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B05",
+      "category": "browser_test",
+      "title": "Tier 2 labels and all reason-specific notices",
+      "requirements": [
+        "FR04",
+        "FR05",
+        "NFR02"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "PASS",
+      "actual": "B05 \u2014 all six external fallback explanations appear without course citations",
+      "seconds": 2.852,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B06",
+      "category": "browser_test",
+      "title": "Administrator source states, stages and aggregate usage",
+      "requirements": [
+        "FR08",
+        "FR10",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [
+        "F18"
+      ],
+      "status": "PASS",
+      "actual": "B06 \u2014 source lifecycle, ingestion stages and aggregate usage displays",
+      "seconds": 2.528,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B07",
+      "category": "browser_test",
+      "title": "Independent Tier 1 and Tier 2 settings interface",
+      "requirements": [
+        "FR11",
+        "NFR07"
+      ],
+      "checks": [],
+      "legacy": [
+        "F19"
+      ],
+      "status": "PASS",
+      "actual": "B07 \u2014 independent tier model controls, confirmation and saved API contract",
+      "seconds": 3.409,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "B08",
+      "category": "browser_test",
+      "title": "Registration avoids unavailable deferred chat bundle",
+      "requirements": [
+        "FR06",
+        "NFR01"
+      ],
+      "checks": [],
+      "legacy": [
+        "F20"
+      ],
+      "status": "PASS",
+      "actual": "B08 \u2014 registration opens chat without requesting an unavailable old deferred bundle",
+      "seconds": 2.391,
+      "evidence": "test/reports/v39-20261028t191418z-940f4f/results/browser.json",
+      "check_results": []
+    },
+    {
+      "id": "S01",
+      "category": "system_test",
+      "title": "Real student Tier 1 answer, citations and reopened history",
+      "requirements": [
+        "FR01",
+        "FR03",
+        "FR07"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "BLOCKED",
+      "actual": "Live provider approval and an explicitly isolated system runtime are required. No live request made.",
+      "check_results": []
+    },
+    {
+      "id": "S02",
+      "category": "system_test",
+      "title": "Real external Tier 2 fallback and notice",
+      "requirements": [
+        "FR04",
+        "FR05"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "BLOCKED",
+      "actual": "Live provider approval and an explicitly isolated system runtime are required. No live request made.",
+      "check_results": []
+    },
+    {
+      "id": "S03",
+      "category": "system_test",
+      "title": "Real administrator upload, worker indexing and cited retrieval",
+      "requirements": [
+        "FR02",
+        "FR03",
+        "FR08"
+      ],
+      "checks": [],
+      "legacy": [],
+      "status": "BLOCKED",
+      "actual": "Live provider approval and an explicitly isolated system runtime are required. No live request made.",
+      "check_results": []
+    }
+  ],
+  "steps": [
+    {
+      "name": "docker-readiness",
+      "command": [
+        "docker",
+        "info",
+        "--format",
+        "{{.ServerVersion}}"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:22.365971+00:00",
+      "finished_utc": "2026-10-28T19:14:23.168891+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\docker-readiness.log"
+    },
+    {
+      "name": "compose-check",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "config",
+        "--quiet"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:23.717389+00:00",
+      "finished_utc": "2026-10-28T19:14:24.073218+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\compose-check.log"
+    },
+    {
+      "name": "build-isolated-backend",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "build",
+        "tests"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:24.073660+00:00",
+      "finished_utc": "2026-10-28T19:14:32.615142+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\build-isolated-backend.log"
+    },
+    {
+      "name": "start-disposable-db",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "up",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "db"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:32.615487+00:00",
+      "finished_utc": "2026-10-28T19:14:36.159849+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\start-disposable-db.log"
+    },
+    {
+      "name": "database-version",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "exec",
+        "-T",
+        "db",
+        "psql",
+        "-U",
+        "verify39",
+        "-d",
+        "template1",
+        "-Atc",
+        "SELECT version(); SELECT extversion FROM pg_extension WHERE extname='vector';"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:36.160110+00:00",
+      "finished_utc": "2026-10-28T19:14:36.440000+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\database-version.log"
+    },
+    {
+      "name": "python-version",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "run",
+        "--rm",
+        "--no-deps",
+        "tests",
+        "python",
+        "--version"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:36.440388+00:00",
+      "finished_utc": "2026-10-28T19:14:37.654816+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\python-version.log"
+    },
+    {
+      "name": "selected-backend",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "run",
+        "--rm",
+        "--no-deps",
+        "tests",
+        "python",
+        "manage.py",
+        "test",
+        "test.unit_test.test_U_cases.SelectedCases.test_U01",
+        "test.unit_test.test_U_cases.SelectedCases.test_U02",
+        "test.unit_test.test_U_cases.SelectedCases.test_U03",
+        "test.unit_test.test_U_cases.SelectedCases.test_U04",
+        "test.unit_test.test_U_cases.SelectedCases.test_U05",
+        "test.unit_test.test_U_cases.SelectedCases.test_U06",
+        "test.integration_test.test_I_cases.SelectedCases.test_I01",
+        "test.integration_test.test_I_cases.SelectedCases.test_I02",
+        "test.integration_test.test_I_cases.SelectedCases.test_I03",
+        "test.integration_test.test_I_cases.SelectedCases.test_I04",
+        "test.integration_test.test_I_cases.SelectedCases.test_I05",
+        "test.integration_test.test_I_cases.SelectedCases.test_I06",
+        "test.integration_test.test_I_cases.SelectedCases.test_I07",
+        "test.integration_test.test_I_cases.SelectedCases.test_I08",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT01",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT02",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT03",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT04",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT05",
+        "test.functional_test.test_FT_cases.SelectedCases.test_FT06",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E01",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E02",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E03",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E04",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E05",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E06",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E07",
+        "test.edge_case_test.test_E_cases.SelectedCases.test_E08",
+        "--settings=test.helpers.settings",
+        "--noinput",
+        "--verbosity=2"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:14:37.658405+00:00",
+      "finished_utc": "2026-10-28T19:15:32.643587+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\selected-backend.log"
+    },
+    {
+      "name": "selected-browser",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\playwright\\cli.js",
+        "test",
+        "--config",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+        "--grep",
+        "(B01|B02|B03|B04|B05|B06|B07|B08) "
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t191418z-940f4f",
+      "started_utc": "2026-10-28T19:15:32.651110+00:00",
+      "finished_utc": "2026-10-28T19:16:15.961937+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\selected-browser.log"
+    },
+    {
+      "name": "existing-backend-regression",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "run",
+        "--rm",
+        "--no-deps",
+        "tests",
+        "python",
+        "manage.py",
+        "test",
+        "accounts",
+        "chat",
+        "knowledge",
+        "qa",
+        "config",
+        "--settings=test.helpers.settings",
+        "--noinput",
+        "--verbosity=2"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:16:15.979097+00:00",
+      "finished_utc": "2026-10-28T19:19:59.821725+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\existing-backend-regression.log"
+    },
+    {
+      "name": "existing-frontend-unit",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\admin.test.js",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\auth.test.js",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\chat.test.js",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\client.test.js",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\fileHash.test.js",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\tests\\pagination.test.js"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\frontend",
+      "started_utc": "2026-10-28T19:19:59.826578+00:00",
+      "finished_utc": "2026-10-28T19:20:00.549226+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\existing-frontend-unit.log"
+    },
+    {
+      "name": "existing-browser-regression",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\playwright\\cli.js",
+        "test",
+        "--config",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t191418z-940f4f",
+      "started_utc": "2026-10-28T19:20:00.554174+00:00",
+      "finished_utc": "2026-10-28T19:25:30.310450+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\existing-browser-regression.log"
+    },
+    {
+      "name": "node-version",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--version"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:25:30.330588+00:00",
+      "finished_utc": "2026-10-28T19:25:30.366243+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\node-version.log"
+    },
+    {
+      "name": "frontend-eslint",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "node_modules/eslint/bin/eslint.js",
+        "."
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\frontend",
+      "started_utc": "2026-10-28T19:25:30.366579+00:00",
+      "finished_utc": "2026-10-28T19:25:45.787918+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\frontend-eslint.log"
+    },
+    {
+      "name": "frontend-build",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\frontend",
+      "started_utc": "2026-10-28T19:25:45.788293+00:00",
+      "finished_utc": "2026-10-28T19:25:48.496416+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\frontend-build.log"
+    },
+    {
+      "name": "opt-in-system-compose-validation",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.system.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "config",
+        "--quiet"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:25:48.496829+00:00",
+      "finished_utc": "2026-10-28T19:25:48.787667+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\opt-in-system-compose-validation.log"
+    },
+    {
+      "name": "django-check",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "run",
+        "--rm",
+        "--no-deps",
+        "tests",
+        "python",
+        "manage.py",
+        "check",
+        "--settings=test.helpers.settings"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:25:48.787949+00:00",
+      "finished_utc": "2026-10-28T19:25:53.935284+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\django-check.log"
+    },
+    {
+      "name": "migration-drift",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "run",
+        "--rm",
+        "--no-deps",
+        "tests",
+        "python",
+        "manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run",
+        "--settings=test.helpers.settings"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:25:53.936637+00:00",
+      "finished_utc": "2026-10-28T19:25:58.422955+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\migration-drift.log"
+    },
+    {
+      "name": "cleanup-disposable-project",
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "C:\\My_All_Projects\\CurriculumAI\\test",
+        "--env-file",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\fixtures\\empty.env",
+        "-f",
+        "C:\\My_All_Projects\\CurriculumAI\\test\\compose.verify.yaml",
+        "-p",
+        "v39-20261028t191418z-940f4f",
+        "down",
+        "--remove-orphans"
+      ],
+      "cwd": "C:\\My_All_Projects\\CurriculumAI",
+      "started_utc": "2026-10-28T19:25:58.423470+00:00",
+      "finished_utc": "2026-10-28T19:25:59.206895+00:00",
+      "exit_code": 0,
+      "log": "test\\reports\\v39-20261028t191418z-940f4f\\logs\\cleanup-disposable-project.log"
+    }
+  ],
+  "environment": {
+    "database": "disposable PostgreSQL 17 + pgvector, tmpfs",
+    "backend": "Django test database + temporary media; AI mocked; mail locmem",
+    "browser": "real React/Vite + intercepted synthetic API responses",
+    "live_provider_enabled": false,
+    "live_provider_calls": 0
+  }
+}

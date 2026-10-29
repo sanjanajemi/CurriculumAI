@@ -31,7 +31,5 @@ backend/media/
 # The backend build does not need frontend source, dependencies or browser artifacts.
 frontend/
 
-# Private planning and historical development notes, if recreated locally.
-backend/PHASE_*.md
-backend/BACKEND_FIX_PASS_*.md
-backend/docs/DOCUMENTATION_AUDIT.md
+# Image archives/backups are handover artifacts, never backend build inputs.
+handover/

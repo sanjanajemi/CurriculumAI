@@ -1,0 +1,46 @@
+<testsuites id="" name="" tests="3" failures="1" skipped="2" errors="0" time="11.723364000000002">
+<testsuite name="S_workflows.spec.js" timestamp="2026-10-28T07:42:19.053Z" hostname="" tests="3" failures="1" skipped="2" time="10.051" errors="0">
+<testcase name="S03 — live administrator upload, independent worker and newly cited evidence" classname="S_workflows.spec.js" time="10.051">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\attachments\Actual-browser-screenshot-3b217c29027df898b9163645dcee84d51abb603d.png]]
+
+[[ATTACHMENT|browser-artifacts\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  S_workflows.spec.js:60:1 › S03 — live administrator upload, independent worker and newly cited evidence 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 503
+
+      53 |   await page.getByRole('button', { name: 'Send question', exact: true }).click();
+      54 |   const response = await result;
+    > 55 |   expect(response.status()).toBe(200);
+         |                             ^
+      56 |   return { ...await response.json(), conversationId: response.request().postDataJSON().conversation_id };
+      57 | }
+      58 |
+        at ask (C:\My_All_Projects\CurriculumAI\test\system_test\S_workflows.spec.js:55:29)
+        at C:\My_All_Projects\CurriculumAI\test\system_test\S_workflows.spec.js:63:18
+
+    attachment #1: Actual browser screenshot (image/png) ───────────────────────────────────────────
+    ..\reports\v39-20261028t074147z-dbecb7\results\browser-artifacts\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\attachments\Actual-browser-screenshot-3b217c29027df898b9163645dcee84d51abb603d.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\reports\v39-20261028t074147z-dbecb7\results\browser-artifacts\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="S01 — live Tier 1 answer, expanded citations and reopened registered history" classname="S_workflows.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="S02 — live unsupported question routes to labelled external answer" classname="S_workflows.spec.js">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

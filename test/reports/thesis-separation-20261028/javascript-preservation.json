@@ -1,0 +1,21 @@
+{
+  "all_browser_system_and_fixture_bodies_unchanged": true,
+  "moves": [
+    [
+      "test/browser_test/B_cases.spec.js",
+      "test/thesis_verification/browser_test/B_cases.spec.js"
+    ],
+    [
+      "test/system_test/S_workflows.spec.js",
+      "test/thesis_verification/system_test/S_workflows.spec.js"
+    ],
+    [
+      "test/frontend/browser/chat-fixtures.js",
+      "test/thesis_verification/shared/chat-fixtures.js"
+    ],
+    [
+      "test/frontend/browser/admin-fixtures.js",
+      "test/thesis_verification/shared/admin-fixtures.js"
+    ]
+  ]
+}

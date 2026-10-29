@@ -1,7 +1,6 @@
-/** Administrator workspace owns only operational source/account state, never student chat state. */
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LibraryBig, Users, Settings2, LogOut, Menu, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, LibraryBig, Users, Settings2, SlidersHorizontal, LogOut, Menu, ChevronRight } from 'lucide-react';
 import CurriculumAILogo from '../branding/CurriculumAILogo';
 import Dialog from '../common/Dialog';
 import LoadingIndicator from '../common/LoadingIndicator';
@@ -14,6 +13,7 @@ import AdminUsersPage from '../../pages/admin/AdminUsersPage';
 import AdminAccountPage from '../../pages/admin/AdminAccountPage';
 import AdminEmailChangePage from '../../pages/admin/AdminEmailChangePage';
 import AdminPasswordChangePage from '../../pages/admin/AdminPasswordChangePage';
+import AdminModelConfigurationPage from '../../pages/admin/AdminModelConfigurationPage';
 import useAdminPage from '../../hooks/useAdminPage';
 import useUploadQueue from '../../hooks/useUploadQueue';
 import { useAuth } from '../../hooks/useAuth';
@@ -22,12 +22,19 @@ import { listSources, sourceAction } from '../../api/knowledge';
 import { listUsers } from '../../api/admin';
 import { adminError, needsSourceRefresh, sourceName } from '../../utils/admin';
 
-const navigation = [['/admin', 'Overview', LayoutDashboard], ['/admin/sources', 'Knowledge Sources', LibraryBig], ['/admin/users', 'Users', Users], ['/admin/account', 'My Account', Settings2]];
+const navigation = [['/admin', 'Overview', LayoutDashboard], ['/admin/sources', 'Knowledge Sources', LibraryBig], ['/admin/users', 'Users', Users], ['/admin/ai-model', 'AI Model Configuration', SlidersHorizontal], ['/admin/account', 'My Account', Settings2]];
+/** Share the same active-route links between desktop navigation and the dismissible mobile drawer. */
 function AdminNavigation({ onNavigate }) {
   return <nav aria-label="Administrator navigation">{navigation.map(([path, label, Icon]) => <NavLink key={path} to={path} end={path === '/admin'} onClick={onNavigate}><Icon size={19} aria-hidden="true" /><span>{label}</span></NavLink>)}</nav>;
 }
 
-/** Own paginated resources and the upload queue across admin routes for one verified user. */
+/**
+ * Own operational state for one verified administrator: paginated source/user resources,
+ * sequential upload selection, source details/deletion dialogs and mutation feedback.
+ * Route/session flags enable reads; successful submissions invalidate lists/details. The upload
+ * hook stays above the dialog so closing it retains pending files. Session rechecks hide/inert
+ * the shell, while the owner's route key clears state on identity replacement. No chat is loaded.
+ */
 export default function AdminShell({ user, sessionReady }) {
   const { refreshIdentity } = useAuth(); const location = useLocation(); const navigate = useNavigate();
   const overview = location.pathname === '/admin'; const sourceRoute = location.pathname === '/admin/sources';
@@ -42,6 +49,7 @@ export default function AdminShell({ user, sessionReady }) {
   }, [submitted]);
   const queue = useUploadQueue(sessionReady && !signingOut, submitted, uploadsComplete);
   useEffect(() => { if (overview) setSourcePage(1); }, [overview, setSourcePage]);
+  /** Submit retry/delete/undo to Django, serialize UI actions and refresh lists/details even on rejection. */
   const act = async (source, action) => {
     if (busyId || !sessionReady) return;
     setBusyId(source.id); setNotice(''); setError('');
@@ -52,6 +60,7 @@ export default function AdminShell({ user, sessionReady }) {
     } catch (failure) { setError(adminError(failure)); }
     finally { setBusyId(null); sources.refresh(); setRevision((value) => value + 1); }
   };
+  /** Confirm backend logout and identity refresh before navigation; keep a safe error if unconfirmed. */
   const signOut = async () => {
     setSigningOut(true); setError('');
     try { await logout(); await refreshIdentity(); navigate('/login', { replace: true }); }
@@ -65,7 +74,7 @@ export default function AdminShell({ user, sessionReady }) {
     <div className="admin-workspace"><header className="admin-topbar"><button className="icon-button admin-menu" aria-label="Open administrator navigation" onClick={() => setDrawer(true)}><Menu size={23} /></button><span>Workspace<ChevronRight size={14} aria-hidden="true" /><strong>{navigation.find(([path]) => path === location.pathname || (path === '/admin/account' && location.pathname.startsWith(path + '/')))?.[1] ?? 'Administration'}</strong></span><span className="admin-topbar-role">Administrator</span></header>
       <main id="admin-main" tabIndex={-1} className="admin-main">{notice && <div className="admin-feedback" role="status">{notice}<button className="admin-text-button" aria-label="Dismiss notification" onClick={() => setNotice('')}>Dismiss</button></div>}{error && <div className="admin-feedback error" role="alert">{error}<button className="admin-text-button" onClick={() => refreshIdentity().catch(() => {})}>Check session</button></div>}
         {queue.pending > 0 && !upload && <button className="admin-queue-banner" onClick={() => setUpload(true)}>{queue.pending} file{queue.pending === 1 ? '' : 's'} selected, waiting or uploading · View submission queue</button>}
-        <Routes><Route index element={<AdminOverviewPage sources={sources} users={users} actions={actions} onUpload={() => setUpload(true)} />} /><Route path="sources" element={<KnowledgeSourcesPage sources={sources} actions={actions} onUpload={() => setUpload(true)} />} /><Route path="users" element={<AdminUsersPage users={users} />} /><Route path="account" element={<AdminAccountPage />} /><Route path="account/change-email" element={<AdminEmailChangePage onNotice={setNotice} />} /><Route path="account/change-email/*" element={<Navigate to="/admin/account/change-email" replace />} /><Route path="account/change-password" element={<AdminPasswordChangePage onNotice={setNotice} />} /><Route path="*" element={<Navigate to="/admin" replace />} /></Routes>
+        <Routes><Route index element={<AdminOverviewPage sources={sources} users={users} actions={actions} onUpload={() => setUpload(true)} />} /><Route path="sources" element={<KnowledgeSourcesPage sources={sources} actions={actions} onUpload={() => setUpload(true)} />} /><Route path="users" element={<AdminUsersPage users={users} />} /><Route path="ai-model" element={<AdminModelConfigurationPage />} /><Route path="account" element={<AdminAccountPage />} /><Route path="account/change-email" element={<AdminEmailChangePage onNotice={setNotice} />} /><Route path="account/change-email/*" element={<Navigate to="/admin/account/change-email" replace />} /><Route path="account/change-password" element={<AdminPasswordChangePage onNotice={setNotice} />} /><Route path="*" element={<Navigate to="/admin" replace />} /></Routes>
       </main><footer className="admin-footer">CurriculumAI</footer></div>
     {drawer && <Dialog title="Administration" className="admin-navigation-dialog" onClose={() => setDrawer(false)}><AdminNavigation onNavigate={() => setDrawer(false)} /><div className="admin-drawer-account"><p>{user.email}</p><button className="admin-button" onClick={signOut} disabled={signingOut}><LogOut size={17} aria-hidden="true" />Sign out</button></div></Dialog>}
     {detail && <SourceDetails initial={detail} onClose={() => setDetail(null)} revision={revision} {...actions} />}

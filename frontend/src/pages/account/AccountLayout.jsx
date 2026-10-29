@@ -1,6 +1,3 @@
-/** Student account screens inside the shared workspace. Django owns deletion timing.
- * Only pending deletion is polled; no frontend timer issues destructive requests.
- */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Menu } from 'lucide-react';
@@ -11,6 +8,12 @@ import Button from '../../components/common/Button';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import Notice from '../../components/common/Notice';
 
+/**
+ * Load the session owner's account inside StudentWorkspace and share it with nested security pages.
+ * Outlet context supplies account, display-only remaining seconds, receive (apply an API result)
+ * and setNotice. Read only when the session is verified; poll pending deletion until server cleanup
+ * resolves it. Initial-load failures offer retry; cleanup cancels reads/timers. No timer deletes data.
+ */
 export default function AccountLayout() {
   const { sessionReady, openNavigation, accountError: logoutError } = useOutletContext();
   const [account, setAccount] = useState(null);
@@ -19,6 +22,7 @@ export default function AccountLayout() {
   const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
   const remaining = useCountdown(deadline);
+  /** Apply confirmed account state and convert its server deadline once to the browser display clock. */
   const receive = useCallback((result) => {
     setAccount(result);
     setDeadline(result.delete_after ? localDeadline(result.delete_after, result.server_time) : 0);

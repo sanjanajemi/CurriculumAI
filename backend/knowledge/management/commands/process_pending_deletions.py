@@ -14,10 +14,11 @@ from ...deletion import DELETION_POLL_SECONDS, process_due_deletions
 
 
 class Command(BaseCommand):
-    """Django CLI adapter for process pending deletions.
-    
-    Runs outside HTTP requests; service functions own state transitions and safety
-    checks.
+    """Clean expired source and student-account deletions independently of browsers.
+
+    Runs once or watches continuously. Source cleanup and account cleanup retain
+    their own transaction/undo rules; this command reports counts and safe errors
+    without reading conversation content. Production must supervise the process.
     """
     help = 'Delete expired pending sources/accounts once, or poll continuously with --watch.'
 

@@ -50,6 +50,23 @@ def register_file(user, upload, *, title=None):
     Uncommitted reservations are invisible to workers. Database uniqueness closes
     concurrent-upload races before storage begins; failures roll back the source
     and clean only storage owned by this attempt. No provider is called here.
+
+    Args:
+        user: Session administrator, rechecked under an account row lock.
+        upload: Seekable Django upload with a supported filename, size and content.
+        title: Optional display title; defaults to the sanitized filename stem.
+
+    Returns:
+        Saved KnowledgeSource with private storage reference and QUEUED status.
+
+    Raises:
+        InvalidSourceInput: Unsupported/invalid file or title.
+        SourceAccessDenied: Caller is not an enabled staff account.
+        DuplicateSource: Existing file bytes reserve this digest, including a
+            pending deletion or a conflicting concurrent registration.
+
+    Other storage/database errors propagate to the view's safe error boundary.
+    Cleanup is best effort because file storage cannot join the SQL transaction.
     """
     original_name, source_type = validate_upload(upload)
     title = validate_title(title if title is not None else PurePosixPath(original_name).stem)
@@ -109,7 +126,20 @@ def retry_source(user, source_id):
     """Requeue a FAILED source under administrator/source locks and clear attempt state.
 
     The worker restarts the full pipeline using the stored source, not a new upload.
-    Other states raise SourceRetryConflict; existing binary identity remains reserved."""
+    Existing binary identity remains reserved; this function makes no provider call.
+
+    Args:
+        user: Session administrator, rechecked under an account row lock.
+        source_id: Existing source UUID to lock and requeue.
+
+    Returns:
+        KnowledgeSource in QUEUED with stage, error, timing and attempt state reset.
+
+    Raises:
+        SourceAccessDenied: Caller is not an enabled administrator.
+        KnowledgeSource.DoesNotExist: The source no longer exists.
+        SourceRetryConflict: Source is not FAILED.
+    """
     with transaction.atomic():
         _locked_administrator(user)
         source = KnowledgeSource.objects.select_for_update().get(pk=source_id)

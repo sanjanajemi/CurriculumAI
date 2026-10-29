@@ -1,4 +1,3 @@
-/** Read-only student overview; identity mutations live on separate security pages. */
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ChevronRight, KeyRound, Mail, TriangleAlert } from 'lucide-react';
@@ -8,12 +7,19 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import DeleteAccountDialog from '../../components/account/DeleteAccountDialog';
 
+/**
+ * Present AccountLayout's own-account details and links to dedicated credential forms.
+ * Manage the deletion-confirmation dialog and server-confirmed undo result; a pending deletion
+ * replaces security links with the countdown/undo controls. receive updates shared account state,
+ * while local busy/error state keeps rejected actions visible without inventing a new deadline.
+ */
 export default function AccountPage() {
   const { account, remaining, receive, setNotice } = useOutletContext();
   const [dialog, setDialog] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = !!account.deletion_requested_at;
+  /** Request cancellation only while the displayed/server flags permit; Django rechecks the deadline. */
   const undo = async () => {
     if (busy || !account.can_undo || !remaining) return;
     setBusy(true); setError('');

@@ -10,4 +10,5 @@ import './styles/account.css';
 import App from './App';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
 
+// Keep shared styles/font at the entry point and contain render failures outside all providers.
 createRoot(document.getElementById('root')).render(<StrictMode><AppErrorBoundary><App /></AppErrorBoundary></StrictMode>);

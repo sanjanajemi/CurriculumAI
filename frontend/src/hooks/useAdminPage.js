@@ -1,10 +1,15 @@
-/** Paginated reads with cancellation and serial, visibility-aware source polling. */
 import { useCallback, useEffect, useState } from 'react';
 import { SOURCE_POLL_MS, adminError } from '../utils/admin';
 
-/** Read fetchPage(page, signal) only while active; return data and paging actions.
- * shouldPoll examines the loaded page, not other pages. Schedule after each
- * successful read so slow requests never overlap; hidden tabs wait for visibility.
+/**
+ * Load one admin list page and optionally refresh its active lifecycle states.
+ * @param {Function} fetchPage Stable async (page, signal) adapter returning a DRF page.
+ * @param {boolean} active Enables reads for the verified session and visible route.
+ * @param {Function} [shouldPoll] Tests the loaded page only; sources on other pages are unknown.
+ * @returns {object} data/error/loading plus page, setPage and refresh (invalidate current read).
+ * Poll only after successful completion, pause in hidden tabs and cancel stale effects.
+ * Errors stop timed polling; paging, visibility return or refresh can read again. A vanished
+ * page moves back to the preceding page rather than leaving a stale empty view.
  */
 export default function useAdminPage(fetchPage, active, shouldPoll) {
   const [page, setPage] = useState(1);
@@ -30,8 +35,8 @@ export default function useAdminPage(fetchPage, active, shouldPoll) {
         } else if (!disposed) setState((old) => ({ ...old, loading: false, error: adminError(error, 'This list couldn’t be refreshed. Please try again.') }));
       } finally {
         running = false;
-        // Schedule after completion, so slow requests cannot overlap. Errors
-        // require a deliberate refresh instead of an endless retry loop.
+        // Schedule after completion, so slow requests cannot overlap. Errors do not
+        // schedule retries; later navigation, visibility or manual refresh may read again.
         if (!disposed && poll && document.visibilityState !== 'hidden') timer = setTimeout(read, SOURCE_POLL_MS);
       }
     };

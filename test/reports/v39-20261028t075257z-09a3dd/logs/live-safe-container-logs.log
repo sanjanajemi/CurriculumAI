@@ -1,0 +1,69 @@
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING FILE_VALIDATION
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING FILE_STORAGE
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING TEXT_EXTRACTION
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING CLEANING
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING CHUNKING
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING METADATA_ATTACHMENT
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING EMBEDDING_GENERATION
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING VECTOR_INDEXING
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 PROCESSING FINAL_VERIFICATION
+worker-1  | 8de1fc77-cafb-40f2-a84b-9ebff7979625 INDEXED FINAL_VERIFICATION
+api-1     | Performing system checks...
+api-1     | 
+api-1     | System check identified no issues (0 silenced).
+api-1     | October 28, 2026 - 07:53:28
+api-1     | Django version 6.1.1, using settings 'test.helpers.settings'
+api-1     | Starting WSGI development server at http://0.0.0.0:8000/
+api-1     | Quit the server with CONTROL-C.
+api-1     | 
+api-1     | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+api-1     | For more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/
+api-1     | [28/Oct/2026 07:53:28] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:53:31] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:53:32] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:32] "POST /api/auth/login/ HTTP/1.1" 200 145
+api-1     | [28/Oct/2026 07:53:32] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1     | [28/Oct/2026 07:53:33] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1     | [28/Oct/2026 07:53:33] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 52
+api-1     | [28/Oct/2026 07:53:34] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:34] "POST /api/knowledge/sources/upload/ HTTP/1.1" 201 393
+api-1     | [28/Oct/2026 07:53:34] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 492
+api-1     | [28/Oct/2026 07:53:34] "GET /api/knowledge/sources/8de1fc77-cafb-40f2-a84b-9ebff7979625/ HTTP/1.1" 200 440
+api-1     | [28/Oct/2026 07:53:34] "GET /api/knowledge/sources/8de1fc77-cafb-40f2-a84b-9ebff7979625/ HTTP/1.1" 200 488
+api-1     | [28/Oct/2026 07:53:35] "GET /api/knowledge/sources/8de1fc77-cafb-40f2-a84b-9ebff7979625/ HTTP/1.1" 200 489
+api-1     | [28/Oct/2026 07:53:36] "GET /api/knowledge/sources/8de1fc77-cafb-40f2-a84b-9ebff7979625/ HTTP/1.1" 200 509
+api-1     | [28/Oct/2026 07:53:36] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 561
+api-1     | [28/Oct/2026 07:53:36] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:36] "POST /api/auth/logout/ HTTP/1.1" 204 0
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:53:36] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:53:36] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:53:36] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:37] "POST /api/auth/login/ HTTP/1.1" 200 149
+api-1     | [28/Oct/2026 07:53:37] "GET /api/auth/me/ HTTP/1.1" 200 61
+api-1     | [28/Oct/2026 07:53:37] "GET /api/chat/conversations/?page=1 HTTP/1.1" 200 52
+api-1     | [28/Oct/2026 07:53:37] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:37] "POST /api/chat/conversations/ HTTP/1.1" 201 169
+api-1     | [28/Oct/2026 07:53:37] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:42] "POST /api/qa/answer/ HTTP/1.1" 200 732
+api-1     | [28/Oct/2026 07:53:42] "GET /api/chat/conversations/885f9b77-e3c2-4d1c-a2bd-9aa0944fefa5/ HTTP/1.1" 200 227
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:53:42] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:53:42] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:43] "POST /api/auth/login/ HTTP/1.1" 200 149
+api-1     | [28/Oct/2026 07:53:43] "GET /api/auth/me/ HTTP/1.1" 200 61
+api-1     | [28/Oct/2026 07:53:43] "GET /api/chat/conversations/?page=1 HTTP/1.1" 200 279
+api-1     | [28/Oct/2026 07:53:43] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:43] "POST /api/chat/conversations/ HTTP/1.1" 201 169
+api-1     | [28/Oct/2026 07:53:43] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:47] "POST /api/qa/answer/ HTTP/1.1" 200 591
+api-1     | [28/Oct/2026 07:53:47] "GET /api/chat/conversations/4a4950de-1d06-48a4-b158-3c5dbc9949e0/ HTTP/1.1" 200 217
+api-1     | [28/Oct/2026 07:53:48] "GET /api/chat/conversations/4a4950de-1d06-48a4-b158-3c5dbc9949e0/ HTTP/1.1" 200 217
+api-1     | [28/Oct/2026 07:53:48] "GET /api/chat/conversations/4a4950de-1d06-48a4-b158-3c5dbc9949e0/messages/?page=1 HTTP/1.1" 200 874
+api-1     | [28/Oct/2026 07:53:48] "GET /api/chat/conversations/4a4950de-1d06-48a4-b158-3c5dbc9949e0/messages/ HTTP/1.1" 200 874
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:53:48] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:53:48] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:53:57] "POST /api/qa/answer/ HTTP/1.1" 200 1900

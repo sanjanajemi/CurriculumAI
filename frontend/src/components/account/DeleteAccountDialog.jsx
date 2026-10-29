@@ -5,7 +5,12 @@ import FormField from '../common/FormField';
 import { deleteAccount } from '../../api/chat';
 import { chatError } from '../../utils/chat';
 
-/** Django requires current-password proof and explicit confirmation; no password is retained after closing. */
+/**
+ * Require current-password input plus explicit acknowledgement before scheduling account deletion.
+ * Django returns the pending account/deadline to onScheduled; the parent displays the undo window.
+ * Keep rejected submissions in this busy-guarded dialog with safe feedback, clear the password after
+ * each API attempt, and retain no dialog state once the parent unmounts it.
+ */
 export default function DeleteAccountDialog({ onClose, onScheduled }) {
   const [password, setPassword] = useState('');
   const [confirmed, setConfirmed] = useState(false);

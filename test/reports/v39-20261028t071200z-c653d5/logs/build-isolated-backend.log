@@ -1,0 +1,59 @@
+ Image curriculumai-verify39:v39-20261028t071200z-c653d5 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 689B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 693B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim-bookworm
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim-bookworm
+#3 DONE 1.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim-bookworm@sha256:4178fea840d0d85a1f4d4e768b4cc2ad71b5df43954e1836650c6d239039a4a3
+#6 resolve docker.io/library/python:3.13-slim-bookworm@sha256:4178fea840d0d85a1f4d4e768b4cc2ad71b5df43954e1836650c6d239039a4a3 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 65.74kB 0.1s done
+#7 DONE 0.1s
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] COPY backend/requirements.txt /app/requirements.txt
+#9 CACHED
+
+#10 [4/6] RUN python -m pip install --no-cache-dir -r requirements.txt     && groupadd --gid 10001 app     && useradd --uid 10001 --gid app --no-create-home --home-dir /app app     && mkdir /app/media && chown app:app /app/media
+#10 CACHED
+
+#11 [5/6] COPY backend/ /app/
+#11 CACHED
+
+#12 [6/6] COPY test/ /workspace/test/
+#12 DONE 0.1s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:76314ef6c3b71d8a11acaad7eb2f39e048142fb61bc096225534200c0a49d871 0.0s done
+#13 exporting config sha256:0899dda5cd30d482261b5b4e8c660c50370a63105661f68d1e1a37aed7bb4690 0.0s done
+#13 exporting attestation manifest sha256:5be6666be166e93d565cd1565e4b81f66d22c5e5e650ded3f61ef213bba17107 0.0s done
+#13 exporting manifest list sha256:4fa30764d47c9891b5ab3d03ecb790a487b1e45fb55b356265b205703c40579b 0.0s done
+#13 naming to docker.io/library/curriculumai-verify39:v39-20261028t071200z-c653d5
+#13 naming to docker.io/library/curriculumai-verify39:v39-20261028t071200z-c653d5 done
+#13 unpacking to docker.io/library/curriculumai-verify39:v39-20261028t071200z-c653d5 0.0s done
+#13 DONE 0.3s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image curriculumai-verify39:v39-20261028t071200z-c653d5 Built 

@@ -1,5 +1,8 @@
 /** Resolve one File's SHA-256 digest in a worker, terminating it on completion/abort.
  * This prevents duplicate selections; the backend recomputes the authoritative hash.
+ * @param {File} file Binary content to hash; its name does not influence identity.
+ * @param {AbortSignal} [signal] Cancels hashing and releases the worker's File/buffer references.
+ * @returns {Promise<string>} Lowercase digest; rejects with AbortError or safe worker/output failure.
  */
 export function hashSourceFile(file, signal) {
   return new Promise((resolve, reject) => {

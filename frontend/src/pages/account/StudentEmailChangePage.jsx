@@ -1,6 +1,3 @@
-/** Student three-stage email UI. Django owns password proof, recipient validation and code consumption.
- * Passwords and codes stay in component memory, never URLs, logs or browser storage.
- */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -14,6 +11,13 @@ import Button from '../../components/common/Button';
 import FormField from '../../components/common/FormField';
 import Notice from '../../components/common/Notice';
 
+/**
+ * Guide the account owner's password proof, new mailbox request and six-digit verification.
+ * AccountLayout provides profile/receive/notice actions; useForm locks submissions and useCountdown
+ * displays server-derived resend timing. Pending deletion hides the form; a 409 restarts proof.
+ * On success apply the updated account, refresh identity and return to the overview. Password/code
+ * inputs stay in component memory; Django, not the UI step, authorizes the email change.
+ */
 export default function StudentEmailChangePage() {
   const { account: profile, receive, setNotice: onNotice } = useOutletContext();
   const { refreshIdentity } = useAuth();
@@ -31,6 +35,7 @@ export default function StudentEmailChangePage() {
     if (profile) document.getElementById(`student-email-${step}`)?.focus();
   }, [step, profile]);
 
+  /** Request/resend proof, update the translated cooldown and advance only after server acceptance. */
   const sendCode = async () => {
     try {
       const receipt = await accountApi.requestEmailCode(email.trim());
@@ -44,6 +49,7 @@ export default function StudentEmailChangePage() {
       throw failure;
     }
   };
+  /** Convert an expired/conflicting password grant into a restart of the first step and safe form error. */
   const guarded = async (operation) => {
     try { await operation(); }
     catch (failure) {
@@ -54,6 +60,7 @@ export default function StudentEmailChangePage() {
       throw failure;
     }
   };
+  /** Validate the active step and publish its accepted result; never retry a committed identity change. */
   const submit = (event) => {
     event.preventDefault();
     const validation = step === 'password' ? (!password ? { current_password: 'Enter your current password.' } : {})

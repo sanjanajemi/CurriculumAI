@@ -1,6 +1,10 @@
-/** Show the real pipeline stage, without invented percentages or completion times. */
 import { Check, Circle, LoaderCircle } from 'lucide-react';
 import { PROCESSING_STAGES } from '../../utils/admin';
+/**
+ * Map the server's current stage onto the shared ordered pipeline labels.
+ * Earlier steps appear complete, the current step is announced, and later/unknown steps wait;
+ * this display does not estimate percentages/time or advance source status itself.
+ */
 export default function ProcessingProgress({ stage }) {
   const current = PROCESSING_STAGES.findIndex(([key]) => key === stage);
   return <ol className="admin-stages" aria-label="Processing stages">{PROCESSING_STAGES.map(([key, label], index) => {

@@ -27,7 +27,7 @@ from .encryption import ChatEncryptionError
 from .permissions import IsConversationOwner
 from .selectors import conversations_for_user
 from .serializers import (
-    ConversationSerializer, CreateConversationSerializer, DeleteConversationSerializer,
+    ConversationSerializer, ConversationListQuerySerializer, CreateConversationSerializer, DeleteConversationSerializer,
     MessageSerializer, RenameConversationSerializer, StudentMessageSerializer,
 )
 
@@ -82,13 +82,16 @@ class ConversationView(APIView):
 
 @extend_schema_view(**CHAT_SCHEMAS['ConversationListView'])
 class ConversationListView(ConversationView):
-    """List owned conversations or create an encrypted empty conversation."""
+    """List active chats (or explicitly archived chats) owned by the student; create empty chats."""
     def get(self, request):
         """Paginate only this student's conversations and decrypt authorized titles for the
         response.
         """
         paginator = ChatPagination()
-        page = paginator.paginate_queryset(conversations_for_user(request.user), request)
+        query = ConversationListQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        conversations = conversations_for_user(request.user).filter(archived_at__isnull=not query.validated_data['archived'])
+        page = paginator.paginate_queryset(conversations, request)
         return paginator.get_paginated_response(ConversationSerializer(page, many=True).data)
 
     def post(self, request):
@@ -99,6 +102,26 @@ class ConversationListView(ConversationView):
         serializer.is_valid(raise_exception=True)
         conversation = services.create_conversation(request.user)
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema_view(**CHAT_SCHEMAS['ConversationArchiveView'])
+class ConversationArchiveView(ConversationView):
+    """Non-destructive, owner-only archival; require an empty write payload and CSRF."""
+    archived = True
+
+    def post(self, request, conversation_id):
+        """Move one owned conversation between lists without touching its history."""
+        self.owned_conversation(request, conversation_id)
+        serializer = CreateConversationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        conversation = services.set_conversation_archived(request.user, conversation_id, archived=self.archived)
+        return Response(ConversationSerializer(conversation).data)
+
+
+@extend_schema_view(**CHAT_SCHEMAS['ConversationRestoreView'])
+class ConversationRestoreView(ConversationArchiveView):
+    """Return archived history to the active list, retaining its original content."""
+    archived = False
 
 
 @extend_schema_view(**CHAT_SCHEMAS['ConversationDetailView'])

@@ -1,0 +1,465 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\playwright\\cli.js",
+      "test",
+      "--config",
+      "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+      "--grep",
+      "(B01|B02|B03|B04|B05|B06|B07|B08) "
+    ],
+    "configFile": "C:\\My_All_Projects\\CurriculumAI\\test\\playwright.config.mjs",
+    "rootDir": "C:/My_All_Projects/CurriculumAI/test/browser_test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/My_All_Projects/CurriculumAI/test/reports/v39-20261028t193358z-458621/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/My_All_Projects/CurriculumAI/test/browser_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\My_All_Projects\\CurriculumAI\\test\\browser_test",
+        "snapshotDir": "C:\\My_All_Projects\\CurriculumAI\\test\\browser_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:65112",
+          "channel": "msedge",
+          "serviceWorkers": "block",
+          "trace": "off",
+          "launchOptions": {
+            "args": [
+              "--proxy-server=http://127.0.0.1:9",
+              "--proxy-bypass-list=127.0.0.1"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results/browser.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results/browser.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results/browser-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"C:\\My_All_Projects\\CurriculumAI\\frontend\\node_modules\\vite\\bin\\vite.js\" --config \"C:\\My_All_Projects\\CurriculumAI\\test\\helpers\\vite.config.mjs\" --configLoader runner",
+      "cwd": "C:\\My_All_Projects\\CurriculumAI\\/frontend",
+      "url": "http://127.0.0.1:65112",
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "B_cases.spec.js",
+      "file": "B_cases.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "B01 — student registration, verification, logout and login interface",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3934,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:04.169Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B01-—-student-regi-5fe74--logout-and-login-interface\\attachments\\Actual-browser-screenshot-d5b545029ccab82e4435b933b79f5f8aa8c5aef1.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-60f204e715be48d8086e",
+          "file": "B_cases.spec.js",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "B02 — guest submission, pending state, answer and tier identification",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1411,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:08.828Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B02-—-guest-submis-7906e-wer-and-tier-identification\\attachments\\Actual-browser-screenshot-99b2cd52ccff12c59bbbc2e60290ed0d847c33ed.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-ea8899fd14ea38715d1b",
+          "file": "B_cases.spec.js",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "B03 — conversation navigation, reopen, rename and confirmed deletion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1715,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:10.259Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B03-—-conversation-6cda4-name-and-confirmed-deletion\\attachments\\Actual-browser-screenshot-9b135b5181432c84e51137aeaf9316374e18fd84.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-df022065799b18371f0b",
+          "file": "B_cases.spec.js",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "B04 — expanded citations retain historical metadata after source deletion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1585,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:11.988Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B04-—-expanded-cit-c7330-adata-after-source-deletion\\attachments\\Actual-browser-screenshot-81aad11a8cab713b87f435b2b15177b9377232b8.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-7d0db029bb56e517ad7a",
+          "file": "B_cases.spec.js",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "B05 — all six external fallback explanations appear without course citations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2218,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:13.589Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B05-—-all-six-exte-4bdfb-ar-without-course-citations\\attachments\\Actual-browser-screenshot-bd2cb9c8d1b3f48a1ff9e278b8db415b259024d9.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-a928e73f2af57e60873d",
+          "file": "B_cases.spec.js",
+          "line": 116,
+          "column": 1
+        },
+        {
+          "title": "B06 — source lifecycle, ingestion stages and aggregate usage displays",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1932,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:15.824Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B06-—-source-lifec-139ea-nd-aggregate-usage-displays\\attachments\\Actual-browser-screenshot-a1b90f01c32087d168cdb64d480a1f71c18addb3.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-2c80fe24203749394125",
+          "file": "B_cases.spec.js",
+          "line": 131,
+          "column": 1
+        },
+        {
+          "title": "B07 — independent tier model controls, confirmation and saved API contract",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2785,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:17.772Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B07-—-independent--d7745-tion-and-saved-API-contract\\attachments\\Actual-browser-screenshot-455d3f77a7deece613fdcb1c9b99330ace1f0b96.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-427b6ef7b05c2635de73",
+          "file": "B_cases.spec.js",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "B08 — registration opens chat without requesting an unavailable old deferred bundle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1990,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T19:35:20.574Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\My_All_Projects\\CurriculumAI\\test\\reports\\v39-20261028t193358z-458621\\results\\browser-artifacts\\B_cases-B08-—-registration-1e6a9-ailable-old-deferred-bundle\\attachments\\Actual-browser-screenshot-cbe2108a1a32227de789d2ec59bfae758785be50.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-dfb99bfd754ae2569e0f",
+          "file": "B_cases.spec.js",
+          "line": 168,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T19:35:01.584Z",
+    "duration": 24299.037,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

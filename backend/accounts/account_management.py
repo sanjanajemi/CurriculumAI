@@ -36,6 +36,10 @@ class AccountDeletionPending(Exception):
 def _locked_account(user_id, *, admin):
     """Lock the caller's enabled account and enforce the requested student/admin role
     before a mutation.
+
+    The caller must already be inside transaction.atomic and derive user_id from
+    the authenticated session. The admin flag is an internal role choice, not a
+    request field. Returns User or raises AccountAccessDenied.
     """
     user = get_user_model().objects.select_for_update().filter(pk=user_id, is_active=True).first()
     if user is None or (admin and not user.is_staff) or (

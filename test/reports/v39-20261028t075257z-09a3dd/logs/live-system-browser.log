@@ -1,0 +1,12 @@
+
+Running 3 tests using 1 worker
+
+(node:40524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+(node:40524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 1 test\system_test\S_workflows.spec.js:60:1 › S03 — live administrator upload, independent worker and newly cited evidence (11.6s)
+  ok 2 test\system_test\S_workflows.spec.js:71:1 › S01 — live Tier 1 answer, expanded citations and reopened registered history (6.0s)
+  ok 3 test\system_test\S_workflows.spec.js:92:1 › S02 — live unsupported question routes to labelled external answer (9.1s)
+
+  3 passed (28.4s)

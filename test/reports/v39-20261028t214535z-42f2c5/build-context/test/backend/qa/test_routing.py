@@ -1,0 +1,352 @@
+"""Candidate dispatch and distinct fallback reasons; no live model judgement is tested."""
+from dataclasses import asdict, replace
+import json
+import math
+from unittest.mock import patch
+import uuid
+
+from django.db import DatabaseError, connection
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
+
+from chat.models import Citation, Conversation, Message
+from knowledge.embedding_config import EMBEDDING_MODEL_ID
+from knowledge.models import DocumentChunk, KnowledgeSource
+from qa.retrieval import RetrievedChunk, RetrievalOutcome, RetrievalStatus
+from qa.retrieval_config import RetrievalConfig
+from qa.routing import (FallbackReason, InvalidEvidence, RoutingOutcome, evaluate_evidence,
+                      route_question, route_retrieval)
+from qa.routing_config import DEFAULT_MIN_SIMILARITY, ROUTING_RULE_ID, RoutingConfig
+from .test_retrieval import chunk, provider, source, vector
+
+
+def candidate(similarity=0.9, *, chunk_id=1):
+    """Construct a retrieval candidate with controlled scores and source metadata."""
+    return RetrievedChunk(
+        chunk_id=chunk_id, chunk_index=chunk_id - 1, text='Scala uses match and case for pattern matching.',
+        source_id=uuid.UUID(int=1), source_title='Week 6', source_type='PDF',
+        page_number=3, slide_number=None, locator='Page 3',
+        distance=1 - similarity, similarity=similarity,
+        metadata={'source': {'title': 'Week 6'}, 'locations': [{'locator': 'Page 3'}]},
+    )
+
+
+def result(*scores, status=RetrievalStatus.SUCCESS):
+    """Construct a retrieval outcome fixture for pure evidence-routing tests."""
+    return RetrievalOutcome(status=status, results=tuple(candidate(score, chunk_id=index + 1)
+                                                        for index, score in enumerate(scores)),
+                            message='untrusted private provider message')
+
+
+class RoutingConfigurationTests(SimpleTestCase):
+    @override_settings(ROUTING_MIN_SIMILARITY=None)
+    def test_legacy_diagnostic_default_is_centrally_defined(self):
+        """Preserve the old setting without treating it as a support decision."""
+        self.assertEqual(RoutingConfig.from_settings().min_similarity, DEFAULT_MIN_SIMILARITY)
+        self.assertEqual(DEFAULT_MIN_SIMILARITY, 0.70)
+
+    @override_settings(ROUTING_MIN_SIMILARITY='0.85')
+    def test_environment_string_threshold_is_parsed(self):
+        self.assertEqual(RoutingConfig.from_settings(), RoutingConfig(min_similarity=0.85))
+
+    def test_threshold_rejects_nonfinite_out_of_range_and_wrong_types(self):
+        for value in (-0.01, 1.01, float('inf'), float('nan'), True, '0.7', None, 10 ** 1000):
+            with self.subTest(value_type=type(value).__name__), self.assertRaises(ValueError):
+                RoutingConfig(min_similarity=value)
+
+    def test_experimental_boundary_thresholds_are_allowed(self):
+        self.assertEqual(RoutingConfig(min_similarity=0).min_similarity, 0)
+        self.assertEqual(RoutingConfig(min_similarity=1).min_similarity, 1)
+
+    def test_invalid_environment_setting_has_safe_fixed_error(self):
+        for value in ('', 'private-secret', 'nan', 'inf', '-1', '2', True):
+            with self.subTest(value=value), override_settings(ROUTING_MIN_SIMILARITY=value):
+                with self.assertRaises(ValueError) as caught:
+                    RoutingConfig.from_settings()
+                self.assertEqual(str(caught.exception), 'Invalid routing configuration.')
+
+
+@override_settings(ROUTING_MIN_SIMILARITY=None)
+class EvidenceRoutingTests(SimpleTestCase):
+    def test_success_dispatches_all_candidates_to_semantic_assessment(self):
+        """Availability permits assessment; every candidate survives regardless of score."""
+        decision = route_retrieval(result(0.9, 0.6, 0.8))
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+        self.assertEqual(decision.tier, 1)
+        self.assertIsNone(decision.fallback_reason)
+        self.assertIsNone(decision.failure_code)
+        self.assertEqual(decision.best_similarity, 0.9)
+        self.assertEqual(decision.candidate_count, 3)
+        self.assertEqual([row.chunk_id for row in decision.evidence], [1, 2, 3])
+
+    def test_legacy_threshold_boundary_does_not_decide_answerability(self):
+        """Scores on either side of the old boundary reach the same assessment path."""
+        threshold = DEFAULT_MIN_SIMILARITY
+        self.assertEqual(route_retrieval(result(threshold)).outcome, RoutingOutcome.TIER_1)
+        self.assertEqual(route_retrieval(result(math.nextafter(threshold, 0))).outcome,
+                         RoutingOutcome.TIER_1)
+
+    def test_low_scores_do_not_prejudge_partial_support(self):
+        """The model, rather than a sum or score threshold, evaluates complete support."""
+        decision = route_retrieval(result(0.69, 0.65))
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+        self.assertIsNone(decision.fallback_reason)
+        self.assertEqual([row.similarity for row in decision.evidence], [0.69, 0.65])
+        self.assertEqual(decision.candidate_count, 2)
+
+    def test_no_unvalidated_similarity_floor_strips_usable_candidates(self):
+        """Even negative scores are ranking data, not a semantic refusal."""
+        self.assertEqual(route_retrieval(result(-0.5, -1)).outcome,
+                         RoutingOutcome.TIER_1)
+
+    def test_success_without_candidates_is_insufficient(self):
+        decision = route_retrieval(result())
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+        self.assertIsNone(decision.best_similarity)
+
+    def test_no_results_is_insufficient_and_never_uses_attached_candidates(self):
+        with patch('qa.routing.evaluate_evidence') as evaluate:
+            decision = route_retrieval(result(1, status=RetrievalStatus.NO_RESULTS))
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+        self.assertEqual(decision.evidence, ())
+        evaluate.assert_not_called()
+
+    def test_each_empty_material_status_retains_its_original_status(self):
+        for status in (RetrievalStatus.EMPTY_CORPUS, RetrievalStatus.NO_INDEXED_SOURCES,
+                       RetrievalStatus.NO_SEARCHABLE_CHUNKS):
+            with self.subTest(status=status):
+                decision = route_retrieval(result(1, status=status))
+                self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_EMPTY_CORPUS)
+                self.assertEqual(decision.fallback_reason, FallbackReason.EMPTY_CORPUS)
+                self.assertEqual(decision.retrieval_status, status)
+                self.assertEqual(decision.evidence, ())
+
+    def test_all_technical_and_input_failures_are_distinct_from_insufficiency(self):
+        failures = set(RetrievalStatus) - {RetrievalStatus.SUCCESS, RetrievalStatus.NO_RESULTS,
+                    RetrievalStatus.EMPTY_CORPUS, RetrievalStatus.NO_INDEXED_SOURCES,
+                    RetrievalStatus.NO_SEARCHABLE_CHUNKS}
+        for status in failures:
+            with self.subTest(status=status), patch('qa.routing.evaluate_evidence') as evaluate:
+                decision = route_retrieval(result(1, status=status))
+                self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+                self.assertEqual(decision.fallback_reason, FallbackReason.RETRIEVAL_FAILURE)
+                self.assertEqual(decision.failure_code, status.value)
+                self.assertEqual(decision.retrieval_status, status)
+                self.assertEqual(decision.evidence, ())
+                self.assertNotIn('private', decision.message)
+                evaluate.assert_not_called()
+
+    def test_unknown_or_malformed_retrieval_outcome_is_safe_failure(self):
+        for value in (None, {}, 'private-secret', replace(result(), status='private-secret')):
+            decision = route_retrieval(value)
+            self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+            self.assertEqual(decision.failure_code, 'INVALID_RETRIEVAL_RESULT')
+            self.assertNotIn('private', decision.message)
+            self.assertIsNone(decision.retrieval_status)
+
+    def test_unsorted_candidates_use_the_best_score_preserving_evidence_order(self):
+        assessment = evaluate_evidence(result(0.5, 0.95, 0.8).results)
+        self.assertTrue(assessment.sufficient)
+        self.assertEqual(assessment.best_similarity, 0.95)
+        self.assertEqual([row.chunk_id for row in assessment.qualifying_chunks], [1, 2, 3])
+
+    @override_settings(ROUTING_MIN_SIMILARITY='0.85')
+    def test_legacy_setting_and_override_only_change_diagnostic_metadata(self):
+        """Neither a setting nor explicit threshold may silently filter candidates."""
+        evidence = result(0.8)
+        self.assertEqual(route_retrieval(evidence).outcome, RoutingOutcome.TIER_1)
+        decision = route_retrieval(evidence, config=RoutingConfig(min_similarity=0.75))
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+        self.assertEqual(decision.threshold, 0.75)
+        self.assertEqual(decision.rule_id, ROUTING_RULE_ID)
+
+    def test_invalid_scores_do_not_promote_even_alongside_a_strong_chunk(self):
+        original = candidate()
+        bad = [replace(original, similarity=value) for value in
+               (float('nan'), float('inf'), 1.1, -1.1, True, '0.9', None)]
+        bad.extend(replace(original, distance=value) for value in
+                   (float('nan'), float('inf'), -1, 3, True, '0.1', None))
+        bad.append(replace(original, similarity=0.95, distance=1))
+        for row in bad:
+            decision = route_retrieval(replace(result(), results=(candidate(), row)))
+            self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+            self.assertEqual(decision.failure_code, 'INVALID_EVIDENCE')
+            self.assertEqual(decision.evidence, ())
+
+    def test_invalid_evidence_container_text_or_metadata_is_failure(self):
+        for rows in (None, {}, ('private-secret',), (replace(candidate(), text=' \n'),),
+                     (replace(candidate(), metadata=None),)):
+            decision = route_retrieval(replace(result(), results=rows))
+            self.assertEqual(decision.failure_code, 'INVALID_EVIDENCE')
+        with self.assertRaises(InvalidEvidence):
+            evaluate_evidence(None)
+
+    def test_unexpected_assessment_error_is_safe_routing_failure(self):
+        with patch('qa.routing.evaluate_evidence', side_effect=RuntimeError('private-secret')):
+            decision = route_retrieval(result(0.9))
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'ROUTING_FAILURE')
+        self.assertNotIn('private', decision.message)
+
+    def test_evidence_metadata_is_an_independent_traceable_snapshot(self):
+        retrieved = result(0.9)
+        decision = route_retrieval(retrieved)
+        self.assertEqual(decision.evidence[0], retrieved.results[0])
+        decision.evidence[0].metadata['locations'][0]['locator'] = 'Modified'
+        self.assertEqual(retrieved.results[0].metadata['locations'][0]['locator'], 'Page 3')
+        self.assertEqual(decision.evidence[0].source_id, uuid.UUID(int=1))
+        self.assertEqual(decision.evidence[0].page_number, 3)
+
+    def test_serialized_decisions_include_distinct_fallback_reason_and_no_answer(self):
+        outcomes = [route_retrieval(result(0.9)), route_retrieval(result()),
+                    route_retrieval(result(status=RetrievalStatus.DATABASE_FAILURE)),
+                    route_retrieval(result(status=RetrievalStatus.EMPTY_CORPUS))]
+        self.assertEqual(len({decision.outcome for decision in outcomes}), 4)
+        for decision in outcomes:
+            fields = asdict(decision)
+            self.assertIn('fallback_reason', fields)
+            self.assertIn('tier', fields)
+            self.assertNotIn('answer', fields)
+            self.assertNotIn('citations', fields)
+            self.assertNotIn('private', json.dumps(fields, default=str))
+
+
+@override_settings(ROUTING_MIN_SIMILARITY=None)
+class QuestionRoutingTests(SimpleTestCase):
+    def test_wrapper_retrieves_once_and_passes_question_and_configuration_unchanged(self):
+        question = '  Explain Scala match { case x => x }.\n'
+        fake = provider()
+        retrieval_config = RetrievalConfig(top_k=3)
+        with patch('qa.routing.retrieve', return_value=result(0.9)) as retrieve:
+            decision = route_question(question, provider=fake, retrieval_config=retrieval_config)
+        retrieve.assert_called_once_with(question, provider=fake, config=retrieval_config)
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+
+    def test_invalid_routing_configuration_is_rejected_before_retrieval(self):
+        with override_settings(ROUTING_MIN_SIMILARITY='private-secret'), patch('qa.routing.retrieve') as retrieve:
+            decision = route_question('Explain pattern matching.')
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'ROUTING_CONFIGURATION')
+        self.assertIsNone(decision.threshold)
+        retrieve.assert_not_called()
+        self.assertEqual(route_retrieval(result(1), config=object()).failure_code, 'ROUTING_CONFIGURATION')
+
+    def test_unexpected_retrieval_exception_is_safe_failure(self):
+        with patch('qa.routing.retrieve', side_effect=RuntimeError('private SQL key and question')):
+            decision = route_question('Explain Scala.')
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'UNEXPECTED_RETRIEVAL_FAILURE')
+        self.assertNotIn('private', decision.message)
+
+    def test_process_interruption_is_not_swallowed_as_a_decision(self):
+        with patch('qa.routing.retrieve', side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            route_question('Explain Scala.')
+
+
+@override_settings(ROUTING_MIN_SIMILARITY=None, RETRIEVAL_TOP_K=None, RETRIEVAL_MAX_DISTANCE='')
+class RoutingIntegrationTests(TestCase):
+    def setUp(self):
+        self.sdk_patch = patch('knowledge.embeddings.openai_provider.OpenAI',
+                               side_effect=AssertionError('Real OpenAI is forbidden in routing tests.'))
+        self.sdk = self.sdk_patch.start()
+        self.addCleanup(self.sdk_patch.stop)
+        self.fake = provider()
+
+    def route(self, question='What is pattern matching in Scala?', **kwargs):
+        """Obtain a routing decision using controlled fixtures and a mocked embedding
+        provider.
+        """
+        return route_question(question, provider=self.fake, **kwargs)
+
+    def test_supported_question_through_pgvector_routes_tier1_with_location(self):
+        expected = chunk(source(source_type='PPTX'), slide_number=4, locator='Slide 4')
+        decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_1)
+        self.assertEqual(decision.evidence[0].chunk_id, expected.pk)
+        self.assertEqual(decision.evidence[0].slide_number, 4)
+        self.fake.embed_batch.assert_called_once()
+
+    def test_low_similarity_through_pgvector_still_reaches_assessment(self):
+        """Low-scoring evidence reaches generation without a similarity support verdict."""
+        chunk(source(), values=vector(0.5, math.sqrt(0.75)))
+        self.assertEqual(self.route('Compare pattern matching and macros.').outcome,
+                         RoutingOutcome.TIER_1)
+
+    def test_negative_similarity_through_pgvector_is_left_to_semantic_assessment(self):
+        """The ranking layer does not claim to understand a question's meaning."""
+        chunk(source(), values=vector(-1, 0))
+        self.assertEqual(self.route('Explain bread fermentation.').outcome,
+                         RoutingOutcome.TIER_1)
+
+    def test_empty_corpus_routes_empty_without_provider_calls(self):
+        decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_EMPTY_CORPUS)
+        self.assertEqual(decision.retrieval_status, RetrievalStatus.EMPTY_CORPUS)
+        self.fake.embed_batch.assert_not_called()
+        self.sdk.assert_not_called()
+
+    def test_non_indexed_sources_route_empty_even_with_matching_vectors(self):
+        for status in KnowledgeSource.Status.values:
+            if status != 'INDEXED':
+                chunk(source(status=status))
+        decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_EMPTY_CORPUS)
+        self.assertEqual(decision.retrieval_status, RetrievalStatus.NO_INDEXED_SOURCES)
+        self.fake.embed_batch.assert_not_called()
+
+    def test_indexed_but_unembedded_material_routes_empty(self):
+        DocumentChunk.objects.create(source=source(), chunk_index=0, text='Scala material')
+        decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_EMPTY_CORPUS)
+        self.assertEqual(decision.retrieval_status, RetrievalStatus.NO_SEARCHABLE_CHUNKS)
+        self.fake.embed_batch.assert_not_called()
+
+    def test_provider_failure_routes_failure_not_insufficient(self):
+        chunk(source())
+        self.fake.embed_batch.side_effect = TimeoutError('private-secret')
+        decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'EMBEDDING_FAILURE')
+
+    def test_database_retrieval_failure_routes_failure_not_insufficient(self):
+        chunk(source())
+        with patch('qa.retrieval._search', side_effect=DatabaseError('private SQL credentials')):
+            decision = self.route()
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'DATABASE_FAILURE')
+
+    @override_settings(OPENAI_API_KEY='', EMBEDDING_MODEL=EMBEDDING_MODEL_ID)
+    def test_missing_embedding_configuration_routes_failure(self):
+        chunk(source())
+        decision = route_question('Explain Scala pattern matching.')
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'CONFIGURATION_ERROR')
+        self.sdk.assert_not_called()
+
+    def test_legacy_threshold_override_does_not_change_retrieval_candidates(self):
+        """An explicit retrieval cutoff still works; the legacy routing value is inert."""
+        chunk(source(), values=vector(0.75, math.sqrt(1 - 0.75 ** 2)))
+        self.assertEqual(self.route().outcome, RoutingOutcome.TIER_1)
+        with override_settings(ROUTING_MIN_SIMILARITY='0.8'):
+            self.assertEqual(self.route().outcome, RoutingOutcome.TIER_1)
+        decision = self.route(retrieval_config=RetrievalConfig(max_distance=0.1))
+        self.assertEqual(decision.retrieval_status, RetrievalStatus.NO_RESULTS)
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_INSUFFICIENT_EVIDENCE)
+
+    def test_routing_never_writes_chunks_chats_citations_or_decisions(self):
+        chunk(source())
+        before = list(DocumentChunk.objects.values())
+        with CaptureQueriesContext(connection) as captured:
+            self.assertEqual(self.route().outcome, RoutingOutcome.TIER_1)
+        self.assertEqual(list(DocumentChunk.objects.values()), before)
+        self.assertEqual(KnowledgeSource.objects.count(), 1)
+        self.assertEqual((Conversation.objects.count(), Message.objects.count(), Citation.objects.count()), (0, 0, 0))
+        self.assertFalse(any(query['sql'].lstrip().upper().startswith(('INSERT ', 'UPDATE ', 'DELETE '))
+                             for query in captured.captured_queries))
+        self.sdk.assert_not_called()
+
+    def test_invalid_question_retains_input_failure_for_future_api_validation(self):
+        decision = self.route(' \n\t')
+        self.assertEqual(decision.outcome, RoutingOutcome.TIER_2_RETRIEVAL_FAILURE)
+        self.assertEqual(decision.failure_code, 'INVALID_QUERY')
+        self.fake.embed_batch.assert_not_called()

@@ -139,9 +139,21 @@ def _search(query_vector, config):
 def retrieve(question: str, *, provider=None, config=None) -> RetrievalOutcome:
     """Embed a transient query and return exact cosine-ranked candidates or a safe status.
 
-    An optional provider/config supports tests and experiments. Empty-corpus checks
-    avoid a paid call; eligibility is checked again after it. No query is persisted,
-    and similarity ranks candidates rather than proving whole-question support."""
+    Args:
+        question: Nonblank query within the embedding UTF-8 byte budget; may include
+            bounded follow-up context supplied by the orchestration layer.
+        provider: Optional ordered batch-embedding adapter; defaults to OpenAI.
+        config: Optional RetrievalConfig with top_k and candidate distance limit.
+
+    Returns:
+        RetrievalOutcome with citation-ready candidates in ascending cosine
+        distance, or a distinct empty, invalid-input, configuration or failure
+        status. Provider/database exceptions become safe outcomes.
+
+    Corpus checks avoid an embedding call when nothing is searchable. Eligibility
+    is checked again after the network wait. No query/vector is persisted, and
+    similarity ranks candidates rather than proving whole-question support.
+    """
     try:
         validate_text(question)
     except EmbeddingError:

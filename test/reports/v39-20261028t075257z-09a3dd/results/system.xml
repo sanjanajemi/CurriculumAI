@@ -1,0 +1,25 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="28.414415">
+<testsuite name="S_workflows.spec.js" timestamp="2026-10-28T07:53:29.365Z" hostname="" tests="3" failures="0" skipped="0" time="26.704" errors="0">
+<testcase name="S03 — live administrator upload, independent worker and newly cited evidence" classname="S_workflows.spec.js" time="11.631">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence\attachments\Actual-browser-screenshot-cbaf4cb2b3226637d09bea60f81d3d5555e63727.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="S01 — live Tier 1 answer, expanded citations and reopened registered history" classname="S_workflows.spec.js" time="5.98">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\S_workflows-S01-—-live-Tie-bd57a-reopened-registered-history\attachments\Actual-browser-screenshot-fdc769cde88a288a4c3bc51da267f0d38811c3ed.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="S02 — live unsupported question routes to labelled external answer" classname="S_workflows.spec.js" time="9.093">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-artifacts\S_workflows-S02-—-live-uns-9e4ec-to-labelled-external-answer\attachments\Actual-browser-screenshot-e334d7e99454709d993a862e9e5e38851dfb5338.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

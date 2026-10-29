@@ -11,7 +11,13 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 
-/** Reset credentials live in this page's memory only and are removed from the address bar immediately. */
+/**
+ * Read emailed reset proof into component memory, scrub the URL and validate it via a POST body.
+ * Distinguish checking/valid/invalid/unavailable/complete states; abort stale validation when the
+ * proof or retry attempt changes. Reopened links are checked again rather than trusting prior UI state.
+ * useForm submits matching passwords; success clears them and refreshes identity without replaying
+ * the reset if that refresh fails. A reload of the scrubbed URL cannot recover the in-memory proof.
+ */
 export default function ResetPasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -59,6 +65,7 @@ export default function ResetPasswordPage() {
     return () => { active = false; controller.abort(); };
   }, [credentials, attempt]);
 
+  /** Consume valid reset proof once; separate policy field errors from an expired/consumed link. */
   const submit = (event) => {
     event.preventDefault();
     form.run(async () => {

@@ -1,0 +1,1326 @@
+ Container v39-20261028t214535z-42f2c5-tests-run-48fecf0bd595 Creating 
+ Container v39-20261028t214535z-42f2c5-tests-run-48fecf0bd595 Created 
+Found 780 test(s).
+Creating test database for alias 'default' ('test_verify39_seed')...
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, drf_spectacular, drf_spectacular_sidecar, messages, rest_framework, staticfiles
+  Apply all migrations: accounts, admin, auth, chat, contenttypes, knowledge, qa, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying accounts.0002_pendingemailverification... OK
+  Applying accounts.0003_user_deletion_requested_at_and_more... OK
+  Applying accounts.0004_user_password_changed_at_and_more... OK
+  Applying accounts.0005_student_email_change_verification... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying knowledge.0001_initial... OK
+  Applying knowledge.0002_remove_premature_embedding_fields... OK
+  Applying chat.0001_initial... OK
+  Applying chat.0002_citation_chunk... OK
+  Applying chat.0003_conversation_manual_title... OK
+  Applying chat.0004_conversation_archived_at... OK
+  Applying chat.0005_message_technical_fallback_reasons... OK
+  Applying knowledge.0003_documentchunk_embeddings... OK
+  Applying knowledge.0004_ingestion_queue... OK
+  Applying knowledge.0005_knowledgesource_content_hash... OK
+  Applying knowledge.0006_backfill_canonical_file_hashes... OK
+  Applying knowledge.0007_source_binary_hash_constraints... OK
+  Applying qa.0001_generation_configuration... OK
+  Applying qa.0002_separate_tier_models... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_account_mutations_require_csrf_and_disabled_sessions_are_denied (test.backend.accounts.test_account_management.AccountManagementTests.test_account_mutations_require_csrf_and_disabled_sessions_are_denied) ... ok
+test_admin_email_and_password_changes_invalidate_previous_reset_tokens (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_email_and_password_changes_invalidate_previous_reset_tokens) ... ok
+test_admin_email_change_requires_current_password_normalizes_and_changes_login (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_email_change_requires_current_password_normalizes_and_changes_login) ... ok
+test_admin_password_change_requires_password_and_confirmation_then_retains_only_current_session (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_password_change_requires_password_and_confirmation_then_retains_only_current_session) ... ok
+test_admin_profile_and_phone_update_are_self_scoped_without_privilege_fields (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_profile_and_phone_update_are_self_scoped_without_privilege_fields) ... ok
+test_admin_user_list_exposes_email_and_activity_status_only_with_90_day_boundary (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_user_list_exposes_email_and_activity_status_only_with_90_day_boundary) ... ok
+test_admin_user_list_paginates_without_changing_student_activity (test.backend.accounts.test_account_management.AccountManagementTests.test_admin_user_list_paginates_without_changing_student_activity) ... ok
+test_duplicate_email_and_invalid_profile_input_do_not_modify_accounts (test.backend.accounts.test_account_management.AccountManagementTests.test_duplicate_email_and_invalid_profile_input_do_not_modify_accounts) ... ok
+test_staff_and_superuser_cannot_delete_admin_account (test.backend.accounts.test_account_management.AccountManagementTests.test_staff_and_superuser_cannot_delete_admin_account) ... ok
+test_student_and_anonymous_cannot_access_admin_management (test.backend.accounts.test_account_management.AccountManagementTests.test_student_and_anonymous_cannot_access_admin_management) ... ok
+test_student_deletion_requires_confirmation_and_current_password (test.backend.accounts.test_account_management.AccountManagementTests.test_student_deletion_requires_confirmation_and_current_password) ... ok
+test_student_self_deletion_cascades_only_owned_history_preserves_corpus_and_invalidates_sessions (test.backend.accounts.test_account_management.AccountManagementTests.test_student_self_deletion_cascades_only_owned_history_preserves_corpus_and_invalidates_sessions) ... ok
+test_delivery_failure_is_generic_and_does_not_change_password (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_delivery_failure_is_generic_and_does_not_change_password) ... Password reset email delivery failed.
+ok
+test_duplicate_requests_share_cooldown_without_new_email (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_duplicate_requests_share_cooldown_without_new_email) ... ok
+test_expired_token_is_rejected (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_expired_token_is_rejected) ... ok
+test_invalid_uid_tampered_token_and_wrong_user_cannot_reset_password (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_invalid_uid_tampered_token_and_wrong_user_cannot_reset_password) ... ok
+test_new_email_links_keep_proof_out_of_http_request_target (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_new_email_links_keep_proof_out_of_http_request_target)
+Fragments retain usable email proof without putting it in the server request URL. ... ok
+test_password_mismatch_and_django_validation_preserve_unused_link (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_password_mismatch_and_django_validation_preserve_unused_link) ... ok
+test_request_ip_throttle_and_email_input_validation (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_request_ip_throttle_and_email_input_validation) ... ok
+test_reset_credentials_are_not_accepted_through_get (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_reset_credentials_are_not_accepted_through_get)
+Both reset API steps require CSRF-protected POST bodies rather than URL proof. ... ok
+test_reset_invalidates_existing_sessions_on_the_next_request (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_reset_invalidates_existing_sessions_on_the_next_request) ... ok
+test_reset_link_uses_configured_destination_instead_of_request_host (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_reset_link_uses_configured_destination_instead_of_request_host) ... ok
+test_reset_posts_require_csrf_and_reject_foreign_origin (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_reset_posts_require_csrf_and_reject_foreign_origin) ... ok
+test_unknown_disabled_and_unusable_accounts_share_receipt_without_email (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_unknown_disabled_and_unusable_accounts_share_receipt_without_email) ... ok
+test_user_disabled_after_email_cannot_use_link (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_user_disabled_after_email_cannot_use_link) ... ok
+test_validation_and_completion_access_logs_do_not_contain_proof (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_validation_and_completion_access_logs_do_not_contain_proof)
+Capture the real Django access-log formatter for body-only fixture requests. ... ok
+test_validation_is_repeatable_and_does_not_consume_or_expose_proof (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_validation_is_repeatable_and_does_not_consume_or_expose_proof)
+Checking a valid proof is non-mutating; only password completion invalidates it. ... ok
+test_validation_rejects_invalid_expired_and_wrong_account_proofs_generically (test.backend.accounts.test_account_management.PasswordRecoveryTests.test_validation_rejects_invalid_expired_and_wrong_account_proofs_generically)
+The body-only check retains Django expiry/account binding and generic failures. ... ok
+test_client_user_id_or_email_cannot_override_challenge_owner_or_recipient (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_client_user_id_or_email_cannot_override_challenge_owner_or_recipient) ... ok
+test_code_expiry_and_password_proof_expiry_are_server_enforced (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_code_expiry_and_password_proof_expiry_are_server_enforced) ... ok
+test_correct_password_creates_hashed_browser_bound_proof_only (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_correct_password_creates_hashed_browser_bound_proof_only) ... ok
+test_database_uniqueness_race_rolls_back_without_internal_details (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_database_uniqueness_race_rolls_back_without_internal_details) ... ok
+test_direct_later_steps_and_legacy_profile_bypass_are_rejected (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_direct_later_steps_and_legacy_profile_bypass_are_rejected) ... ok
+test_email_taken_between_issue_and_completion_is_not_overwritten (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_email_taken_between_issue_and_completion_is_not_overwritten) ... ok
+test_every_email_mutation_requires_csrf (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_every_email_mutation_requires_csrf) ... ok
+test_hash_upgrade_is_not_reported_as_a_password_change (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_hash_upgrade_is_not_reported_as_a_password_change)
+Automatic hashing upgrades preserve the unknown historical password-change time. ... ok
+test_incorrect_password_never_creates_a_grant (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_incorrect_password_never_creates_a_grant) ... ok
+test_invalid_same_and_duplicate_recipients_are_rejected (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_invalid_same_and_duplicate_recipients_are_rejected) ... ok
+test_mail_failure_rolls_back_challenge_and_never_exposes_smtp_details (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_mail_failure_rolls_back_challenge_and_never_exposes_smtp_details) ... ok
+test_mail_send_budget_is_account_scoped (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_mail_send_budget_is_account_scoped) ... ok
+test_new_email_receives_code_old_mailbox_is_never_used (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_new_email_receives_code_old_mailbox_is_never_used) ... ok
+test_other_browser_and_other_admin_cannot_use_the_proof (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_other_browser_and_other_admin_cannot_use_the_proof) ... ok
+test_own_profile_unknown_password_history_and_privacy (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_own_profile_unknown_password_history_and_privacy) ... ok
+test_password_change_invalidates_email_grant (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_invalidates_email_grant) ... ok
+test_password_validation_rejects_wrong_mismatch_weak_and_same_without_timestamp (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_password_validation_rejects_wrong_mismatch_weak_and_same_without_timestamp) ... ok
+test_resend_cooldown_survives_reconfirmation_and_recipient_changes (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_resend_cooldown_survives_reconfirmation_and_recipient_changes) ... ok
+test_resend_replaces_code_resets_attempts_and_uses_new_email_only (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_resend_replaces_code_resets_attempts_and_uses_new_email_only) ... ok
+test_timestamp_records_admin_reset_and_partial_password_save_but_not_profile_updates (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_timestamp_records_admin_reset_and_partial_password_save_but_not_profile_updates) ... ok
+test_unexpected_failures_are_safe (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_unexpected_failures_are_safe) ... Unexpected account service failure; returning a safe response.
+ok
+test_unverified_replacement_does_not_change_the_account (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_unverified_replacement_does_not_change_the_account) ... ok
+test_wrong_attempts_commit_and_fifth_locks_out_even_the_right_code (test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_wrong_attempts_commit_and_fifth_locks_out_even_the_right_code) ... ok
+test_anonymous_and_basic_auth_cannot_access_private_endpoints (test.backend.accounts.test_auth.AuthenticationTests.test_anonymous_and_basic_auth_cannot_access_private_endpoints) ... ok
+test_csrf_bootstrap_is_public_and_not_cached (test.backend.accounts.test_auth.AuthenticationTests.test_csrf_bootstrap_is_public_and_not_cached) ... ok
+test_disabled_user_loses_existing_session_access (test.backend.accounts.test_auth.AuthenticationTests.test_disabled_user_loses_existing_session_access) ... ok
+test_email_and_password_required_without_username_fallback (test.backend.accounts.test_auth.AuthenticationTests.test_email_and_password_required_without_username_fallback) ... ok
+test_password_whitespace_is_preserved (test.backend.accounts.test_auth.AuthenticationTests.test_password_whitespace_is_preserved) ... ok
+test_successful_authenticated_activity_updates_internal_timestamp_only (test.backend.accounts.test_auth.AuthenticationTests.test_successful_authenticated_activity_updates_internal_timestamp_only) ... ok
+test_wrong_password_unknown_email_and_disabled_account_share_failure (test.backend.accounts.test_auth.AuthenticationTests.test_wrong_password_unknown_email_and_disabled_account_share_failure) ... ok
+test_activity_database_failure_does_not_replace_success (test.backend.accounts.test_errors.AccountErrorTests.test_activity_database_failure_does_not_replace_success)
+Supplementary timestamp failure must not trigger retries of committed actions. ... ok
+test_expected_login_and_account_validation_are_unchanged (test.backend.accounts.test_errors.AccountErrorTests.test_expected_login_and_account_validation_are_unchanged)
+Bad credentials remain 401 and incorrect current passwords remain field errors. ... Unauthorized: /api/auth/login/
+Bad Request: /api/auth/account/
+ok
+test_outer_boundary_preserves_expected_response (test.backend.accounts.test_errors.AccountErrorTests.test_outer_boundary_preserves_expected_response)
+Controlled service errors and non-account responses are not rewritten. ... ok
+test_session_response_failure_is_redacted (test.backend.accounts.test_errors.AccountErrorTests.test_session_response_failure_is_redacted)
+Failures outside DRF, such as session saving, are sanitized by the outer boundary. ... Internal Server Error: /api/auth/logout/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: private-session-database
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/auth/logout/
+ok
+test_unexpected_account_deletion_failure_is_safe_and_preserves_user (test.backend.accounts.test_errors.AccountErrorTests.test_unexpected_account_deletion_failure_is_safe_and_preserves_user)
+A failed deletion reports safely and does not remove student data. ... Unexpected account service failure; returning a safe response.
+Service Unavailable: /api/auth/account/
+ok
+test_unexpected_admin_profile_failure_is_safe (test.backend.accounts.test_errors.AccountErrorTests.test_unexpected_admin_profile_failure_is_safe)
+Administrator account views inherit the same exception safety boundary. ... Unexpected account service failure; returning a safe response.
+Service Unavailable: /api/auth/admin/profile/
+ok
+test_unexpected_login_failure_is_safe (test.backend.accounts.test_errors.AccountErrorTests.test_unexpected_login_failure_is_safe)
+Authentication/database exceptions cannot become DEBUG tracebacks. ... Service Unavailable: /api/auth/login/
+Service Unavailable: /api/auth/login/
+ok
+test_unexpected_registration_and_password_reset_failures_are_safe (test.backend.accounts.test_errors.AccountErrorTests.test_unexpected_registration_and_password_reset_failures_are_safe)
+Public registration/recovery endpoints do not leak internal mail/database errors. ... Unexpected account service failure; returning a safe response.
+Service Unavailable: /api/auth/register/request-code/
+Unexpected account service failure; returning a safe response.
+Service Unavailable: /api/auth/password-reset/request/
+ok
+test_budget_resets_after_window (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_budget_resets_after_window)
+The cache budget expires after its window, avoiding a permanent account lockout. ... ok
+test_cache_contains_only_ip_key_and_request_times (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_cache_contains_only_ip_key_and_request_times)
+Neither credentials nor an email-derived identifier are retained in the budget. ... ok
+test_forwarded_header_cannot_reset_direct_client_budget (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_forwarded_header_cannot_reset_direct_client_budget)
+With zero trusted proxies a client cannot evade limits by spoofing its address. ... ok
+test_limit_returns_429_before_authentication (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_limit_returns_429_before_authentication)
+A depleted IP budget prevents more password checks and supplies Retry-After. ... ok
+test_rate_is_configurable (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_rate_is_configurable)
+Rate settings are read per throttle instance rather than fixed at import time. ... ok
+test_unknown_and_existing_inputs_get_identical_failure (test.backend.accounts.test_login_throttle.LoginThrottleTests.test_unknown_and_existing_inputs_get_identical_failure)
+The throttle does not select a different response based on mailbox existence. ... ok
+test_account_created_elsewhere_between_verification_and_completion_is_preserved (test.backend.accounts.test_registration.RegistrationTests.test_account_created_elsewhere_between_verification_and_completion_is_preserved) ... ok
+test_already_registered_email_has_same_receipt_and_cooldown (test.backend.accounts.test_registration.RegistrationTests.test_already_registered_email_has_same_receipt_and_cooldown) ... ok
+test_code_is_hashed_only_and_expires_after_ten_minutes (test.backend.accounts.test_registration.RegistrationTests.test_code_is_hashed_only_and_expires_after_ten_minutes) ... ok
+test_completion_cannot_change_verified_email (test.backend.accounts.test_registration.RegistrationTests.test_completion_cannot_change_verified_email) ... ok
+test_completion_grant_expires_ten_minutes_after_verification (test.backend.accounts.test_registration.RegistrationTests.test_completion_grant_expires_ten_minutes_after_verification) ... ok
+test_completion_rotates_session_and_csrf_and_allows_student_chat (test.backend.accounts.test_registration.RegistrationTests.test_completion_rotates_session_and_csrf_and_allows_student_chat)
+Old session/CSRF credentials cannot authorize the newly registered account. ... ok
+test_completion_without_verification_cannot_create_user (test.backend.accounts.test_registration.RegistrationTests.test_completion_without_verification_cannot_create_user) ... ok
+test_correct_code_after_one_incorrect_attempt_still_verifies (test.backend.accounts.test_registration.RegistrationTests.test_correct_code_after_one_incorrect_attempt_still_verifies) ... ok
+test_email_delivery_failure_rolls_back_and_returns_safe_retryable_error (test.backend.accounts.test_registration.RegistrationTests.test_email_delivery_failure_rolls_back_and_returns_safe_retryable_error) ... ok
+test_expired_code_is_rejected_at_expiry_boundary (test.backend.accounts.test_registration.RegistrationTests.test_expired_code_is_rejected_at_expiry_boundary) ... ok
+test_failed_completion_never_authenticates_an_unverified_user (test.backend.accounts.test_registration.RegistrationTests.test_failed_completion_never_authenticates_an_unverified_user)
+Registration errors must not establish identity before the verification gate. ... ok
+test_failed_resend_preserves_previous_usable_code (test.backend.accounts.test_registration.RegistrationTests.test_failed_resend_preserves_previous_usable_code) ... ok
+test_input_validation_and_post_only_contract (test.backend.accounts.test_registration.RegistrationTests.test_input_validation_and_post_only_contract) ... ok
+test_ip_throttle_limits_requests_across_different_emails (test.backend.accounts.test_registration.RegistrationTests.test_ip_throttle_limits_requests_across_different_emails) ... ok
+test_password_confirmation_and_django_validators_allow_retry (test.backend.accounts.test_registration.RegistrationTests.test_password_confirmation_and_django_validators_allow_retry) ... ok
+test_pending_email_normalization_and_database_case_uniqueness (test.backend.accounts.test_registration.RegistrationTests.test_pending_email_normalization_and_database_case_uniqueness) ... ok
+test_registration_posts_require_csrf_and_reject_foreign_origin (test.backend.accounts.test_registration.RegistrationTests.test_registration_posts_require_csrf_and_reject_foreign_origin) ... ok
+test_resend_cooldown_then_new_code_replaces_old_code (test.backend.accounts.test_registration.RegistrationTests.test_resend_cooldown_then_new_code_replaces_old_code) ... ok
+test_resend_revokes_previous_verified_grant_in_another_session (test.backend.accounts.test_registration.RegistrationTests.test_resend_revokes_previous_verified_grant_in_another_session) ... ok
+test_secure_random_generation_preserves_leading_zeroes (test.backend.accounts.test_registration.RegistrationTests.test_secure_random_generation_preserves_leading_zeroes) ... ok
+test_used_code_cannot_be_verified_twice (test.backend.accounts.test_registration.RegistrationTests.test_used_code_cannot_be_verified_twice) ... ok
+test_verification_rotates_session_and_other_browser_cannot_complete (test.backend.accounts.test_registration.RegistrationTests.test_verification_rotates_session_and_other_browser_cannot_complete) ... ok
+test_wrong_attempts_persist_and_fifth_attempt_invalidates_code (test.backend.accounts.test_registration.RegistrationTests.test_wrong_attempts_persist_and_fifth_attempt_invalidates_code) ... ok
+test_all_mutations_require_csrf_and_reject_foreign_origin (test.backend.accounts.test_student_account.StudentAccountTests.test_all_mutations_require_csrf_and_reject_foreign_origin) ... ok
+test_attempt_counts_commit_and_fifth_blocks_even_correct_code (test.backend.accounts.test_student_account.StudentAccountTests.test_attempt_counts_commit_and_fifth_blocks_even_correct_code) ... ok
+test_cleanup_excludes_admin_and_continues_after_failure (test.backend.accounts.test_student_account.StudentAccountTests.test_cleanup_excludes_admin_and_continues_after_failure)
+Even accidental pending metadata cannot delete an administrator. ... Pending account cleanup failed; retained for retry.
+ok
+test_code_expiry_and_browser_proof_expiry_are_enforced (test.backend.accounts.test_student_account.StudentAccountTests.test_code_expiry_and_browser_proof_expiry_are_enforced) ... ok
+test_code_goes_only_to_new_email_is_hashed_not_returned_and_expires_in_ten_minutes (test.backend.accounts.test_student_account.StudentAccountTests.test_code_goes_only_to_new_email_is_hashed_not_returned_and_expires_in_ten_minutes) ... ok
+test_correct_password_rotates_session_and_keeps_grant_server_side (test.backend.accounts.test_student_account.StudentAccountTests.test_correct_password_rotates_session_and_keeps_grant_server_side) ... ok
+test_delivery_failure_rolls_back_code_and_preserves_identity (test.backend.accounts.test_student_account.StudentAccountTests.test_delivery_failure_rolls_back_code_and_preserves_identity) ... ok
+test_direct_steps_legacy_email_and_legacy_password_proof_cannot_bypass (test.backend.accounts.test_student_account.StudentAccountTests.test_direct_steps_legacy_email_and_legacy_password_proof_cannot_bypass) ... ok
+test_get_is_read_only_owner_snapshot_and_timestamp_private (test.backend.accounts.test_student_account.StudentAccountTests.test_get_is_read_only_owner_snapshot_and_timestamp_private) ... ok
+test_guest_admin_and_disabled_student_denied_all_owner_endpoints (test.backend.accounts.test_student_account.StudentAccountTests.test_guest_admin_and_disabled_student_denied_all_owner_endpoints) ... ok
+test_invalid_same_and_duplicate_addresses_do_not_send_or_change_email (test.backend.accounts.test_student_account.StudentAccountTests.test_invalid_same_and_duplicate_addresses_do_not_send_or_change_email) ... ok
+test_mutation_throttling_and_unexpected_error_redaction (test.backend.accounts.test_student_account.StudentAccountTests.test_mutation_throttling_and_unexpected_error_redaction)
+Abuse limits are account keyed; unexpected SQL details remain server-side. ... Unexpected account service failure; returning a safe response.
+ok
+test_other_student_or_browser_cannot_use_this_grant (test.backend.accounts.test_student_account.StudentAccountTests.test_other_student_or_browser_cannot_use_this_grant) ... ok
+test_password_change_consumes_email_proof_and_reset_records_real_timestamp (test.backend.accounts.test_student_account.StudentAccountTests.test_password_change_consumes_email_proof_and_reset_records_real_timestamp) ... ok
+test_password_checks_current_confirmation_policy_and_same_without_side_effects (test.backend.accounts.test_student_account.StudentAccountTests.test_password_checks_current_confirmation_policy_and_same_without_side_effects) ... ok
+test_password_email_has_dedicated_account_throttle (test.backend.accounts.test_student_account.StudentAccountTests.test_password_email_has_dedicated_account_throttle)
+Shared cache-compatible account keys limit mailbox requests independently. ... ok
+test_password_required_wrong_proof_never_creates_a_grant (test.backend.accounts.test_student_account.StudentAccountTests.test_password_required_wrong_proof_never_creates_a_grant) ... ok
+test_pending_deletion_blocks_identity_mutation_and_consumes_old_code (test.backend.accounts.test_student_account.StudentAccountTests.test_pending_deletion_blocks_identity_mutation_and_consumes_old_code)
+Settings are paused during grace; an existing password code is invalidated. ... ok
+test_resend_cooldown_survives_reconfirmation_and_recipient_change (test.backend.accounts.test_student_account.StudentAccountTests.test_resend_cooldown_survives_reconfirmation_and_recipient_change) ... ok
+test_resend_replaces_old_code_and_resets_attempts (test.backend.accounts.test_student_account.StudentAccountTests.test_resend_replaces_old_code_and_resets_attempts) ... ok
+test_undo_rejected_at_exact_deadline_cleanup_afterwards (test.backend.accounts.test_student_account.StudentAccountTests.test_undo_rejected_at_exact_deadline_cleanup_afterwards)
+Boundary timing comes from the server, with no dependence on browser activity. ... ok
+test_uniqueness_recheck_and_database_race_preserve_original_account (test.backend.accounts.test_student_account.StudentAccountTests.test_uniqueness_recheck_and_database_race_preserve_original_account) ... ok
+test_database_rejects_case_variant_email_even_on_bulk_insert (test.backend.accounts.tests.UserModelTests.test_database_rejects_case_variant_email_even_on_bulk_insert) ... ok
+test_email_identity_and_password_hash (test.backend.accounts.tests.UserModelTests.test_email_identity_and_password_hash) ... ok
+test_manager_rejects_missing_and_invalid_email (test.backend.accounts.tests.UserModelTests.test_manager_rejects_missing_and_invalid_email) ... ok
+test_superuser_flags (test.backend.accounts.tests.UserModelTests.test_superuser_flags) ... ok
+test_archive_restore_preserve_every_message_citation_and_activity_timestamp (test.backend.chat.test_archiving.ConversationArchivingTests.test_archive_restore_preserve_every_message_citation_and_activity_timestamp) ... ok
+test_archived_chat_can_be_renamed_and_deleted_with_existing_confirmation (test.backend.chat.test_archiving.ConversationArchivingTests.test_archived_chat_can_be_renamed_and_deleted_with_existing_confirmation) ... ok
+test_csrf_strict_inputs_and_safe_failure (test.backend.chat.test_archiving.ConversationArchivingTests.test_csrf_strict_inputs_and_safe_failure) ... Conversation storage operation failed.
+ok
+test_foreign_missing_guest_admin_and_disabled_access_denied (test.backend.chat.test_archiving.ConversationArchivingTests.test_foreign_missing_guest_admin_and_disabled_access_denied) ... ok
+test_scoped_lists_pagination_and_session_persistence (test.backend.chat.test_archiving.ConversationArchivingTests.test_scoped_lists_pagination_and_session_persistence) ... ok
+test_foreign_chat_is_denied_even_to_superuser (test.backend.chat.test_permissions.OwnershipPermissionTests.test_foreign_chat_is_denied_even_to_superuser) ... ok
+test_list_and_detail_query_scope_excludes_other_owners (test.backend.chat.test_permissions.OwnershipPermissionTests.test_list_and_detail_query_scope_excludes_other_owners) ... ok
+test_only_enabled_staff_passes_admin_permission (test.backend.chat.test_permissions.OwnershipPermissionTests.test_only_enabled_staff_passes_admin_permission) ... ok
+test_account_deletion_removes_encrypted_history_and_invalidates_session (test.backend.chat.test_storage.ConversationStorageTests.test_account_deletion_removes_encrypted_history_and_invalidates_session) ... ok
+test_backend_assistant_storage_encrypts_both_tiers_and_rejects_bad_metadata (test.backend.chat.test_storage.ConversationStorageTests.test_backend_assistant_storage_encrypts_both_tiers_and_rejects_bad_metadata) ... ok
+test_boundaries_and_whitespace_preservation (test.backend.chat.test_storage.ConversationStorageTests.test_boundaries_and_whitespace_preservation) ... ok
+test_chat_models_are_never_registered_for_administrator_browsing (test.backend.chat.test_storage.ConversationStorageTests.test_chat_models_are_never_registered_for_administrator_browsing) ... ok
+test_citation_snapshots_reopen_after_source_deletion (test.backend.chat.test_storage.ConversationStorageTests.test_citation_snapshots_reopen_after_source_deletion) ... ok
+test_context_is_bounded_chronological_scoped_and_without_personal_identity (test.backend.chat.test_storage.ConversationStorageTests.test_context_is_bounded_chronological_scoped_and_without_personal_identity) ... ok
+test_guest_requests_cannot_persist_history_or_create_accounts (test.backend.chat.test_storage.ConversationStorageTests.test_guest_requests_cannot_persist_history_or_create_accounts) ... ok
+test_input_validation_rejects_empty_large_invalid_unicode_and_forged_fields (test.backend.chat.test_storage.ConversationStorageTests.test_input_validation_rejects_empty_large_invalid_unicode_and_forged_fields) ... ok
+test_list_and_message_pagination_are_bounded (test.backend.chat.test_storage.ConversationStorageTests.test_list_and_message_pagination_are_bounded) ... ok
+test_manual_title_before_first_question_is_preserved_even_new_chat_literal (test.backend.chat.test_storage.ConversationStorageTests.test_manual_title_before_first_question_is_preserved_even_new_chat_literal) ... ok
+test_message_append_locks_account_and_conversation_before_allocating_sequence (test.backend.chat.test_storage.ConversationStorageTests.test_message_append_locks_account_and_conversation_before_allocating_sequence) ... ok
+test_missing_key_and_failed_auto_title_encryption_leave_no_partial_writes (test.backend.chat.test_storage.ConversationStorageTests.test_missing_key_and_failed_auto_title_encryption_leave_no_partial_writes) ... ok
+test_new_chat_is_encrypted_default_and_response_contains_only_public_fields (test.backend.chat.test_storage.ConversationStorageTests.test_new_chat_is_encrypted_default_and_response_contains_only_public_fields) ... ok
+test_noncacheable_json_responses_and_unsupported_methods (test.backend.chat.test_storage.ConversationStorageTests.test_noncacheable_json_responses_and_unsupported_methods) ... ok
+test_owner_list_excludes_other_chats_and_sorts_by_recent_updates (test.backend.chat.test_storage.ConversationStorageTests.test_owner_list_excludes_other_chats_and_sorts_by_recent_updates) ... ok
+test_services_recheck_account_role_and_never_persist_guests (test.backend.chat.test_storage.ConversationStorageTests.test_services_recheck_account_role_and_never_persist_guests) ... ok
+test_storage_errors_return_generic_response_without_private_debug_data (test.backend.chat.test_storage.ConversationStorageTests.test_storage_errors_return_generic_response_without_private_debug_data) ... ok
+test_student_post_persists_exact_multiline_text_and_names_first_question (test.backend.chat.test_storage.ConversationStorageTests.test_student_post_persists_exact_multiline_text_and_names_first_question) ... ok
+test_tampered_message_returns_safe_503_and_no_partial_history (test.backend.chat.test_storage.ConversationStorageTests.test_tampered_message_returns_safe_503_and_no_partial_history) ... ok
+test_account_deletion_removes_owned_history_but_preserves_corpus (test.backend.chat.tests.CoreRelationshipTests.test_account_deletion_removes_owned_history_but_preserves_corpus) ... ok
+test_chunk_deletion_preserves_citation_source_and_snapshot (test.backend.chat.tests.CoreRelationshipTests.test_chunk_deletion_preserves_citation_source_and_snapshot) ... ok
+test_chunk_uniqueness_and_embedding_columns (test.backend.chat.tests.CoreRelationshipTests.test_chunk_uniqueness_and_embedding_columns) ... ok
+test_citation_chunk_is_optional (test.backend.chat.tests.CoreRelationshipTests.test_citation_chunk_is_optional) ... ok
+test_message_order_and_tier_constraints (test.backend.chat.tests.CoreRelationshipTests.test_message_order_and_tier_constraints) ... ok
+test_owner_is_required_and_ciphertext_columns_are_binary (test.backend.chat.tests.CoreRelationshipTests.test_owner_is_required_and_ciphertext_columns_are_binary) ... ok
+test_source_deletion_preserves_history_and_citation_snapshot (test.backend.chat.tests.CoreRelationshipTests.test_source_deletion_preserves_history_and_citation_snapshot) ... ok
+test_source_input_and_status_constraints (test.backend.chat.tests.CoreRelationshipTests.test_source_input_and_status_constraints) ... ok
+test_createsuperuser_still_creates_hashed_application_administrator (test.backend.config.test_security_boundaries.AdministratorCommandTests.test_createsuperuser_still_creates_hashed_application_administrator)
+Removing HTTP routes does not change Django user creation or database-role flags. ... ok
+test_create_chunks_in_order_with_metadata_and_source_lock (test.backend.knowledge.test_chunking.ChunkStorageTests.test_create_chunks_in_order_with_metadata_and_source_lock) ... ok
+test_database_uniqueness_still_enforced (test.backend.knowledge.test_chunking.ChunkStorageTests.test_database_uniqueness_still_enforced) ... ok
+test_empty_result_keeps_old_chunks (test.backend.knowledge.test_chunking.ChunkStorageTests.test_empty_result_keeps_old_chunks) ... ok
+test_failed_write_restores_old_rows_and_returns_safe_error (test.backend.knowledge.test_chunking.ChunkStorageTests.test_failed_write_restores_old_rows_and_returns_safe_error) ... ok
+test_indexed_or_pending_deletion_source_cannot_replace_chunks (test.backend.knowledge.test_chunking.ChunkStorageTests.test_indexed_or_pending_deletion_source_cannot_replace_chunks) ... ok
+test_mismatched_missing_or_changed_source_cannot_replace_chunks (test.backend.knowledge.test_chunking.ChunkStorageTests.test_mismatched_missing_or_changed_source_cannot_replace_chunks) ... ok
+test_other_source_rows_preserved_and_same_index_allowed (test.backend.knowledge.test_chunking.ChunkStorageTests.test_other_source_rows_preserved_and_same_index_allowed) ... ok
+test_replacing_cited_chunk_preserves_history_and_snapshots (test.backend.knowledge.test_chunking.ChunkStorageTests.test_replacing_cited_chunk_preserves_history_and_snapshots) ... ok
+test_reprocess_same_source_replaces_instead_of_appending (test.backend.knowledge.test_chunking.ChunkStorageTests.test_reprocess_same_source_replaces_instead_of_appending) ... ok
+test_source_status_timestamps_metadata_and_file_unchanged (test.backend.knowledge.test_chunking.ChunkStorageTests.test_source_status_timestamps_metadata_and_file_unchanged) ... ok
+test_actions_use_session_csrf_and_never_cache (test.backend.knowledge.test_deletion.SourceDeletionTests.test_actions_use_session_csrf_and_never_cache) ... ok
+test_active_sources_are_not_cleaned_even_with_past_timestamps (test.backend.knowledge.test_deletion.SourceDeletionTests.test_active_sources_are_not_cleaned_even_with_past_timestamps) ... ok
+test_admin_endpoints_and_safe_countdown_fields (test.backend.knowledge.test_deletion.SourceDeletionTests.test_admin_endpoints_and_safe_countdown_fields) ... ok
+test_cleanup_before_deadline_preserves_everything (test.backend.knowledge.test_deletion.SourceDeletionTests.test_cleanup_before_deadline_preserves_everything) ... ok
+test_database_delete_failure_does_not_touch_file (test.backend.knowledge.test_deletion.SourceDeletionTests.test_database_delete_failure_does_not_touch_file) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_delete_and_undo_during_embedding_rejects_old_attempt_vectors (test.backend.knowledge.test_deletion.SourceDeletionTests.test_delete_and_undo_during_embedding_rejects_old_attempt_vectors) ... ok
+test_delete_api_masks_database_errors (test.backend.knowledge.test_deletion.SourceDeletionTests.test_delete_api_masks_database_errors) ... Knowledge source operation failed.
+ok
+test_delete_sets_exact_two_minute_deadline_and_keeps_rows_and_file (test.backend.knowledge.test_deletion.SourceDeletionTests.test_delete_sets_exact_two_minute_deadline_and_keeps_rows_and_file) ... ok
+test_deletion_during_query_embedding_excludes_source (test.backend.knowledge.test_deletion.SourceDeletionTests.test_deletion_during_query_embedding_excludes_source) ... ok
+test_deletion_during_tier1_generation_rejects_stale_citations (test.backend.knowledge.test_deletion.SourceDeletionTests.test_deletion_during_tier1_generation_rejects_stale_citations) ... ok
+test_expired_undo_api_returns_conflict_even_before_cleanup (test.backend.knowledge.test_deletion.SourceDeletionTests.test_expired_undo_api_returns_conflict_even_before_cleanup) ... ok
+test_failed_first_page_does_not_starve_later_due_sources (test.backend.knowledge.test_deletion.SourceDeletionTests.test_failed_first_page_does_not_starve_later_due_sources) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_file_deleted_then_failure_keeps_expired_retry_state (test.backend.knowledge.test_deletion.SourceDeletionTests.test_file_deleted_then_failure_keeps_expired_retry_state) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_guest_student_and_inactive_admin_denied_for_both_actions (test.backend.knowledge.test_deletion.SourceDeletionTests.test_guest_student_and_inactive_admin_denied_for_both_actions) ... ok
+test_hard_delete_all_uploaded_types_removes_files_chunks_and_vectors (test.backend.knowledge.test_deletion.SourceDeletionTests.test_hard_delete_all_uploaded_types_removes_files_chunks_and_vectors) ... ok
+test_history_and_all_snapshots_survive_and_api_reports_unavailable (test.backend.knowledge.test_deletion.SourceDeletionTests.test_history_and_all_snapshots_survive_and_api_reports_unavailable) ... ok
+test_legacy_invalid_pending_metadata_cannot_delete_or_undo (test.backend.knowledge.test_deletion.SourceDeletionTests.test_legacy_invalid_pending_metadata_cannot_delete_or_undo) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_missing_source_wrong_methods_and_nonempty_body_rejected (test.backend.knowledge.test_deletion.SourceDeletionTests.test_missing_source_wrong_methods_and_nonempty_body_rejected) ... ok
+test_other_indexed_sources_remain_retrievable (test.backend.knowledge.test_deletion.SourceDeletionTests.test_other_indexed_sources_remain_retrievable) ... ok
+test_pending_deletion_immediately_excluded_and_undo_restores_retrieval (test.backend.knowledge.test_deletion.SourceDeletionTests.test_pending_deletion_immediately_excluded_and_undo_restores_retrieval) ... ok
+test_processing_delete_cancels_old_worker_and_queue_continues (test.backend.knowledge.test_deletion.SourceDeletionTests.test_processing_delete_cancels_old_worker_and_queue_continues) ... ok
+test_processing_undo_requeues_and_invalidates_attempt (test.backend.knowledge.test_deletion.SourceDeletionTests.test_processing_undo_requeues_and_invalidates_attempt) ... ok
+test_queued_pending_source_is_not_claimed_by_ingestion (test.backend.knowledge.test_deletion.SourceDeletionTests.test_queued_pending_source_is_not_claimed_by_ingestion) ... ok
+test_repeated_cleanup_is_idempotent_and_missing_file_is_allowed (test.backend.knowledge.test_deletion.SourceDeletionTests.test_repeated_cleanup_is_idempotent_and_missing_file_is_allowed) ... ok
+test_repeated_delete_does_not_extend_window_or_replace_prior_status (test.backend.knowledge.test_deletion.SourceDeletionTests.test_repeated_delete_does_not_extend_window_or_replace_prior_status) ... ok
+test_shared_storage_reference_is_not_deleted (test.backend.knowledge.test_deletion.SourceDeletionTests.test_shared_storage_reference_is_not_deleted) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_storage_failure_rolls_back_rows_citation_links_and_retries (test.backend.knowledge.test_deletion.SourceDeletionTests.test_storage_failure_rolls_back_rows_citation_links_and_retries) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_undo_just_before_deadline_allowed_at_deadline_rejected (test.backend.knowledge.test_deletion.SourceDeletionTests.test_undo_just_before_deadline_allowed_at_deadline_rejected) ... ok
+test_undo_non_pending_and_repeated_undo_rejected (test.backend.knowledge.test_deletion.SourceDeletionTests.test_undo_non_pending_and_repeated_undo_rejected) ... ok
+test_undo_restores_indexed_without_reingestion_or_vector_changes (test.backend.knowledge.test_deletion.SourceDeletionTests.test_undo_restores_indexed_without_reingestion_or_vector_changes) ... ok
+test_undo_restores_queued_and_failed_state_with_failure_details (test.backend.knowledge.test_deletion.SourceDeletionTests.test_undo_restores_queued_and_failed_state_with_failure_details) ... ok
+test_unsafe_storage_names_and_paths_are_rejected_before_delete (test.backend.knowledge.test_deletion.SourceDeletionTests.test_unsafe_storage_names_and_paths_are_rejected_before_delete) ... Knowledge source deletion failed; cleanup will retry.
+Knowledge source deletion failed; cleanup will retry.
+Knowledge source deletion failed; cleanup will retry.
+Knowledge source deletion failed; cleanup will retry.
+Knowledge source deletion failed; cleanup will retry.
+ok
+test_website_hard_delete_does_not_fetch_or_touch_storage (test.backend.knowledge.test_deletion.SourceDeletionTests.test_website_hard_delete_does_not_fetch_or_touch_storage) ... ok
+test_chunk_replacement_during_provider_call_is_detected (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_chunk_replacement_during_provider_call_is_detected) ... ok
+test_citation_link_survives_reembedding (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_citation_link_survives_reembedding) ... ok
+test_database_rejects_inconsistent_model_vector_pairs (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_database_rejects_inconsistent_model_vector_pairs) ... ok
+test_database_rejects_wrong_vector_dimensions (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_database_rejects_wrong_vector_dimensions) ... ok
+test_default_openai_adapter_is_used_with_mocked_sdk_and_real_storage (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_default_openai_adapter_is_used_with_mocked_sdk_and_real_storage) ... ok
+test_deletion_state_changed_during_provider_call_preserves_vectors (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_deletion_state_changed_during_provider_call_preserves_vectors) ... ok
+test_failed_provider_preserves_all_previous_vectors (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_failed_provider_preserves_all_previous_vectors) ... ok
+test_indexed_and_pending_deletion_sources_are_rejected_before_provider (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_indexed_and_pending_deletion_sources_are_rejected_before_provider) ... ok
+test_later_batch_failure_performs_no_partial_writes (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_later_batch_failure_performs_no_partial_writes) ... ok
+test_malformed_provider_vector_preserves_existing_embedding (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_malformed_provider_vector_preserves_existing_embedding) ... ok
+test_missing_source_chunk_and_empty_source_do_not_call_provider (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_missing_source_chunk_and_empty_source_do_not_call_provider) ... ok
+test_new_chunk_added_during_provider_call_is_detected (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_new_chunk_added_during_provider_call_is_detected) ... ok
+test_pgvector_roundtrip_dimensions_type_and_extension (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_pgvector_roundtrip_dimensions_type_and_extension) ... ok
+test_reembedding_single_chunk_preserves_identity_text_metadata_and_other_chunk (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_reembedding_single_chunk_preserves_identity_text_metadata_and_other_chunk) ... ok
+test_source_deletion_cascades_to_vector_rows (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_source_deletion_cascades_to_vector_rows) ... ok
+test_source_identity_changed_during_provider_call_is_detected (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_source_identity_changed_during_provider_call_is_detected) ... ok
+test_source_status_stage_timestamps_and_metadata_are_unchanged (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_source_status_stage_timestamps_and_metadata_are_unchanged) ... ok
+test_text_changed_during_provider_call_cannot_receive_stale_vector (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_text_changed_during_provider_call_cannot_receive_stale_vector) ... ok
+test_write_failure_rolls_back_vectors_already_written_in_transaction (test.backend.knowledge.test_embeddings.EmbeddingStorageTests.test_write_failure_rolls_back_vectors_already_written_in_transaction) ... ok
+test_failure_does_not_change_source_or_persist_partial_output (test.backend.knowledge.test_extraction.ExtractionPersistenceTests.test_failure_does_not_change_source_or_persist_partial_output) ... invalid pdf header: b'corru'
+EOF marker not found
+ok
+test_stored_source_extraction_does_not_change_status_or_create_chunks (test.backend.knowledge.test_extraction.ExtractionPersistenceTests.test_stored_source_extraction_does_not_change_status_or_create_chunks) ... ok
+test_closing_owner_session_releases_lock_without_timeout_recovery (test.backend.knowledge.test_ingestion.IngestionLockTests.test_closing_owner_session_releases_lock_without_timeout_recovery) ... ok
+test_independent_database_sessions_contend_and_release_correctly (test.backend.knowledge.test_ingestion.IngestionLockTests.test_independent_database_sessions_contend_and_release_correctly) ... ok
+test_all_nine_stages_are_persisted_and_only_final_success_indexes (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_all_nine_stages_are_persisted_and_only_final_success_indexes) ... ok
+test_corrupt_file_fails_extraction_and_next_source_completes (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_corrupt_file_fails_extraction_and_next_source_completes) ... EOF marker not found
+ok
+test_ctrl_c_marks_current_source_failed_releases_lock_and_leaves_queue (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_ctrl_c_marks_current_source_failed_releases_lock_and_leaves_queue) ... ok
+test_empty_document_and_unsafe_website_fail_without_embedding_calls (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_empty_document_and_unsafe_website_fail_without_embedding_calls) ... ok
+test_fifo_order_uses_upload_time_and_uuid_tiebreak (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_fifo_order_uses_upload_time_and_uuid_tiebreak) ... ok
+test_file_format_and_size_fail_at_validation (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_file_format_and_size_fail_at_validation) ... ok
+test_final_verification_rejects_changed_text_metadata_or_missing_vectors (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_final_verification_rejects_changed_text_metadata_or_missing_vectors) ... ok
+test_final_verification_rejects_vector_changed_to_zero (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_final_verification_rejects_vector_changed_to_zero)
+Repeat eligibility validation atomically before publishing INDEXED status. ... ok
+test_lost_lock_during_provider_call_aborts_without_storing_vectors (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_lost_lock_during_provider_call_aborts_without_storing_vectors) ... ok
+test_missing_embedding_configuration_is_recorded_at_embedding_stage (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_missing_embedding_configuration_is_recorded_at_embedding_stage) ... ok
+test_missing_stored_file_is_controlled_and_queue_continues (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_missing_stored_file_is_controlled_and_queue_continues) ... ok
+test_missing_vectors_fail_before_final_indexed_status (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_missing_vectors_fail_before_final_indexed_status) ... ok
+test_multiple_supported_file_formats_complete_in_one_queue_run (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_multiple_supported_file_formats_complete_in_one_queue_run) ... ok
+test_nested_worker_cannot_claim_a_different_source (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_nested_worker_cannot_claim_a_different_source) ... ok
+test_new_migration_renames_legacy_stage_values_in_both_directions (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_new_migration_renames_legacy_stage_values_in_both_directions) ... ok
+test_nonqueued_sources_are_skipped_and_empty_queue_is_safe (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_nonqueued_sources_are_skipped_and_empty_queue_is_safe) ... ok
+test_one_zero_vector_among_valid_chunks_rejects_entire_source (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_one_zero_vector_among_valid_chunks_rejects_entire_source)
+Every required searchable chunk must pass, not merely one chunk in the source. ... ok
+test_only_one_processing_source_is_enforced_by_postgresql (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_only_one_processing_source_is_enforced_by_postgresql) ... ok
+test_pending_deletion_during_processing_is_not_overwritten (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_pending_deletion_during_processing_is_not_overwritten) ... ok
+test_provider_failure_retains_partial_chunks_but_never_indexes_and_next_runs (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_provider_failure_retains_partial_chunks_but_never_indexes_and_next_runs) ... ok
+test_recovery_marks_orphan_processing_failed_then_runs_queued_source (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_recovery_marks_orphan_processing_failed_then_runs_queued_source) ... ok
+test_reporting_failure_does_not_change_processing_result (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_reporting_failure_does_not_change_processing_result) ... ok
+test_stale_attempt_cannot_finish_or_overwrite_new_owner (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_stale_attempt_cannot_finish_or_overwrite_new_owner) ... ok
+test_unexpected_stage_failures_are_safe_and_do_not_stop_next_source (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_unexpected_stage_failures_are_safe_and_do_not_stop_next_source) ... ok
+test_website_uses_existing_safe_extractor_and_preserves_locations (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_website_uses_existing_safe_extractor_and_preserves_locations) ... ok
+test_worker_revalidates_decimal_upload_limit_for_every_document_type (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_worker_revalidates_decimal_upload_limit_for_every_document_type)
+Exercise the real pipeline with synthetic sizes, including the former MiB cap. ... ok
+test_wrong_dimension_provider_response_never_indexes (test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_wrong_dimension_provider_response_never_indexes)
+Malformed provider dimensions are rejected before vector persistence. ... ok
+test_admin_retry_requeues_only_selected_failed_source_without_processing (test.backend.knowledge.test_ingestion.IngestionRetryTests.test_admin_retry_requeues_only_selected_failed_source_without_processing) ... ok
+test_retry_missing_source_method_and_unexpected_body (test.backend.knowledge.test_ingestion.IngestionRetryTests.test_retry_missing_source_method_and_unexpected_body) ... ok
+test_retry_requires_failed_state_and_cannot_repeat_on_queued_source (test.backend.knowledge.test_ingestion.IngestionRetryTests.test_retry_requires_failed_state_and_cannot_repeat_on_queued_source) ... ok
+test_retry_session_requires_csrf_and_list_detail_show_stage_failure (test.backend.knowledge.test_ingestion.IngestionRetryTests.test_retry_session_requires_csrf_and_list_detail_show_stage_failure) ... ok
+test_student_guest_and_disabled_admin_cannot_retry (test.backend.knowledge.test_ingestion.IngestionRetryTests.test_student_guest_and_disabled_admin_cannot_retry) ... ok
+test_admin_registers_website_without_fetch_or_dns (test.backend.knowledge.test_uploads.SourceUploadTests.test_admin_registers_website_without_fetch_or_dns) ... ok
+test_admin_uploads_docx (test.backend.knowledge.test_uploads.SourceUploadTests.test_admin_uploads_docx) ... ok
+test_admin_uploads_pdf (test.backend.knowledge.test_uploads.SourceUploadTests.test_admin_uploads_pdf) ... ok
+test_admin_uploads_pptx (test.backend.knowledge.test_uploads.SourceUploadTests.test_admin_uploads_pptx) ... ok
+test_csrf_and_foreign_origin_denied_for_registration_and_upload (test.backend.knowledge.test_uploads.SourceUploadTests.test_csrf_and_foreign_origin_denied_for_registration_and_upload) ... ok
+test_database_failure_cleans_saved_file_and_returns_safe_503 (test.backend.knowledge.test_uploads.SourceUploadTests.test_database_failure_cleans_saved_file_and_returns_safe_503) ... ok
+test_denied_users_never_parse_upload_bodies (test.backend.knowledge.test_uploads.SourceUploadTests.test_denied_users_never_parse_upload_bodies) ... ok
+test_duplicate_file_rejected_and_website_registration_unchanged (test.backend.knowledge.test_uploads.SourceUploadTests.test_duplicate_file_rejected_and_website_registration_unchanged)
+Binary identity is reserved; website duplicates remain outside that policy. ... ok
+test_listing_detail_status_fields_pagination_and_no_paths (test.backend.knowledge.test_uploads.SourceUploadTests.test_listing_detail_status_fields_pagination_and_no_paths) ... ok
+test_malformed_and_unsafe_url_api_inputs_never_create_sources (test.backend.knowledge.test_uploads.SourceUploadTests.test_malformed_and_unsafe_url_api_inputs_never_create_sources) ... ok
+test_multiple_files_same_or_different_field_rejected_without_storage (test.backend.knowledge.test_uploads.SourceUploadTests.test_multiple_files_same_or_different_field_rejected_without_storage) ... ok
+test_name_allocation_failure_does_not_delete_preexisting_storage (test.backend.knowledge.test_uploads.SourceUploadTests.test_name_allocation_failure_does_not_delete_preexisting_storage) ... ok
+test_only_registration_and_read_methods_exist_and_responses_are_noncacheable (test.backend.knowledge.test_uploads.SourceUploadTests.test_only_registration_and_read_methods_exist_and_responses_are_noncacheable) ... ok
+test_optional_title_validation_and_no_user_supplied_mime_trust (test.backend.knowledge.test_uploads.SourceUploadTests.test_optional_title_validation_and_no_user_supplied_mime_trust) ... ok
+test_service_role_recheck_blocks_stale_student_guest_and_disabled_users (test.backend.knowledge.test_uploads.SourceUploadTests.test_service_role_recheck_blocks_stale_student_guest_and_disabled_users) ... ok
+test_staff_administrators_can_manage_the_shared_source_list (test.backend.knowledge.test_uploads.SourceUploadTests.test_staff_administrators_can_manage_the_shared_source_list) ... ok
+test_status_role_metadata_and_storage_fields_cannot_be_supplied (test.backend.knowledge.test_uploads.SourceUploadTests.test_status_role_metadata_and_storage_fields_cannot_be_supplied) ... ok
+test_storage_failure_cleans_partial_file_without_exposing_paths (test.backend.knowledge.test_uploads.SourceUploadTests.test_storage_failure_cleans_partial_file_without_exposing_paths) ... ok
+test_student_guest_and_disabled_admin_denied_all_endpoints (test.backend.knowledge.test_uploads.SourceUploadTests.test_student_guest_and_disabled_admin_denied_all_endpoints) ... ok
+test_uploaded_files_have_no_public_or_admin_serving_route (test.backend.knowledge.test_uploads.SourceUploadTests.test_uploaded_files_have_no_public_or_admin_serving_route) ... ok
+test_admin_list_and_detail_expose_same_aggregate_fields (test.backend.knowledge.test_usage.SourceUsageTests.test_admin_list_and_detail_expose_same_aggregate_fields) ... ok
+test_aggregation_does_not_select_sensitive_chat_or_user_columns (test.backend.knowledge.test_usage.SourceUsageTests.test_aggregation_does_not_select_sensitive_chat_or_user_columns) ... ok
+test_bulk_serialization_has_one_query_not_n_plus_one (test.backend.knowledge.test_usage.SourceUsageTests.test_bulk_serialization_has_one_query_not_n_plus_one) ... ok
+test_chunk_set_null_does_not_lose_source_usage (test.backend.knowledge.test_usage.SourceUsageTests.test_chunk_set_null_does_not_lose_source_usage) ... ok
+test_client_cannot_supply_counts_or_request_user_breakdown (test.backend.knowledge.test_usage.SourceUsageTests.test_client_cannot_supply_counts_or_request_user_breakdown) ... ok
+test_conversation_and_account_deletion_update_live_counts (test.backend.knowledge.test_usage.SourceUsageTests.test_conversation_and_account_deletion_update_live_counts) ... ok
+test_duplicate_source_citations_do_not_inflate_either_count (test.backend.knowledge.test_usage.SourceUsageTests.test_duplicate_source_citations_do_not_inflate_either_count) ... ok
+test_existing_source_status_does_not_erase_historical_usage (test.backend.knowledge.test_usage.SourceUsageTests.test_existing_source_status_does_not_erase_historical_usage) ... ok
+test_hard_deleted_source_is_not_recreated_and_snapshots_remain (test.backend.knowledge.test_usage.SourceUsageTests.test_hard_deleted_source_is_not_recreated_and_snapshots_remain) ... ok
+test_inactive_registered_students_still_count (test.backend.knowledge.test_usage.SourceUsageTests.test_inactive_registered_students_still_count) ... ok
+test_list_query_count_does_not_grow_per_source (test.backend.knowledge.test_usage.SourceUsageTests.test_list_query_count_does_not_grow_per_source) ... ok
+test_live_foreign_key_not_snapshot_identifier_controls_counts (test.backend.knowledge.test_usage.SourceUsageTests.test_live_foreign_key_not_snapshot_identifier_controls_counts) ... ok
+test_missing_source_and_database_error_safe (test.backend.knowledge.test_usage.SourceUsageTests.test_missing_source_and_database_error_safe) ... Knowledge source operation failed.
+ok
+test_mixed_tiers_count_only_grounded_assistant_usage (test.backend.knowledge.test_usage.SourceUsageTests.test_mixed_tiers_count_only_grounded_assistant_usage) ... ok
+test_multiple_sources_have_independent_counts (test.backend.knowledge.test_usage.SourceUsageTests.test_multiple_sources_have_independent_counts) ... ok
+test_multiple_users_and_conversations_count_independently (test.backend.knowledge.test_usage.SourceUsageTests.test_multiple_users_and_conversations_count_independently) ... ok
+test_no_decryption_or_openai_call_for_statistics (test.backend.knowledge.test_usage.SourceUsageTests.test_no_decryption_or_openai_call_for_statistics) ... ok
+test_null_source_with_matching_snapshot_does_not_count (test.backend.knowledge.test_usage.SourceUsageTests.test_null_source_with_matching_snapshot_does_not_count) ... ok
+test_one_user_one_source_once (test.backend.knowledge.test_usage.SourceUsageTests.test_one_user_one_source_once) ... ok
+test_pagination_and_custom_queryset_preserve_source_order (test.backend.knowledge.test_usage.SourceUsageTests.test_pagination_and_custom_queryset_preserve_source_order) ... ok
+test_pending_deletion_and_undo_preserve_usage (test.backend.knowledge.test_usage.SourceUsageTests.test_pending_deletion_and_undo_preserve_usage) ... ok
+test_responses_have_no_private_content_identity_or_conversation_ids (test.backend.knowledge.test_usage.SourceUsageTests.test_responses_have_no_private_content_identity_or_conversation_ids) ... ok
+test_same_user_multiple_conversations (test.backend.knowledge.test_usage.SourceUsageTests.test_same_user_multiple_conversations) ... ok
+test_same_user_repeated_answers_same_conversation_count_once (test.backend.knowledge.test_usage.SourceUsageTests.test_same_user_repeated_answers_same_conversation_count_once) ... ok
+test_staff_and_superuser_fixture_conversations_are_not_student_usage (test.backend.knowledge.test_usage.SourceUsageTests.test_staff_and_superuser_fixture_conversations_are_not_student_usage) ... ok
+test_student_guest_and_inactive_administrator_denied (test.backend.knowledge.test_usage.SourceUsageTests.test_student_guest_and_inactive_administrator_denied) ... ok
+test_student_messages_with_citations_are_excluded (test.backend.knowledge.test_usage.SourceUsageTests.test_student_messages_with_citations_are_excluded) ... ok
+test_tier2_citations_are_excluded (test.backend.knowledge.test_usage.SourceUsageTests.test_tier2_citations_are_excluded) ... ok
+test_unused_source_returns_integer_zeros (test.backend.knowledge.test_usage.SourceUsageTests.test_unused_source_returns_integer_zeros) ... ok
+test_administrators_disabled_and_superuser_only_accounts_denied (test.backend.qa.test_api.AnswerAPITests.test_administrators_disabled_and_superuser_only_accounts_denied)
+Administrator status never grants normal student QA/conversation access. ... Forbidden: /api/qa/answer/
+Forbidden: /api/qa/answer/
+Forbidden: /api/qa/answer/
+Forbidden: /api/qa/answer/
+ok
+test_authenticated_tier2_persists_reason_without_citations (test.backend.qa.test_api.AnswerAPITests.test_authenticated_tier2_persists_reason_without_citations)
+External student answers retain the precise fallback reason in encrypted storage. ... ok
+test_csrf_required_for_guests_and_students (test.backend.qa.test_api.AnswerAPITests.test_csrf_required_for_guests_and_students)
+Anonymous AI calls and authenticated writes both need a CSRF token. ... Forbidden: /api/qa/answer/
+Forbidden: /api/qa/answer/
+ok
+test_failed_authenticated_turn_retries_without_duplicate_persistence (test.backend.qa.test_api.AnswerAPITests.test_failed_authenticated_turn_retries_without_duplicate_persistence)
+The returned unanswered-turn ID can be reused once; completed IDs conflict. ... {"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "PROVIDER_FAILURE", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": true, "request_id": "316e5ed412a748e0aefe9c85607a0716", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "PROVIDER_REQUEST", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+{"attempted_tier": null, "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "STALE_CONVERSATION", "event": "qa_answer_failure", "fallback_category": null, "fallback_reason": null, "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": true, "request_id": "05169ef2ce8845ea93d4cc03b5d7dc01", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": null, "retry_requested": true, "stage": "STUDENT_TURN_PREPARATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": null}
+Conflict: /api/qa/answer/
+ok
+test_foreign_and_absent_conversations_are_404_before_provider_call (test.backend.qa.test_api.AnswerAPITests.test_foreign_and_absent_conversations_are_404_before_provider_call)
+Conversation existence and plaintext are not revealed to another student. ... Not Found: /api/qa/answer/
+Not Found: /api/qa/answer/
+ok
+test_guest_cannot_select_persisted_history (test.backend.qa.test_api.AnswerAPITests.test_guest_cannot_select_persisted_history)
+Guests cannot select a conversation UUID or retry a stored user message. ... Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+ok
+test_guest_throttle_is_enforced_before_ai_calls (test.backend.qa.test_api.AnswerAPITests.test_guest_throttle_is_enforced_before_ai_calls)
+The eleventh request from one guest IP returns 429 without a provider call. ... Too Many Requests: /api/qa/answer/
+ok
+test_invalid_guest_history_rejected (test.backend.qa.test_api.AnswerAPITests.test_invalid_guest_history_rejected)
+Reject excessive history, unsafe roles, non-text and injected history fields. ... Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+ok
+test_invalid_question_inputs_never_reach_rag (test.backend.qa.test_api.AnswerAPITests.test_invalid_question_inputs_never_reach_rag)
+Reject blank, missing, non-string, invalid Unicode and oversized questions. ... Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+ok
+test_json_only_and_request_size_limit (test.backend.qa.test_api.AnswerAPITests.test_json_only_and_request_size_limit)
+Wrong media types, broken JSON and oversized bodies fail before orchestration. ... Bad Request: /api/qa/answer/
+Unsupported Media Type: /api/qa/answer/
+Content Too Large: /api/qa/answer/
+Method Not Allowed: /api/qa/answer/
+ok
+test_missing_chat_configuration_returns_controlled_503 (test.backend.qa.test_api.AnswerAPITests.test_missing_chat_configuration_returns_controlled_503)
+Missing key/model stops before SDK creation and returns configuration_error. ... {"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "CONFIGURATION", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "e8e89e4c9a2145a388a2f1824f4a8bc3", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "PROVIDER_CONFIGURATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+{"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "CONFIGURATION", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "21ee84c1036c43a98d481549fc5f6ea2", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "PROVIDER_CONFIGURATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+{"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "CONFIGURATION", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "23af967e83c34d9894a15b71765896ca", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "PROVIDER_CONFIGURATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+ok
+test_missing_embedding_config_preserves_technical_fallback (test.backend.qa.test_api.AnswerAPITests.test_missing_embedding_config_preserves_technical_fallback)
+If chat generation is usable, embedding misconfiguration is retrieval failure. ... ok
+test_provider_failure_and_malformed_output_have_safe_errors (test.backend.qa.test_api.AnswerAPITests.test_provider_failure_and_malformed_output_have_safe_errors)
+No answer is fabricated and raw provider details cannot reach the response. ... {"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "PROVIDER_FAILURE", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "968614778cb94e8fbf8f6361335cf1df", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "PROVIDER_REQUEST", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+{"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "EMPTY_ANSWER", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "ec26e272bb46468a8c1b2e2571a90065", "response_validation_failed": true, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "RESPONSE_FALLBACK_VALIDATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+{"attempted_tier": "TIER_2", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "INVALID_RESPONSE", "event": "qa_answer_failure", "fallback_category": "EVIDENCE_BASED", "fallback_reason": "EMPTY_CORPUS", "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "84422ead93664083b5d3b773298458a5", "response_validation_failed": true, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": "EMPTY_CORPUS", "retry_requested": false, "stage": "RESPONSE_FALLBACK_VALIDATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": "FAILURE"}
+Service Unavailable: /api/qa/answer/
+ok
+test_session_middleware_failure_is_redacted (test.backend.qa.test_api.AnswerAPITests.test_session_middleware_failure_is_redacted)
+Safe QA errors cover failures outside DRF, including session middleware. ... Internal Server Error: /api/qa/answer/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: private-session-error
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/qa/answer/
+ok
+test_student_requires_owned_conversation_and_rejects_client_history (test.backend.qa.test_api.AnswerAPITests.test_student_requires_owned_conversation_and_rejects_client_history)
+Authenticated history must come from the database rather than client claims. ... Bad Request: /api/qa/answer/
+Bad Request: /api/qa/answer/
+ok
+test_student_throttle_follows_account_across_ips (test.backend.qa.test_api.AnswerAPITests.test_student_throttle_follows_account_across_ips)
+Changing IP does not bypass the authenticated twenty-request budget. ... Too Many Requests: /api/qa/answer/
+ok
+test_unexpected_service_exception_is_redacted_with_debug_enabled (test.backend.qa.test_api.AnswerAPITests.test_unexpected_service_exception_is_redacted_with_debug_enabled)
+The HTTP safety boundary also catches unforeseen orchestration failures. ... {"attempted_tier": null, "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "GENERATION_FAILURE", "event": "qa_answer_failure", "fallback_category": null, "fallback_reason": null, "model_id": null, "outcome": "CONTROLLED_ERROR", "persistence_involved": false, "request_id": "be05a12cdcfb458290e47431b0e7fd1c", "response_validation_failed": false, "retrieval_completed": false, "retrieval_context_used": false, "retrieval_status": null, "retry_requested": false, "stage": "PREPARATION", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": null, "tier_2_model_id": null, "tier_2_status": null}
+Service Unavailable: /api/qa/answer/
+ok
+test_untrusted_origin_denied (test.backend.qa.test_api.AnswerAPITests.test_untrusted_origin_denied)
+Even a valid token does not authorize a request from an untrusted origin. ... Forbidden: /api/qa/answer/
+ok
+test_database_failure_after_regeneration_does_not_save_partial_answer (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_database_failure_after_regeneration_does_not_save_partial_answer) ... ok
+test_explicit_insufficient_support_uses_tier2_with_same_context (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_explicit_insufficient_support_uses_tier2_with_same_context) ... ok
+test_genuine_follow_up_augments_only_student_query (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_genuine_follow_up_augments_only_student_query) ... ok
+test_guest_regeneration_keeps_history_and_answer_in_memory (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_guest_regeneration_keeps_history_and_answer_in_memory) ... ok
+test_identical_question_new_and_existing_use_same_query_evidence_and_valid_bullets (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_identical_question_new_and_existing_use_same_query_evidence_and_valid_bullets) ... ok
+test_initially_valid_quote_has_no_regeneration_or_extra_log (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_initially_valid_quote_has_no_regeneration_or_extra_log) ... ok
+test_other_validation_failures_do_not_regenerate (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_other_validation_failures_do_not_regenerate) ... ok
+test_persistence_failure_rolls_back_assistant_and_logs_without_content (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_persistence_failure_rolls_back_assistant_and_logs_without_content) ... ok
+test_provider_failure_during_regeneration_returns_controlled_503 (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_provider_failure_during_regeneration_returns_controlled_503) ... ok
+test_provider_failure_logs_safe_stage_and_retrieval_success (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_provider_failure_logs_safe_stage_and_retrieval_success) ... ok
+test_regenerated_answer_still_requires_source_eligibility (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_regenerated_answer_still_requires_source_eligibility) ... ok
+test_regeneration_insufficient_support_retains_technical_citation_reason (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_regeneration_insufficient_support_retains_technical_citation_reason) ... ok
+test_repeated_failed_turn_retry_reuses_anchor_and_history_then_persists_once (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_repeated_failed_turn_retry_reuses_anchor_and_history_then_persists_once) ... ok
+test_tier2_provider_failure_keeps_distinct_attempt_and_retrieval_status (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_tier2_provider_failure_keeps_distinct_attempt_and_retrieval_status) ... ok
+test_unrelated_question_after_unanswered_turn_keeps_bounded_valid_history (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_unrelated_question_after_unanswered_turn_keeps_bounded_valid_history) ... ok
+test_validation_failures_log_specific_stages_without_weakening_rules (test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_validation_failures_log_specific_stages_without_weakening_rules) ... ok
+test_account_disable_during_network_call_blocks_storage (test.backend.qa.test_fallback.FallbackGenerationTests.test_account_disable_during_network_call_blocks_storage) ... ok
+test_all_three_reasons_attempt_external_generation_preserved_in_result (test.backend.qa.test_fallback.FallbackGenerationTests.test_all_three_reasons_attempt_external_generation_preserved_in_result) ... ok
+test_configuration_failure_no_call_and_no_write (test.backend.qa.test_fallback.FallbackGenerationTests.test_configuration_failure_no_call_and_no_write) ... ok
+test_deleted_conversation_during_network_call_does_not_leave_orphan_answer (test.backend.qa.test_fallback.FallbackGenerationTests.test_deleted_conversation_during_network_call_does_not_leave_orphan_answer) ... ok
+test_duplicate_generation_or_wrong_question_prevented (test.backend.qa.test_fallback.FallbackGenerationTests.test_duplicate_generation_or_wrong_question_prevented) ... ok
+test_encrypted_answer_and_exact_fallback_reason_stored_for_each_branch (test.backend.qa.test_fallback.FallbackGenerationTests.test_encrypted_answer_and_exact_fallback_reason_stored_for_each_branch) ... ok
+test_encryption_failure_no_partial_assistant (test.backend.qa.test_fallback.FallbackGenerationTests.test_encryption_failure_no_partial_assistant) ... ok
+test_failure_after_message_insert_rolls_back_assistant_and_timestamp (test.backend.qa.test_fallback.FallbackGenerationTests.test_failure_after_message_insert_rolls_back_assistant_and_timestamp) ... ok
+test_foreign_disabled_and_admin_cannot_generate_into_conversation (test.backend.qa.test_fallback.FallbackGenerationTests.test_foreign_disabled_and_admin_cannot_generate_into_conversation) ... ok
+test_guest_cannot_request_persistence_authenticated_requires_conversation (test.backend.qa.test_fallback.FallbackGenerationTests.test_guest_cannot_request_persistence_authenticated_requires_conversation) ... ok
+test_guest_generation_uses_no_database_and_creates_no_history (test.backend.qa.test_fallback.FallbackGenerationTests.test_guest_generation_uses_no_database_and_creates_no_history) ... ok
+test_invalid_question_rejected_before_external_call (test.backend.qa.test_fallback.FallbackGenerationTests.test_invalid_question_rejected_before_external_call) ... ok
+test_invalid_route_reason_or_status_cannot_be_reclassified (test.backend.qa.test_fallback.FallbackGenerationTests.test_invalid_route_reason_or_status_cannot_be_reclassified) ... ok
+test_malformed_empty_and_cited_output_never_written (test.backend.qa.test_fallback.FallbackGenerationTests.test_malformed_empty_and_cited_output_never_written) ... ok
+test_new_question_during_network_call_blocks_answer_attachment (test.backend.qa.test_fallback.FallbackGenerationTests.test_new_question_during_network_call_blocks_answer_attachment) ... ok
+test_provider_failure_for_every_reason_never_persists_an_answer (test.backend.qa.test_fallback.FallbackGenerationTests.test_provider_failure_for_every_reason_never_persists_an_answer) ... ok
+test_provider_receives_no_email_conversation_title_or_course_data (test.backend.qa.test_fallback.FallbackGenerationTests.test_provider_receives_no_email_conversation_title_or_course_data) ... ok
+test_routing_configuration_failure_still_attempts_external_answer (test.backend.qa.test_fallback.FallbackGenerationTests.test_routing_configuration_failure_still_attempts_external_answer) ... ok
+test_unknown_provider_error_code_not_exposed (test.backend.qa.test_fallback.FallbackGenerationTests.test_unknown_provider_error_code_not_exposed) ... ok
+test_actual_low_similarity_is_assessed_before_semantic_insufficiency_fallback (test.backend.qa.test_fallback.RoutedAnswerTests.test_actual_low_similarity_is_assessed_before_semantic_insufficiency_fallback)
+Only supported=false, rather than the low score, dispatches external fallback. ... ok
+test_actual_vector_query_failure_attempts_external_preserving_retrieval_failure (test.backend.qa.test_fallback.RoutedAnswerTests.test_actual_vector_query_failure_attempts_external_preserving_retrieval_failure) ... ok
+test_indexed_sources_with_missing_embeddings_keep_existing_empty_corpus_route (test.backend.qa.test_fallback.RoutedAnswerTests.test_indexed_sources_with_missing_embeddings_keep_existing_empty_corpus_route) ... ok
+test_invalid_routed_answer_input_safe_no_external_call (test.backend.qa.test_fallback.RoutedAnswerTests.test_invalid_routed_answer_input_safe_no_external_call) ... ok
+test_tier1_api_or_storage_failure_not_relabelled_as_retrieval_failure (test.backend.qa.test_fallback.RoutedAnswerTests.test_tier1_api_or_storage_failure_not_relabelled_as_retrieval_failure) ... ok
+test_tier1_success_does_not_call_external_provider (test.backend.qa.test_fallback.RoutedAnswerTests.test_tier1_success_does_not_call_external_provider) ... ok
+test_missing_model_or_key_safe_without_sdk_call (test.backend.qa.test_fallback.Tier2ProviderTests.test_missing_model_or_key_safe_without_sdk_call) ... ok
+test_openai_api_failure_becomes_friendly_no_answer_result (test.backend.qa.test_fallback.Tier2ProviderTests.test_openai_api_failure_becomes_friendly_no_answer_result) ... ok
+test_refusal_incomplete_and_bad_json_safe (test.backend.qa.test_fallback.Tier2ProviderTests.test_refusal_incomplete_and_bad_json_safe) ... ok
+test_shared_config_transport_strict_schema_store_false_no_tools_or_history (test.backend.qa.test_fallback.Tier2ProviderTests.test_shared_config_transport_strict_schema_store_false_no_tools_or_history) ... ok
+test_account_disabled_during_provider_blocks_persistence (test.backend.qa.test_generation.GroundedGenerationTests.test_account_disabled_during_provider_blocks_persistence) ... ok
+test_authenticated_answer_encrypted_tier_and_source_chunk_relationships (test.backend.qa.test_generation.GroundedGenerationTests.test_authenticated_answer_encrypted_tier_and_source_chunk_relationships) ... ok
+test_chunk_deleted_during_provider_fails_for_guest (test.backend.qa.test_generation.GroundedGenerationTests.test_chunk_deleted_during_provider_fails_for_guest) ... ok
+test_database_failure_safe_before_provider (test.backend.qa.test_generation.GroundedGenerationTests.test_database_failure_safe_before_provider) ... ok
+test_duplicate_inline_markers_create_one_record (test.backend.qa.test_generation.GroundedGenerationTests.test_duplicate_inline_markers_create_one_record) ... ok
+test_filename_change_during_provider_invalidates_citation_snapshot (test.backend.qa.test_generation.GroundedGenerationTests.test_filename_change_during_provider_invalidates_citation_snapshot) ... ok
+test_foreign_disabled_and_admin_access_denied_before_provider (test.backend.qa.test_generation.GroundedGenerationTests.test_foreign_disabled_and_admin_access_denied_before_provider) ... ok
+test_guest_cannot_persist_and_authenticated_requires_conversation (test.backend.qa.test_generation.GroundedGenerationTests.test_guest_cannot_persist_and_authenticated_requires_conversation) ... ok
+test_guest_grounded_result_label_and_citations_without_permanent_storage (test.backend.qa.test_generation.GroundedGenerationTests.test_guest_grounded_result_label_and_citations_without_permanent_storage) ... ok
+test_latest_stored_question_must_match_and_duplicate_generation_prevented (test.backend.qa.test_generation.GroundedGenerationTests.test_latest_stored_question_must_match_and_duplicate_generation_prevented) ... ok
+test_malformed_empty_hallucinated_and_unsupported_outputs_never_persist (test.backend.qa.test_generation.GroundedGenerationTests.test_malformed_empty_hallucinated_and_unsupported_outputs_never_persist) ... ok
+test_missing_embedding_and_zero_vector_cannot_be_used (test.backend.qa.test_generation.GroundedGenerationTests.test_missing_embedding_and_zero_vector_cannot_be_used) ... ok
+test_missing_openai_configuration_safe_with_no_real_call (test.backend.qa.test_generation.GroundedGenerationTests.test_missing_openai_configuration_safe_with_no_real_call) ... ok
+test_new_student_turn_during_provider_prevents_wrong_answer_attachment (test.backend.qa.test_generation.GroundedGenerationTests.test_new_student_turn_during_provider_prevents_wrong_answer_attachment) ... ok
+test_no_history_email_or_manual_title_sent_and_title_preserved (test.backend.qa.test_generation.GroundedGenerationTests.test_no_history_email_or_manual_title_sent_and_title_preserved) ... ok
+test_non_tier1_and_invalid_evidence_blocked_before_provider (test.backend.qa.test_generation.GroundedGenerationTests.test_non_tier1_and_invalid_evidence_blocked_before_provider) ... ok
+test_only_selected_evidence_sent_no_other_corpus_or_backend_metadata (test.backend.qa.test_generation.GroundedGenerationTests.test_only_selected_evidence_sent_no_other_corpus_or_backend_metadata) ... ok
+test_provider_failure_safe_and_no_assistant_or_citations (test.backend.qa.test_generation.GroundedGenerationTests.test_provider_failure_safe_and_no_assistant_or_citations) ... ok
+test_source_changes_during_provider_no_answer_saved (test.backend.qa.test_generation.GroundedGenerationTests.test_source_changes_during_provider_no_answer_saved) ... ok
+test_unindexed_deleted_or_changed_evidence_blocked_before_provider (test.backend.qa.test_generation.GroundedGenerationTests.test_unindexed_deleted_or_changed_evidence_blocked_before_provider) ... ok
+test_incomplete_refusal_and_tool_output_fail_closed (test.backend.qa.test_generation.Tier1ProviderTests.test_incomplete_refusal_and_tool_output_fail_closed) ... ok
+test_malformed_json_duplicate_keys_and_nonjson_fail (test.backend.qa.test_generation.Tier1ProviderTests.test_malformed_json_duplicate_keys_and_nonjson_fail) ... ok
+test_missing_or_invalid_model_and_key_fail_before_sdk_call (test.backend.qa.test_generation.Tier1ProviderTests.test_missing_or_invalid_model_and_key_fail_before_sdk_call) ... ok
+test_provider_exception_safe_no_secret_or_raw_details (test.backend.qa.test_generation.Tier1ProviderTests.test_provider_exception_safe_no_secret_or_raw_details) ... ok
+test_responses_adapter_uses_configured_model_schema_no_history_and_no_storage (test.backend.qa.test_generation.Tier1ProviderTests.test_responses_adapter_uses_configured_model_schema_no_history_and_no_storage) ... ok
+test_citation_write_failure_rolls_back_assistant_without_external_retry (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_citation_write_failure_rolls_back_assistant_without_external_retry)
+Atomic encrypted persistence cannot leave an uncited answer or generate another. ... ok
+test_fully_supported_multipart_question_is_accepted (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_fully_supported_multipart_question_is_accepted)
+Both requested definitions can remain Tier 1 with their own valid citations. ... ok
+test_generation_provider_failure_is_not_evidence_insufficiency (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_generation_provider_failure_is_not_evidence_insufficiency)
+Do not invoke Tier 2 or expose provider exception details after failed assessment. ... ok
+test_guest_and_student_share_policy_and_student_persists_exactly_once (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_guest_and_student_share_policy_and_student_persists_exactly_once)
+The same evidence/prompt governs both audiences; only students write encrypted turns. ... ok
+test_invalid_output_never_persists_as_tier1_and_recovers_with_technical_reason (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_invalid_output_never_persists_as_tier1_and_recovers_with_technical_reason)
+Strict rejection remains intact; a separately generated Tier 2 answer may be saved. ... ok
+test_normal_top_five_preserve_cosine_order_without_a_floor (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_normal_top_five_preserve_cosine_order_without_a_floor)
+Mixed scores, including a negative fifth candidate, survive in retrieval order. ... ok
+test_retrieval_failure_keeps_technical_reason (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_retrieval_failure_keeps_technical_reason)
+Embedding failure bypasses support assessment and keeps the retrieval notice. ... ok
+test_stale_evidence_is_not_relabelled_as_insufficient (test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_stale_evidence_is_not_relabelled_as_insufficient)
+Eligibility changes during generation invalidate a previously supported answer. ... ok
+test_config_database_failure_and_provider_failure_are_controlled_and_scope_resets (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_config_database_failure_and_provider_failure_are_controlled_and_scope_resets) ... ok
+test_csrf_required_and_stale_role_rechecked (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_csrf_required_and_stale_role_rechecked) ... ok
+test_diagnostics_record_model_without_answer_or_credentials (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_diagnostics_record_model_without_answer_or_credentials) ... ok
+test_environment_default_read_only_and_shared_by_both_adapters (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_environment_default_read_only_and_shared_by_both_adapters) ... ok
+test_every_approved_model_can_be_saved_and_used_by_both_mocked_adapters (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_every_approved_model_can_be_saved_and_used_by_both_mocked_adapters)
+All choices retain strict schemas and bounded output without live provider calls. ... ok
+test_guest_student_disabled_staff_and_nonstaff_superuser_denied (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_guest_student_disabled_staff_and_nonstaff_superuser_denied) ... ok
+test_invalid_unused_tier_does_not_block_valid_generation_tier (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_invalid_unused_tier_does_not_block_valid_generation_tier) ... ok
+test_missing_or_unapproved_environment_fails_without_openai_call (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_missing_or_unapproved_environment_fails_without_openai_call) ... ok
+test_model_change_audit_survives_administrator_deletion (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_model_change_audit_survives_administrator_deletion) ... ok
+test_reject_unapproved_models_missing_confirmation_and_injected_fields (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_reject_unapproved_models_missing_confirmation_and_injected_fields) ... ok
+test_save_persists_across_fresh_client_and_provider_construction_with_audit (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_save_persists_across_fresh_client_and_provider_construction_with_audit) ... ok
+test_singleton_database_constraint_and_safe_corrupt_override (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_singleton_database_constraint_and_safe_corrupt_override) ... ok
+test_tier2_new_request_uses_persisted_model_and_same_safe_parameters (test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_tier2_new_request_uses_persisted_model_and_same_safe_parameters) ... ok
+test_admin_cannot_load_even_own_conversation (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_admin_cannot_load_even_own_conversation) ... ok
+test_auth_cross_user_and_admin_access_blocked (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_auth_cross_user_and_admin_access_blocked) ... ok
+test_auth_follow_up_retrieval_and_grounded_context (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_auth_follow_up_retrieval_and_grounded_context) ... ok
+test_completed_turn_retry_rejected_without_second_provider_call (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_completed_turn_retry_rejected_without_second_provider_call) ... ok
+test_cross_user_history_denied_before_decryption (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_cross_user_history_denied_before_decryption) ... ok
+test_current_turn_changed_before_generation_blocks_even_identical_question (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_current_turn_changed_before_generation_blocks_even_identical_question) ... ok
+test_current_turn_changed_during_provider_call_blocks_assistant (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_current_turn_changed_during_provider_call_blocks_assistant) ... ok
+test_encrypted_authenticated_pair_stored_once (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_encrypted_authenticated_pair_stored_once) ... ok
+test_failed_generation_retry_has_one_student_one_assistant (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_failed_generation_retry_has_one_student_one_assistant) ... ok
+test_foreign_anchor_cannot_load_history (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_foreign_anchor_cannot_load_history) ... ok
+test_guest_cannot_request_storage_and_auth_cannot_supply_client_history (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_guest_cannot_request_storage_and_auth_cannot_supply_client_history) ... ok
+test_guest_follow_up_context_in_memory_no_chat_writes (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_guest_follow_up_context_in_memory_no_chat_writes) ... ok
+test_guest_provider_failure_safe_no_persistence (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_guest_provider_failure_safe_no_persistence) ... ok
+test_hallucinated_prior_marker_rejected_and_only_external_answer_saved (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_hallucinated_prior_marker_rejected_and_only_external_answer_saved) ... ok
+test_identical_question_after_completed_answer_is_new_turn_without_id (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_identical_question_after_completed_answer_is_new_turn_without_id) ... ok
+test_invalid_config_or_question_does_not_persist (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_invalid_config_or_question_does_not_persist) ... ok
+test_no_ciphertext_email_title_or_identifiers_in_prompt (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_no_ciphertext_email_title_or_identifiers_in_prompt) ... ok
+test_old_corrupt_message_excluded (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_old_corrupt_message_excluded) ... ok
+test_preappended_current_question_reused_with_id (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_preappended_current_question_reused_with_id) ... ok
+test_preappended_current_question_reused_without_id (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_preappended_current_question_reused_without_id) ... ok
+test_recent_decryption_failure_rolls_back_new_student_turn (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_recent_decryption_failure_rolls_back_new_student_turn) ... ok
+test_stored_context_character_budget_stops_decryption (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_stored_context_character_budget_stops_decryption) ... ok
+test_stored_context_count_and_current_turn_excluded (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_stored_context_count_and_current_turn_excluded) ... ok
+test_tier1_insufficient_support_fallback_retains_same_context_and_turn (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_tier1_insufficient_support_fallback_retains_same_context_and_turn) ... ok
+test_tier2_all_reason_notices_and_context_preserved (test.backend.qa.test_multiturn.MultiTurnRAGTests.test_tier2_all_reason_notices_and_context_preserved) ... ok
+test_default_provider_reuses_phase10_sdk_contract_with_no_query_storage (test.backend.qa.test_retrieval.RetrievalAdapterTests.test_default_provider_reuses_phase10_sdk_contract_with_no_query_storage) ... ok
+test_missing_provider_configuration_is_controlled (test.backend.qa.test_retrieval.RetrievalAdapterTests.test_missing_provider_configuration_is_controlled) ... ok
+test_real_adapter_failure_is_mocked_and_returns_safe_outcome (test.backend.qa.test_retrieval.RetrievalAdapterTests.test_real_adapter_failure_is_mocked_and_returns_safe_outcome) ... ok
+test_all_non_indexed_statuses_are_excluded_even_with_better_vectors (test.backend.qa.test_retrieval.RetrievalTests.test_all_non_indexed_statuses_are_excluded_even_with_better_vectors) ... ok
+test_all_sources_losing_eligibility_during_embedding_returns_no_results (test.backend.qa.test_retrieval.RetrievalTests.test_all_sources_losing_eligibility_during_embedding_returns_no_results) ... ok
+test_bad_retrieval_configuration_skips_database_and_provider (test.backend.qa.test_retrieval.RetrievalTests.test_bad_retrieval_configuration_skips_database_and_provider) ... ok
+test_configurable_top_k_limits_the_database_query (test.backend.qa.test_retrieval.RetrievalTests.test_configurable_top_k_limits_the_database_query) ... ok
+test_database_failure_before_embedding_is_distinct_from_no_results (test.backend.qa.test_retrieval.RetrievalTests.test_database_failure_before_embedding_is_distinct_from_no_results) ... ok
+test_database_failure_during_search_is_controlled_and_preserves_data (test.backend.qa.test_retrieval.RetrievalTests.test_database_failure_during_search_is_controlled_and_preserves_data) ... ok
+test_default_service_uses_central_settings (test.backend.qa.test_retrieval.RetrievalTests.test_default_service_uses_central_settings) ... ok
+test_empty_corpus_skips_paid_embedding (test.backend.qa.test_retrieval.RetrievalTests.test_empty_corpus_skips_paid_embedding) ... ok
+test_equal_distances_have_deterministic_source_then_chunk_order (test.backend.qa.test_retrieval.RetrievalTests.test_equal_distances_have_deterministic_source_then_chunk_order) ... ok
+test_fixed_storage_dimensions_and_nonfinite_values_are_enforced_by_postgresql (test.backend.qa.test_retrieval.RetrievalTests.test_fixed_storage_dimensions_and_nonfinite_values_are_enforced_by_postgresql) ... ok
+test_indexed_source_without_chunks_is_controlled (test.backend.qa.test_retrieval.RetrievalTests.test_indexed_source_without_chunks_is_controlled) ... ok
+test_invalid_questions_are_rejected_before_database_or_provider_calls (test.backend.qa.test_retrieval.RetrievalTests.test_invalid_questions_are_rejected_before_database_or_provider_calls) ... ok
+test_malformed_and_zero_query_vectors_are_rejected_without_search (test.backend.qa.test_retrieval.RetrievalTests.test_malformed_and_zero_query_vectors_are_rejected_without_search) ... ok
+test_malformed_stored_metadata_is_a_controlled_data_failure (test.backend.qa.test_retrieval.RetrievalTests.test_malformed_stored_metadata_is_a_controlled_data_failure) ... ok
+test_missing_embeddings_and_blank_text_are_excluded (test.backend.qa.test_retrieval.RetrievalTests.test_missing_embeddings_and_blank_text_are_excluded) ... ok
+test_no_indexed_sources_skips_paid_embedding (test.backend.qa.test_retrieval.RetrievalTests.test_no_indexed_sources_skips_paid_embedding) ... ok
+test_no_results_with_explicit_cutoff_is_not_a_technical_failure (test.backend.qa.test_retrieval.RetrievalTests.test_no_results_with_explicit_cutoff_is_not_a_technical_failure) ... ok
+test_only_missing_or_zero_embeddings_are_not_searchable (test.backend.qa.test_retrieval.RetrievalTests.test_only_missing_or_zero_embeddings_are_not_searchable) ... ok
+test_optional_distance_filter_is_inclusive_and_disabled_by_default (test.backend.qa.test_retrieval.RetrievalTests.test_optional_distance_filter_is_inclusive_and_disabled_by_default) ... ok
+test_preserves_page_slide_locator_title_and_full_phase9_metadata (test.backend.qa.test_retrieval.RetrievalTests.test_preserves_page_slide_locator_title_and_full_phase9_metadata) ... ok
+test_provider_and_configuration_errors_have_safe_structured_outcomes (test.backend.qa.test_retrieval.RetrievalTests.test_provider_and_configuration_errors_have_safe_structured_outcomes) ... ok
+test_query_is_embedded_unchanged_and_never_persisted (test.backend.qa.test_retrieval.RetrievalTests.test_query_is_embedded_unchanged_and_never_persisted) ... ok
+test_real_sql_error_is_contained_in_a_savepoint (test.backend.qa.test_retrieval.RetrievalTests.test_real_sql_error_is_contained_in_a_savepoint) ... ok
+test_searches_across_sources_and_source_types (test.backend.qa.test_retrieval.RetrievalTests.test_searches_across_sources_and_source_types) ... ok
+test_source_becoming_pending_deletion_during_embedding_is_excluded (test.backend.qa.test_retrieval.RetrievalTests.test_source_becoming_pending_deletion_during_embedding_is_excluded) ... ok
+test_unexpected_internal_failure_does_not_leak_details (test.backend.qa.test_retrieval.RetrievalTests.test_unexpected_internal_failure_does_not_leak_details) ... ok
+test_unsupported_provider_model_is_rejected (test.backend.qa.test_retrieval.RetrievalTests.test_unsupported_provider_model_is_rejected) ... ok
+test_weak_and_negative_scores_do_not_trigger_routing_or_generation (test.backend.qa.test_retrieval.RetrievalTests.test_weak_and_negative_scores_do_not_trigger_routing_or_generation) ... ok
+test_website_url_and_section_metadata_are_preserved (test.backend.qa.test_retrieval.RetrievalTests.test_website_url_and_section_metadata_are_preserved) ... ok
+test_wrong_query_vector_count_is_rejected (test.backend.qa.test_retrieval.RetrievalTests.test_wrong_query_vector_count_is_rejected) ... ok
+test_zero_stored_vector_is_excluded_from_cosine_search (test.backend.qa.test_retrieval.RetrievalTests.test_zero_stored_vector_is_excluded_from_cosine_search) ... ok
+test_database_retrieval_failure_routes_failure_not_insufficient (test.backend.qa.test_routing.RoutingIntegrationTests.test_database_retrieval_failure_routes_failure_not_insufficient) ... ok
+test_empty_corpus_routes_empty_without_provider_calls (test.backend.qa.test_routing.RoutingIntegrationTests.test_empty_corpus_routes_empty_without_provider_calls) ... ok
+test_indexed_but_unembedded_material_routes_empty (test.backend.qa.test_routing.RoutingIntegrationTests.test_indexed_but_unembedded_material_routes_empty) ... ok
+test_invalid_question_retains_input_failure_for_future_api_validation (test.backend.qa.test_routing.RoutingIntegrationTests.test_invalid_question_retains_input_failure_for_future_api_validation) ... ok
+test_legacy_threshold_override_does_not_change_retrieval_candidates (test.backend.qa.test_routing.RoutingIntegrationTests.test_legacy_threshold_override_does_not_change_retrieval_candidates)
+An explicit retrieval cutoff still works; the legacy routing value is inert. ... ok
+test_low_similarity_through_pgvector_still_reaches_assessment (test.backend.qa.test_routing.RoutingIntegrationTests.test_low_similarity_through_pgvector_still_reaches_assessment)
+Low-scoring evidence reaches generation without a similarity support verdict. ... ok
+test_missing_embedding_configuration_routes_failure (test.backend.qa.test_routing.RoutingIntegrationTests.test_missing_embedding_configuration_routes_failure) ... ok
+test_negative_similarity_through_pgvector_is_left_to_semantic_assessment (test.backend.qa.test_routing.RoutingIntegrationTests.test_negative_similarity_through_pgvector_is_left_to_semantic_assessment)
+The ranking layer does not claim to understand a question's meaning. ... ok
+test_non_indexed_sources_route_empty_even_with_matching_vectors (test.backend.qa.test_routing.RoutingIntegrationTests.test_non_indexed_sources_route_empty_even_with_matching_vectors) ... ok
+test_provider_failure_routes_failure_not_insufficient (test.backend.qa.test_routing.RoutingIntegrationTests.test_provider_failure_routes_failure_not_insufficient) ... ok
+test_routing_never_writes_chunks_chats_citations_or_decisions (test.backend.qa.test_routing.RoutingIntegrationTests.test_routing_never_writes_chunks_chats_citations_or_decisions) ... ok
+test_supported_question_through_pgvector_routes_tier1_with_location (test.backend.qa.test_routing.RoutingIntegrationTests.test_supported_question_through_pgvector_routes_tier1_with_location) ... ok
+test_broken_transaction_blocks_technical_recovery (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_broken_transaction_blocks_technical_recovery) ... ok
+test_encrypted_fallback_saved_once_and_stale_retry_cannot_duplicate (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_encrypted_fallback_saved_once_and_stale_retry_cannot_duplicate) ... ok
+test_explicit_insufficiency_remains_evidence_based (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_explicit_insufficiency_remains_evidence_based) ... ok
+test_forged_technical_decision_rejected_before_generation (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_forged_technical_decision_rejected_before_generation) ... ok
+test_http_recovery_notice_and_private_content_free_diagnostics (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_http_recovery_notice_and_private_content_free_diagnostics) ... ok
+test_incomplete_refusals_and_content_filter_never_recover (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_incomplete_refusals_and_content_filter_never_recover) ... ok
+test_lost_conversation_access_blocks_external_generation (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_lost_conversation_access_blocks_external_generation) ... ok
+test_real_sdk_adapter_uses_separate_models_for_malformed_reply_recovery (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_real_sdk_adapter_uses_separate_models_for_malformed_reply_recovery) ... ok
+test_tier2_failure_retains_technical_reason_without_fallback_loops (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_failure_retains_technical_reason_without_fallback_loops) ... ok
+test_valid_quotation_repair_stays_tier1_and_invalid_repairs_keep_citation_reason (test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_valid_quotation_repair_stays_tier1_and_invalid_repairs_keep_citation_reason) ... ok
+test_actual_stream_limit_returns_413_without_file_or_source (test.thesis_verification.edge_case_test.E01.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source) ... ok
+test_missing_empty_unsupported_and_mismatched_files_rejected (test.thesis_verification.edge_case_test.E01.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected) ... ok
+test_retry_restarts_extraction_and_replaces_partial_chunks (test.thesis_verification.edge_case_test.E03.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks) ... ok
+test_zero_vector_fails_and_next_source_still_indexes (test.thesis_verification.edge_case_test.E03.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes)
+Legal pgvector zero values must fail ingestion rather than publish unusable evidence. ... ok
+test_insufficient_evidence_is_distinct_from_retrieval_failure (test.thesis_verification.edge_case_test.E04.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure)
+Semantic refusal and technical retrieval failure keep distinct HTTP notices. ... ok
+test_empty_corpus_remains_distinct_and_skips_embedding (test.thesis_verification.edge_case_test.E04.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding)
+No source material needs neither a query embedding nor a grounded assessment. ... ok
+test_citation_failures_recover_without_regeneration_or_guest_persistence (test.thesis_verification.edge_case_test.E05.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence) ... ok
+test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp (test.thesis_verification.edge_case_test.E06.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp) ... ok
+test_encryption_failure_after_provider_does_not_write_partial_answer (test.thesis_verification.edge_case_test.E06.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer) ... ok
+test_provider_failure_or_refusal_during_quotation_repair_does_not_recover (test.thesis_verification.edge_case_test.E06.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover) ... ok
+test_tier2_persistence_failure_cannot_report_success (test.thesis_verification.edge_case_test.E06.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success) ... ok
+test_login_requires_csrf_even_for_anonymous_requests (test.thesis_verification.edge_case_test.E07.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests) ... ok
+test_csrf_and_cross_origin_required_for_mutations (test.thesis_verification.edge_case_test.E07.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations) ... ok
+test_staff_superusers_and_disabled_accounts_denied_even_owned_records (test.thesis_verification.edge_case_test.E07.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records) ... ok
+test_final_source_query_failure_is_controlled_and_does_not_recover (test.thesis_verification.edge_case_test.E08.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover) ... ok
+test_stale_sources_recover_after_transaction_with_original_bounded_context (test.thesis_verification.edge_case_test.E08.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context) ... ok
+test_request_reset_then_new_password_login_and_token_replay_rejected (test.thesis_verification.functional_test.FT01.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected) ... ok
+test_email_login_rotates_session_and_returns_only_safe_identity (test.thesis_verification.functional_test.FT01.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity) ... ok
+test_logout_requires_post_and_current_csrf_then_invalidates_session (test.thesis_verification.functional_test.FT01.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session) ... ok
+test_full_flow_creates_student_only_after_verification_and_logs_in (test.thesis_verification.functional_test.FT01.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in)
+Account completion authenticates immediately without a second login request. ... ok
+test_completion_updates_same_owner_role_permissions_history_session_and_login (test.thesis_verification.functional_test.FT01.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login) ... ok
+test_deletion_is_durable_idempotent_and_undo_keeps_account (test.thesis_verification.functional_test.FT01.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account)
+Repeated clicks cannot extend grace; undo keeps data and authenticated session. ... ok
+test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session (test.thesis_verification.functional_test.FT01.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session) ... ok
+test_guest_empty_corpus_tier2_notice_and_no_citations (test.thesis_verification.functional_test.FT02.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations)
+Empty corpus has its own external notice and never persists guest history. ... ok
+test_guest_tier1_returns_only_safe_citation_snapshots (test.thesis_verification.functional_test.FT02.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots)
+Guest course answers have valid citations and no permanent conversation data. ... ok
+test_chat_deletion_requires_confirmation_and_cascades_only_owned_history (test.thesis_verification.functional_test.FT03.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history) ... ok
+test_foreign_and_unknown_chat_are_404_for_every_owner_operation (test.thesis_verification.functional_test.FT03.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation) ... ok
+test_later_question_keeps_first_title_and_sequence_order (test.thesis_verification.functional_test.FT03.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order) ... ok
+test_rename_after_first_question_encrypts_title_and_keeps_messages (test.thesis_verification.functional_test.FT03.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages) ... ok
+test_reopen_after_logout_and_login_restores_decrypted_history (test.thesis_verification.functional_test.FT03.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history) ... ok
+test_authenticated_tier1_persists_encrypted_messages_and_citations (test.thesis_verification.functional_test.FT04.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations)
+Owner requests save exactly one encrypted turn pair and source-linked citation. ... ok
+test_citation_position_is_original_marker_not_renumbered (test.thesis_verification.functional_test.FT04.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered) ... ok
+test_actual_empty_corpus_routes_to_external_without_embedding_call (test.thesis_verification.functional_test.FT05.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call) ... ok
+test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2 (test.thesis_verification.functional_test.FT05.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2) ... ok
+test_malformed_structure_empty_answer_and_invalid_citation_shape_recover (test.thesis_verification.functional_test.FT05.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover) ... ok
+test_guest_student_and_disabled_admin_are_rejected (test.thesis_verification.functional_test.FT06.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected) ... ok
+test_password_change_is_hashed_timestamped_retains_session_without_email (test.thesis_verification.functional_test.FT06.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email) ... ok
+test_success_preserves_account_role_permissions_session_and_consumes_proof (test.thesis_verification.functional_test.FT06.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof) ... ok
+test_staff_uses_same_login_with_admin_role_and_no_internal_metadata (test.thesis_verification.functional_test.FT06.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata) ... ok
+test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair (test.thesis_verification.integration_test.I03.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair) ... ok
+test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2 (test.thesis_verification.integration_test.I03.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2) ... ok
+test_ciphertext_cannot_be_copied_to_another_chat_message_or_title (test.thesis_verification.integration_test.I04.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title) ... ok
+test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext (test.thesis_verification.integration_test.I04.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext) ... ok
+test_unauthorized_access_never_attempts_decryption (test.thesis_verification.integration_test.I04.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption) ... ok
+test_snapshots_for_website_pptx_docx_and_multiple_citations (test.thesis_verification.integration_test.I05.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations) ... ok
+test_source_deletion_preserves_snapshots_and_encrypted_answer (test.thesis_verification.integration_test.I05.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer) ... ok
+test_audit_failure_rolls_back_configuration (test.thesis_verification.integration_test.I06.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration) ... AI model configuration operation failed.
+ok
+test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited (test.thesis_verification.integration_test.I06.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited) ... ok
+test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores (test.thesis_verification.integration_test.I08.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores) ... ok
+test_high_similarity_still_requires_semantic_support (test.thesis_verification.unit_test.U04.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support)
+Near-domain similarity cannot overrule a supported=false assessment. ... ok
+test_low_similarity_supported_answer_reaches_both_validation_layers (test.thesis_verification.unit_test.U04.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers)
+A valid answer citing score 0.322 succeeds after routing AND generation checks. ... ok
+test_partial_support_dispatches_external_without_course_citations (test.thesis_verification.unit_test.U04.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations)
+A supported filtering definition cannot cover an absent fold implementation. ... ok
+test_retrieval_failure_has_its_own_diagnostic_category (test.thesis_verification.unit_test.U05.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category) ... ok
+test_security_provider_and_integrity_failures_never_trigger_recovery (test.thesis_verification.unit_test.U05.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery) ... ok
+test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation (test.thesis_verification.unit_test.U06.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation) ... ok
+test_request_snapshot_and_context_isolation (test.thesis_verification.unit_test.U06.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation) ... ok
+test_tier1_insufficient_then_tier2_uses_original_snapshot (test.thesis_verification.unit_test.U06.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot) ... ok
+test_preexisting_conversation_migrates_as_active_without_ciphertext_changes (test.backend.chat.test_archiving.ArchiveMigrationTests.test_preexisting_conversation_migrates_as_active_without_ciphertext_changes)
+Exercise the real additive migration in the disposable test database only. ... ok
+test_tampered_malformed_and_plaintext_bytes_fail_closed (test.backend.chat.test_storage.ChatEncryptionTests.test_tampered_malformed_and_plaintext_bytes_fail_closed) ... ok
+test_titles_are_deterministic_bounded_and_handle_symbol_questions (test.backend.chat.test_storage.ChatEncryptionTests.test_titles_are_deterministic_bounded_and_handle_symbol_questions) ... ok
+test_unicode_multiline_roundtrip_and_randomized_ciphertext (test.backend.chat.test_storage.ChatEncryptionTests.test_unicode_multiline_roundtrip_and_randomized_ciphertext) ... ok
+test_unsupported_encrypted_payload_is_rejected (test.backend.chat.test_storage.ChatEncryptionTests.test_unsupported_encrypted_payload_is_rejected) ... ok
+test_wrong_missing_or_invalid_key_never_returns_plaintext (test.backend.chat.test_storage.ChatEncryptionTests.test_wrong_missing_or_invalid_key_never_returns_plaintext) ... ok
+test_wrong_record_context_is_rejected (test.backend.chat.test_storage.ChatEncryptionTests.test_wrong_record_context_is_rejected) ... ok
+test_allowed_origin_can_bootstrap_csrf_with_credentials (test.backend.config.test_environment.BrowserOriginTests.test_allowed_origin_can_bootstrap_csrf_with_credentials)
+Return an exact allowed origin and credential permission, never a wildcard. ... ok
+test_disallowed_origin_has_no_cors_permission (test.backend.config.test_environment.BrowserOriginTests.test_disallowed_origin_has_no_cors_permission)
+A successful public response does not grant an unlisted origin browser access. ... ok
+test_https_redirect_and_secure_csrf_cookie (test.backend.config.test_environment.BrowserOriginTests.test_https_redirect_and_secure_csrf_cookie)
+Production HTTP redirects while HTTPS CSRF bootstrap returns a secure cookie. ... ok
+test_preflight_allows_csrf_and_json_headers (test.backend.config.test_environment.BrowserOriginTests.test_preflight_allows_csrf_and_json_headers)
+Vite can request a credentialed JSON POST carrying X-CSRFToken. ... ok
+test_safe_account_errors_keep_allowed_cors_headers (test.backend.config.test_environment.BrowserOriginTests.test_safe_account_errors_keep_allowed_cors_headers)
+The browser can read a controlled failure without being granted wider origin access. ... Unexpected account service failure; returning a safe response.
+ok
+test_trusted_origin_still_requires_valid_csrf_token (test.backend.config.test_environment.BrowserOriginTests.test_trusted_origin_still_requires_valid_csrf_token)
+Origin allowlisting supplements rather than disables CSRF validation. ... ok
+test_trusted_proxy_https_prevents_redirect_loop (test.backend.config.test_environment.BrowserOriginTests.test_trusted_proxy_https_prevents_redirect_loop)
+An opted-in proxy can report TLS termination; deployment must enforce header trust. ... ok
+test_untrusted_forwarded_https_cannot_bypass_redirect (test.backend.config.test_environment.BrowserOriginTests.test_untrusted_forwarded_https_cannot_bypass_redirect)
+Direct-server configuration ignores a spoofed proxy HTTPS header. ... ok
+test_valid_token_does_not_authorize_untrusted_origin (test.backend.config.test_environment.BrowserOriginTests.test_valid_token_does_not_authorize_untrusted_origin)
+A copied token cannot authorize an untrusted browser origin. ... ok
+test_boolean_and_list_parsing (test.backend.config.test_environment.EnvironmentConfigurationTests.test_boolean_and_list_parsing)
+Trim values and reject typos rather than silently weakening security. ... ok
+test_console_email_rejected_outside_development (test.backend.config.test_environment.EnvironmentConfigurationTests.test_console_email_rejected_outside_development)
+Console output exposes verification/reset tokens and cannot be the production mailer. ... ok
+test_explicit_security_environment_overrides (test.backend.config.test_environment.EnvironmentConfigurationTests.test_explicit_security_environment_overrides)
+Deployment flags and origin lists come from environment values with clear types. ... ok
+test_invalid_login_rates_cannot_disable_protection (test.backend.config.test_environment.EnvironmentConfigurationTests.test_invalid_login_rates_cannot_disable_protection)
+A zero budget or invalid time unit is a configuration error, not a silent bypass. ... ok
+test_local_defaults_do_not_force_https (test.backend.config.test_environment.EnvironmentConfigurationTests.test_local_defaults_do_not_force_https)
+DEBUG development supports HTTP and only the exact localhost Vite origin. ... ok
+test_origins_reject_wildcards_credentials_paths_and_bad_ports (test.backend.config.test_environment.EnvironmentConfigurationTests.test_origins_reject_wildcards_credentials_paths_and_bad_ports)
+Origin trust must not expand into wildcard or arbitrary URL matching. ... ok
+test_production_defaults_require_https_and_trust_no_proxy (test.backend.config.test_environment.EnvironmentConfigurationTests.test_production_defaults_require_https_and_trust_no_proxy)
+Production has secure cookies/redirects and no implicit browser/proxy trust. ... ok
+test_production_reset_destination_requires_https (test.backend.config.test_environment.EnvironmentConfigurationTests.test_production_reset_destination_requires_https)
+Password-reset credentials cannot be delivered to a plaintext production URL. ... ok
+test_proxy_header_and_integer_validation (test.backend.config.test_environment.EnvironmentConfigurationTests.test_proxy_header_and_integer_validation)
+Invalid proxy trust/count and HSTS values fail without echoing input values. ... ok
+test_all_operations_have_role_and_unique_identifier (test.backend.config.test_openapi.OpenAPITests.test_all_operations_have_role_and_unique_identifier)
+Role information is explicit; operation identifiers are stable and unique. ... ok
+test_binary_upload_and_safe_source_outputs (test.backend.config.test_openapi.OpenAPITests.test_binary_upload_and_safe_source_outputs)
+Upload is one binary file; source responses contain no storage paths. ... ok
+test_blank_lifecycle_values_and_safe_failure_contract (test.backend.config.test_openapi.OpenAPITests.test_blank_lifecycle_values_and_safe_failure_contract)
+Initial queued stages and student-message tiers legitimately contain empty text. ... ok
+test_cookie_authentication_and_guest_alternative (test.backend.config.test_openapi.OpenAPITests.test_cookie_authentication_and_guest_alternative)
+Document browser-managed Django sessions without a bearer/JWT scheme. ... ok
+test_every_existing_rest_method_is_documented (test.backend.config.test_openapi.OpenAPITests.test_every_existing_rest_method_is_documented)
+Compare live URL registrations and view methods with generated operations. ... ok
+test_every_mutation_documents_csrf (test.backend.config.test_openapi.OpenAPITests.test_every_mutation_documents_csrf)
+Even public registration/login and guest QA require CSRF headers. ... ok
+test_pagination_matches_existing_response (test.backend.config.test_openapi.OpenAPITests.test_pagination_matches_existing_response)
+Every existing paginated collection has count/links/results, not a bare array. ... ok
+test_passwords_are_write_only_and_sensitive_storage_is_absent (test.backend.config.test_openapi.OpenAPITests.test_passwords_are_write_only_and_sensitive_storage_is_absent)
+Password widgets are input-only; no secret or ciphertext storage contracts leak. ... ok
+test_reset_proof_is_documented_only_in_post_bodies (test.backend.config.test_openapi.OpenAPITests.test_reset_proof_is_documented_only_in_post_bodies)
+Documentation must not encourage reset credentials in access-loggable URLs. ... ok
+test_schema_endpoint_is_public_and_database_free (test.backend.config.test_openapi.OpenAPITests.test_schema_endpoint_is_public_and_database_free)
+A guest can request JSON OpenAPI without accessing application records. ... ok
+test_schema_valid_and_metadata (test.backend.config.test_openapi.OpenAPITests.test_schema_valid_and_metadata)
+Validate OpenAPI itself and the requested professional metadata. ... ok
+test_swagger_page_local_assets_and_fresh_csrf (test.backend.config.test_openapi.OpenAPITests.test_swagger_page_local_assets_and_fresh_csrf)
+Swagger renders locally and fetches fresh CSRF instead of persisting credentials. ... ok
+test_tier_contracts_and_fallback_reasons (test.backend.config.test_openapi.OpenAPITests.test_tier_contracts_and_fallback_reasons)
+Tier 1 cites course evidence; Tier 2 cannot carry course citations. ... ok
+test_direct_unexpected_exception_logs_class_without_private_value (test.backend.config.test_security_boundaries.ApiInfrastructureBoundaryTests.test_direct_unexpected_exception_logs_class_without_private_value)
+Propagating exceptions remain diagnosable without logging request/exception values. ... ok
+test_expected_statuses_and_non_api_errors_are_preserved (test.backend.config.test_security_boundaries.ApiInfrastructureBoundaryTests.test_expected_statuses_and_non_api_errors_are_preserved)
+Validation, permission, missing-object and controlled service errors retain shape. ... ok
+test_outer_security_middleware_failure_is_also_redacted (test.backend.config.test_security_boundaries.ApiInfrastructureBoundaryTests.test_outer_security_middleware_failure_is_also_redacted)
+The boundary wraps even middleware formerly located outside it. ... Internal Server Error: /api/chat/conversations/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/chat/conversations/
+ok
+test_redaction_retains_existing_cors_and_security_headers (test.backend.config.test_security_boundaries.ApiInfrastructureBoundaryTests.test_redaction_retains_existing_cors_and_security_headers)
+Moving the boundary outward must not break credentialed error transport. ... Unexpected API infrastructure failure; returning a safe response.
+ok
+test_request_and_response_middleware_failures_are_safe_across_api_families (test.backend.config.test_security_boundaries.ApiInfrastructureBoundaryTests.test_request_and_response_middleware_failures_are_safe_across_api_families)
+Django-converted failures outside DRF cannot disclose debug HTML. ... Internal Server Error: /api/auth/csrf/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/auth/csrf/
+Internal Server Error: /api/qa/answer/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/qa/answer/
+Internal Server Error: /api/chat/conversations/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/chat/conversations/
+Internal Server Error: /api/knowledge/sources/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/knowledge/sources/
+Internal Server Error: /api/schema/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/schema/
+Internal Server Error: /api/docs/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 440, in __call__
+    response = self.process_request(request)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/docs/
+Internal Server Error: /api/auth/csrf/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/auth/csrf/
+Internal Server Error: /api/qa/answer/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/qa/answer/
+Internal Server Error: /api/chat/conversations/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/chat/conversations/
+Internal Server Error: /api/knowledge/sources/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/knowledge/sources/
+Internal Server Error: /api/schema/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/schema/
+Internal Server Error: /api/docs/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.13/site-packages/django/utils/deprecation.py", line 443, in __call__
+    response = self.process_response(request, response)
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic-private-infrastructure
+Unexpected API infrastructure failure; returning a safe response.
+Service Unavailable: /api/docs/
+ok
+test_builtin_admin_get_and_post_are_not_registered (test.backend.config.test_security_boundaries.DisabledDjangoAdminTests.test_builtin_admin_get_and_post_are_not_registered)
+Both entry paths and submission paths return 404 without an admin login form. ... ok
+test_custom_administrator_api_routes_remain_registered (test.backend.config.test_security_boundaries.DisabledDjangoAdminTests.test_custom_administrator_api_routes_remain_registered)
+Only Django's portal is disabled; product administration remains available. ... ok
+test_adjacent_segments_pack_with_all_locators_and_offsets (test.backend.knowledge.test_chunking.ChunkingTests.test_adjacent_segments_pack_with_all_locators_and_offsets) ... ok
+test_chunk_location_offsets_match_cleaned_segment_slices (test.backend.knowledge.test_chunking.ChunkingTests.test_chunk_location_offsets_match_cleaned_segment_slices) ... ok
+test_deterministic_output_without_mutating_extracted_content (test.backend.knowledge.test_chunking.ChunkingTests.test_deterministic_output_without_mutating_extracted_content) ... ok
+test_empty_and_invalid_content_handled (test.backend.knowledge.test_chunking.ChunkingTests.test_empty_and_invalid_content_handled) ... ok
+test_initial_config_and_invalid_configurations (test.backend.knowledge.test_chunking.ChunkingTests.test_initial_config_and_invalid_configurations) ... ok
+test_long_locator_label_is_bounded_full_location_remains (test.backend.knowledge.test_chunking.ChunkingTests.test_long_locator_label_is_bounded_full_location_remains) ... ok
+test_page_and_slide_boundaries_never_mix (test.backend.knowledge.test_chunking.ChunkingTests.test_page_and_slide_boundaries_never_mix) ... ok
+test_prefer_line_then_word_boundary_within_size (test.backend.knowledge.test_chunking.ChunkingTests.test_prefer_line_then_word_boundary_within_size) ... ok
+test_real_phase8_parser_outputs_flow_into_cleaning_and_chunking (test.backend.knowledge.test_chunking.ChunkingTests.test_real_phase8_parser_outputs_flow_into_cleaning_and_chunking) ... ok
+test_safety_limits_and_high_overlap_terminate (test.backend.knowledge.test_chunking.ChunkingTests.test_safety_limits_and_high_overlap_terminate) ... ok
+test_section_boundaries_remain_separate (test.backend.knowledge.test_chunking.ChunkingTests.test_section_boundaries_remain_separate) ... ok
+test_control_noise_and_line_separators (test.backend.knowledge.test_chunking.CleaningTests.test_control_noise_and_line_separators) ... ok
+test_explicit_spacing_preservation_and_idempotence (test.backend.knowledge.test_chunking.CleaningTests.test_explicit_spacing_preservation_and_idempotence) ... ok
+test_inline_code_quoted_spaces_and_unicode_punctuation (test.backend.knowledge.test_chunking.CleaningTests.test_inline_code_quoted_spaces_and_unicode_punctuation) ... ok
+test_multiline_strings_and_fences_preserve_blank_lines (test.backend.knowledge.test_chunking.CleaningTests.test_multiline_strings_and_fences_preserve_blank_lines) ... ok
+test_prose_whitespace_and_repeated_blank_lines (test.backend.knowledge.test_chunking.CleaningTests.test_prose_whitespace_and_repeated_blank_lines) ... ok
+test_scala_indentation_operators_comments_and_strings_preserved (test.backend.knowledge.test_chunking.CleaningTests.test_scala_indentation_operators_comments_and_strings_preserved) ... ok
+test_command_cannot_run_inside_outer_transaction (test.backend.knowledge.test_deletion.DeletionCommandTests.test_command_cannot_run_inside_outer_transaction) ... ok
+test_failure_summary_and_database_errors_are_safe (test.backend.knowledge.test_deletion.DeletionCommandTests.test_failure_summary_and_database_errors_are_safe) ... ok
+test_invalid_polling_interval_and_batch_size_rejected (test.backend.knowledge.test_deletion.DeletionCommandTests.test_invalid_polling_interval_and_batch_size_rejected) ... ok
+test_single_pass_dispatch_and_summary (test.backend.knowledge.test_deletion.DeletionCommandTests.test_single_pass_dispatch_and_summary) ... ok
+test_watch_polls_and_stops_cleanly (test.backend.knowledge.test_deletion.DeletionCommandTests.test_watch_polls_and_stops_cleanly) ... ok
+test_hash_is_exact_bounded_and_rewinds (test.backend.knowledge.test_duplicates.BinaryHashTests.test_hash_is_exact_bounded_and_rewinds)
+Reject unbounded reads and compare the digest with the reference bytes. ... ok
+test_read_failure_still_rewinds (test.backend.knowledge.test_duplicates.BinaryHashTests.test_read_failure_still_rewinds)
+A broken input cannot leave a partially consumed stream for another layer. ... ok
+test_different_bytes_same_and_different_names_allowed (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_different_bytes_same_and_different_names_allowed)
+Filename equality never prevents different binary content. ... ok
+test_every_surviving_status_reserves_the_hash (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_every_surviving_status_reserves_the_hash)
+Pending deletion and failure are reservations, not permission to reupload. ... ok
+test_failed_retry_keeps_identity (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_failed_retry_keeps_identity)
+Retry requeues the original source without clearing its hash reservation. ... ok
+test_hard_deletion_releases_hash (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_hard_deletion_releases_hash)
+Normal expired cleanup releases identity only after the source/file disappear. ... ok
+test_hash_is_private_and_client_cannot_supply_it (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_hash_is_private_and_client_cannot_supply_it)
+A digest is calculated from bytes and excluded from all public source fields. ... ok
+test_legacy_null_copy_still_blocks_when_canonical_is_gone (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_legacy_null_copy_still_blocks_when_canonical_is_gone)
+Unhashed legacy bytes remain reserved without modifying that legacy row. ... ok
+test_storage_failure_rolls_back_reserved_hash (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_storage_failure_rolls_back_reserved_hash)
+A failed storage attempt leaves no reservation that blocks a later retry. ... ok
+test_unique_violation_race_maps_only_expected_constraint (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_unique_violation_race_maps_only_expected_constraint)
+An existence-check miss is still a controlled duplicate before file storage. ... ok
+test_unrelated_integrity_error_is_not_duplicate (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_unrelated_integrity_error_is_not_duplicate)
+Only the named hash constraint becomes DUPLICATE_SOURCE. ... ok
+test_websites_remain_repeatable_with_null_hash (test.backend.knowledge.test_duplicates.DuplicateApiTests.test_websites_remain_repeatable_with_null_hash)
+URL duplicates are outside the file identity policy. ... ok
+test_staged_migration_preserves_duplicates_and_prefers_citation_relationship (test.backend.knowledge.test_duplicates.LegacyHashMigrationTests.test_staged_migration_preserves_duplicates_and_prefers_citation_relationship)
+Backfill one oldest indexed copy unless a cited copy is safer to retain. ... 1 legacy file sources were unavailable; their hashes remain NULL.
+ok
+test_all_text_is_validated_before_first_provider_request (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_all_text_is_validated_before_first_provider_request) ... ok
+test_batches_preserve_input_order_and_text (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_batches_preserve_input_order_and_text) ... ok
+test_business_service_validates_provider_results_independently (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_business_service_validates_provider_results_independently) ... ok
+test_empty_wrong_type_and_over_limit_requests_are_controlled (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_empty_wrong_type_and_over_limit_requests_are_controlled) ... ok
+test_unexpected_provider_failure_does_not_expose_exception_details (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_unexpected_provider_failure_does_not_expose_exception_details) ... ok
+test_utf8_byte_limit_accepts_boundary_without_truncating_text (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_utf8_byte_limit_accepts_boundary_without_truncating_text) ... ok
+test_wrong_provider_model_is_rejected (test.backend.knowledge.test_embeddings.EmbeddingBatchTests.test_wrong_provider_model_is_rejected) ... ok
+test_invalid_text_or_oversized_direct_batch_does_not_call_sdk (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_invalid_text_or_oversized_direct_batch_does_not_call_sdk) ... ok
+test_malformed_response_indices_count_model_and_structure_rejected (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_malformed_response_indices_count_model_and_structure_rejected) ... ok
+test_missing_key_or_unsupported_model_is_rejected_before_sdk_call (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_missing_key_or_unsupported_model_is_rejected_before_sdk_call) ... ok
+test_missing_or_malformed_configuration_is_controlled (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_missing_or_malformed_configuration_is_controlled)
+Reject missing/non-string key/model settings before constructing an SDK client. ... ok
+test_provider_exception_is_controlled_and_does_not_expose_credentials (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_provider_exception_is_controlled_and_does_not_expose_credentials) ... ok
+test_sdk_initialization_failure_is_controlled (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_sdk_initialization_failure_is_controlled) ... ok
+test_sdk_request_uses_environment_configuration_and_fixed_dimensions (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_sdk_request_uses_environment_configuration_and_fixed_dimensions) ... ok
+test_unordered_provider_response_restores_input_order (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_unordered_provider_response_restores_input_order) ... ok
+test_wrong_dimensions_and_nonfinite_or_nonnumeric_values_rejected (test.backend.knowledge.test_embeddings.OpenAIEmbeddingProviderTests.test_wrong_dimensions_and_nonfinite_or_nonnumeric_values_rejected) ... ok
+test_corrupt_documents_raise_controlled_error (test.backend.knowledge.test_extraction.FileExtractionTests.test_corrupt_documents_raise_controlled_error) ... invalid pdf header: b'corru'
+EOF marker not found
+ok
+test_empty_documents_raise_controlled_error (test.backend.knowledge.test_extraction.FileExtractionTests.test_empty_documents_raise_controlled_error) ... ok
+test_missing_or_unreadable_storage_has_safe_error (test.backend.knowledge.test_extraction.FileExtractionTests.test_missing_or_unreadable_storage_has_safe_error) ... ok
+test_office_expanded_package_size_limit (test.backend.knowledge.test_extraction.FileExtractionTests.test_office_expanded_package_size_limit) ... ok
+test_output_limit_returns_no_partial_result (test.backend.knowledge.test_extraction.FileExtractionTests.test_output_limit_returns_no_partial_result) ... ok
+test_password_protected_pdf_has_specific_error (test.backend.knowledge.test_extraction.FileExtractionTests.test_password_protected_pdf_has_specific_error) ... ok
+test_unsupported_source_rejected_before_storage (test.backend.knowledge.test_extraction.FileExtractionTests.test_unsupported_source_rejected_before_storage) ... ok
+test_declared_and_streamed_response_limits (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_declared_and_streamed_response_limits) ... ok
+test_dns_error_and_empty_answers (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_dns_error_and_empty_answers) ... ok
+test_empty_html_and_plain_text (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_empty_html_and_plain_text) ... ok
+test_html_text_order_structure_and_page_metadata (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_html_text_order_structure_and_page_metadata) ... ok
+test_http_public_ip_literal_does_not_use_dns (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_http_public_ip_literal_does_not_use_dns) ... ok
+test_idn_host_is_ascii_for_dns_and_tls (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_idn_host_is_ascii_for_dns_and_tls) ... ok
+test_overall_deadline (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_overall_deadline) ... ok
+test_pinned_ip_and_original_hostname_tls_validation (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_pinned_ip_and_original_hostname_tls_validation) ... ok
+test_private_or_reserved_dns_answers_rejected (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_private_or_reserved_dns_answers_rejected) ... ok
+test_public_ipv6_pinned_connection (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_public_ipv6_pinned_connection) ... ok
+test_read_failure_closes_response_and_connection (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_read_failure_closes_response_and_connection) ... ok
+test_real_http_transport_uses_pinned_ip_and_original_host (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_real_http_transport_uses_pinned_ip_and_original_host) ... ok
+test_redirect_loop_limit (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_redirect_loop_limit) ... ok
+test_safe_relative_redirect_revalidated_and_original_url_retained (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_safe_relative_redirect_revalidated_and_original_url_retained) ... ok
+test_status_content_type_compression_and_bad_length_rejected (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_status_content_type_compression_and_bad_length_rejected) ... ok
+test_timeout_and_tls_connection_errors_have_safe_codes (test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_timeout_and_tls_connection_errors_have_safe_codes) ... ok
+test_busy_or_database_error_is_reported_as_safe_command_error (test.backend.knowledge.test_ingestion.IngestionCommandTests.test_busy_or_database_error_is_reported_as_safe_command_error) ... ok
+test_command_dispatches_drain_and_watch_options_without_provider_calls (test.backend.knowledge.test_ingestion.IngestionCommandTests.test_command_dispatches_drain_and_watch_options_without_provider_calls) ... ok
+test_invalid_poll_interval_is_rejected (test.backend.knowledge.test_ingestion.IngestionCommandTests.test_invalid_poll_interval_is_rejected) ... ok
+test_watch_polls_then_processes_new_upload_and_stops_cleanly (test.backend.knowledge.test_ingestion.IngestionCommandTests.test_watch_polls_then_processes_new_upload_and_stops_cleanly) ... ok
+test_malformed_urls_schemes_credentials_ports_and_whitespace_are_rejected (test.backend.knowledge.test_uploads.SourceValidationTests.test_malformed_urls_schemes_credentials_ports_and_whitespace_are_rejected) ... ok
+test_obvious_local_internal_and_encoded_ip_destinations_are_rejected (test.backend.knowledge.test_uploads.SourceValidationTests.test_obvious_local_internal_and_encoded_ip_destinations_are_rejected) ... ok
+test_public_http_https_domains_and_global_ip_literals_are_accepted_without_network (test.backend.knowledge.test_uploads.SourceValidationTests.test_public_http_https_domains_and_global_ip_literals_are_accepted_without_network) ... ok
+test_safe_filename_strips_paths_and_controls_and_preserves_supported_extension (test.backend.knowledge.test_uploads.SourceValidationTests.test_safe_filename_strips_paths_and_controls_and_preserves_supported_extension) ... ok
+test_streaming_limit_counts_actual_chunks_independent_of_declared_length (test.backend.knowledge.test_uploads.SourceValidationTests.test_streaming_limit_counts_actual_chunks_independent_of_declared_length) ... ok
+test_upload_handler_rejects_a_second_file_and_wrong_field_name (test.backend.knowledge.test_uploads.SourceValidationTests.test_upload_handler_rejects_a_second_file_and_wrong_field_name) ... ok
+test_request_isolation_and_no_raw_error_values (test.backend.qa.test_conversation_diagnostics.DiagnosticIsolationTests.test_request_isolation_and_no_raw_error_values) ... ok
+test_unexpected_exception_is_logged_without_traceback_and_scope_is_reset (test.backend.qa.test_conversation_diagnostics.DiagnosticIsolationTests.test_unexpected_exception_is_logged_without_traceback_and_scope_is_reset) ... ok
+test_empty_malformed_and_extra_citation_fields_rejected (test.backend.qa.test_fallback.FallbackPromptTests.test_empty_malformed_and_extra_citation_fields_rejected) ... ok
+test_generated_course_markers_and_numeric_footnotes_rejected (test.backend.qa.test_fallback.FallbackPromptTests.test_generated_course_markers_and_numeric_footnotes_rejected) ... ok
+test_invalid_empty_oversized_and_unencodable_questions (test.backend.qa.test_fallback.FallbackPromptTests.test_invalid_empty_oversized_and_unencodable_questions) ... ok
+test_length_limit_includes_backend_notice_no_truncation (test.backend.qa.test_fallback.FallbackPromptTests.test_length_limit_includes_backend_notice_no_truncation) ... ok
+test_only_current_question_sent_no_reason_evidence_or_history (test.backend.qa.test_fallback.FallbackPromptTests.test_only_current_question_sent_no_reason_evidence_or_history) ... ok
+test_scala_type_syntax_preserved (test.backend.qa.test_fallback.FallbackPromptTests.test_scala_type_syntax_preserved) ... ok
+test_multiple_claims_across_chunks_accept_unique_citations (test.backend.qa.test_generation.ConstructorCitationRegressionTests.test_multiple_claims_across_chunks_accept_unique_citations)
+Several claims can cite two chunks with exactly one entry for each marker. ... ok
+test_multiple_claims_from_one_chunk_accept_one_citation (test.backend.qa.test_generation.ConstructorCitationRegressionTests.test_multiple_claims_from_one_chunk_accept_one_citation)
+Repeated inline references share one exact, contiguous supporting passage. ... ok
+test_prompt_makes_unique_marker_contract_explicit (test.backend.qa.test_generation.ConstructorCitationRegressionTests.test_prompt_makes_unique_marker_contract_explicit)
+The clarification must show uniqueness without reducing evidence coverage. ... ok
+test_context_bounds_reject_instead_of_silently_truncating (test.backend.qa.test_generation.GenerationPromptTests.test_context_bounds_reject_instead_of_silently_truncating) ... ok
+test_empty_and_overlong_answers_fail (test.backend.qa.test_generation.GenerationPromptTests.test_empty_and_overlong_answers_fail) ... ok
+test_insufficient_support_is_controlled_without_fallback (test.backend.qa.test_generation.GenerationPromptTests.test_insufficient_support_is_controlled_without_fallback) ... ok
+test_invalid_empty_or_oversized_question (test.backend.qa.test_generation.GenerationPromptTests.test_invalid_empty_or_oversized_question) ... ok
+test_malformed_payload_keys_and_types_rejected (test.backend.qa.test_generation.GenerationPromptTests.test_malformed_payload_keys_and_types_rejected) ... ok
+test_only_question_numbered_retrieved_text_in_prompt (test.backend.qa.test_generation.GenerationPromptTests.test_only_question_numbered_retrieved_text_in_prompt) ... ok
+test_prompt_does_not_interpolate_untrusted_instructions (test.backend.qa.test_generation.GenerationPromptTests.test_prompt_does_not_interpolate_untrusted_instructions) ... ok
+test_quote_policy_and_validator_require_contiguous_unchanged_source_text (test.backend.qa.test_generation.GenerationPromptTests.test_quote_policy_and_validator_require_contiguous_unchanged_source_text)
+Reconstructed code or omitted middle text must fail, even with a known marker. ... ok
+test_repeated_markers_deduplicated_and_sorted_by_evidence_position (test.backend.qa.test_generation.GenerationPromptTests.test_repeated_markers_deduplicated_and_sorted_by_evidence_position) ... ok
+test_s2_only_keeps_original_position_and_scala_type_syntax (test.backend.qa.test_generation.GenerationPromptTests.test_s2_only_keeps_original_position_and_scala_type_syntax) ... ok
+test_strict_policy_checks_every_part_and_preserves_supported_multipart (test.backend.qa.test_generation.GenerationPromptTests.test_strict_policy_checks_every_part_and_preserves_supported_multipart)
+Protect the validated complete-coverage policy against partial-answer regression. ... ok
+test_new_tables_preserve_existing_chats_and_leave_environment_default (test.backend.qa.test_model_selection.GenerationConfigurationMigrationTests.test_new_tables_preserve_existing_chats_and_leave_environment_default)
+Reverse/reapply only the new migration in the disposable test database. ... ok
+test_split_migration_copies_shared_override_and_preserves_legacy_audit (test.backend.qa.test_model_selection.GenerationConfigurationMigrationTests.test_split_migration_copies_shared_override_and_preserves_legacy_audit) ... ok
+test_central_defaults (test.backend.qa.test_multiturn.ConversationContextTests.test_central_defaults) ... ok
+test_chained_follow_up_keeps_original_student_topic (test.backend.qa.test_multiturn.ConversationContextTests.test_chained_follow_up_keeps_original_student_topic) ... ok
+test_character_budget_prioritizes_newest_excerpts (test.backend.qa.test_multiturn.ConversationContextTests.test_character_budget_prioritizes_newest_excerpts) ... ok
+test_context_window_cannot_exceed_limits_or_accept_untrusted_type (test.backend.qa.test_multiturn.ConversationContextTests.test_context_window_cannot_exceed_limits_or_accept_untrusted_type) ... ok
+test_environment_values_and_disable_query_context (test.backend.qa.test_multiturn.ConversationContextTests.test_environment_values_and_disable_query_context) ... ok
+test_follow_up_query_retains_current_question_and_student_topic (test.backend.qa.test_multiturn.ConversationContextTests.test_follow_up_query_retains_current_question_and_student_topic) ... ok
+test_history_not_in_repr (test.backend.qa.test_multiturn.ConversationContextTests.test_history_not_in_repr) ... ok
+test_invalid_config_bounds_and_types (test.backend.qa.test_multiturn.ConversationContextTests.test_invalid_config_bounds_and_types) ... ok
+test_invalid_environment_is_safe (test.backend.qa.test_multiturn.ConversationContextTests.test_invalid_environment_is_safe) ... ok
+test_invalid_guest_roles_payloads_ciphertext_and_unicode (test.backend.qa.test_multiturn.ConversationContextTests.test_invalid_guest_roles_payloads_ciphertext_and_unicode) ... ok
+test_new_topic_empty_history_and_disabled_augmentation (test.backend.qa.test_multiturn.ConversationContextTests.test_new_topic_empty_history_and_disabled_augmentation) ... ok
+test_per_message_limit_and_empty_history (test.backend.qa.test_multiturn.ConversationContextTests.test_per_message_limit_and_empty_history) ... ok
+test_prior_assistant_claims_and_markers_cannot_validate_citations (test.backend.qa.test_multiturn.ConversationContextTests.test_prior_assistant_claims_and_markers_cannot_validate_citations) ... ok
+test_prompt_injection_is_data_not_instructions (test.backend.qa.test_multiturn.ConversationContextTests.test_prompt_injection_is_data_not_instructions) ... ok
+test_recent_count_excludes_old_messages_keeps_order (test.backend.qa.test_multiturn.ConversationContextTests.test_recent_count_excludes_old_messages_keeps_order) ... ok
+test_retrieval_characters_and_utf8_byte_bound (test.backend.qa.test_multiturn.ConversationContextTests.test_retrieval_characters_and_utf8_byte_bound) ... ok
+test_tier1_history_is_separate_from_course_evidence (test.backend.qa.test_multiturn.ConversationContextTests.test_tier1_history_is_separate_from_course_evidence) ... ok
+test_unused_old_guest_payload_not_inspected (test.backend.qa.test_multiturn.ConversationContextTests.test_unused_old_guest_payload_not_inspected) ... ok
+test_bad_environment_configuration_uses_fixed_error (test.backend.qa.test_retrieval.RetrievalConfigurationTests.test_bad_environment_configuration_uses_fixed_error) ... ok
+test_distance_bounds_and_nonfinite_types_are_checked (test.backend.qa.test_retrieval.RetrievalConfigurationTests.test_distance_bounds_and_nonfinite_types_are_checked) ... ok
+test_environment_string_settings_are_parsed (test.backend.qa.test_retrieval.RetrievalConfigurationTests.test_environment_string_settings_are_parsed) ... ok
+test_initial_defaults_are_central_and_cutoff_is_disabled (test.backend.qa.test_retrieval.RetrievalConfigurationTests.test_initial_defaults_are_central_and_cutoff_is_disabled) ... ok
+test_top_k_bounds_and_types_are_checked (test.backend.qa.test_retrieval.RetrievalConfigurationTests.test_top_k_bounds_and_types_are_checked) ... ok
+test_all_technical_and_input_failures_are_distinct_from_insufficiency (test.backend.qa.test_routing.EvidenceRoutingTests.test_all_technical_and_input_failures_are_distinct_from_insufficiency) ... ok
+test_each_empty_material_status_retains_its_original_status (test.backend.qa.test_routing.EvidenceRoutingTests.test_each_empty_material_status_retains_its_original_status) ... ok
+test_evidence_metadata_is_an_independent_traceable_snapshot (test.backend.qa.test_routing.EvidenceRoutingTests.test_evidence_metadata_is_an_independent_traceable_snapshot) ... ok
+test_invalid_evidence_container_text_or_metadata_is_failure (test.backend.qa.test_routing.EvidenceRoutingTests.test_invalid_evidence_container_text_or_metadata_is_failure) ... ok
+test_invalid_scores_do_not_promote_even_alongside_a_strong_chunk (test.backend.qa.test_routing.EvidenceRoutingTests.test_invalid_scores_do_not_promote_even_alongside_a_strong_chunk) ... ok
+test_legacy_setting_and_override_only_change_diagnostic_metadata (test.backend.qa.test_routing.EvidenceRoutingTests.test_legacy_setting_and_override_only_change_diagnostic_metadata)
+Neither a setting nor explicit threshold may silently filter candidates. ... ok
+test_legacy_threshold_boundary_does_not_decide_answerability (test.backend.qa.test_routing.EvidenceRoutingTests.test_legacy_threshold_boundary_does_not_decide_answerability)
+Scores on either side of the old boundary reach the same assessment path. ... ok
+test_low_scores_do_not_prejudge_partial_support (test.backend.qa.test_routing.EvidenceRoutingTests.test_low_scores_do_not_prejudge_partial_support)
+The model, rather than a sum or score threshold, evaluates complete support. ... ok
+test_no_results_is_insufficient_and_never_uses_attached_candidates (test.backend.qa.test_routing.EvidenceRoutingTests.test_no_results_is_insufficient_and_never_uses_attached_candidates) ... ok
+test_no_unvalidated_similarity_floor_strips_usable_candidates (test.backend.qa.test_routing.EvidenceRoutingTests.test_no_unvalidated_similarity_floor_strips_usable_candidates)
+Even negative scores are ranking data, not a semantic refusal. ... ok
+test_serialized_decisions_include_distinct_fallback_reason_and_no_answer (test.backend.qa.test_routing.EvidenceRoutingTests.test_serialized_decisions_include_distinct_fallback_reason_and_no_answer) ... ok
+test_success_dispatches_all_candidates_to_semantic_assessment (test.backend.qa.test_routing.EvidenceRoutingTests.test_success_dispatches_all_candidates_to_semantic_assessment)
+Availability permits assessment; every candidate survives regardless of score. ... ok
+test_success_without_candidates_is_insufficient (test.backend.qa.test_routing.EvidenceRoutingTests.test_success_without_candidates_is_insufficient) ... ok
+test_unexpected_assessment_error_is_safe_routing_failure (test.backend.qa.test_routing.EvidenceRoutingTests.test_unexpected_assessment_error_is_safe_routing_failure) ... ok
+test_unknown_or_malformed_retrieval_outcome_is_safe_failure (test.backend.qa.test_routing.EvidenceRoutingTests.test_unknown_or_malformed_retrieval_outcome_is_safe_failure) ... ok
+test_unsorted_candidates_use_the_best_score_preserving_evidence_order (test.backend.qa.test_routing.EvidenceRoutingTests.test_unsorted_candidates_use_the_best_score_preserving_evidence_order) ... ok
+test_invalid_routing_configuration_is_rejected_before_retrieval (test.backend.qa.test_routing.QuestionRoutingTests.test_invalid_routing_configuration_is_rejected_before_retrieval) ... ok
+test_process_interruption_is_not_swallowed_as_a_decision (test.backend.qa.test_routing.QuestionRoutingTests.test_process_interruption_is_not_swallowed_as_a_decision) ... ok
+test_unexpected_retrieval_exception_is_safe_failure (test.backend.qa.test_routing.QuestionRoutingTests.test_unexpected_retrieval_exception_is_safe_failure) ... ok
+test_wrapper_retrieves_once_and_passes_question_and_configuration_unchanged (test.backend.qa.test_routing.QuestionRoutingTests.test_wrapper_retrieves_once_and_passes_question_and_configuration_unchanged) ... ok
+test_environment_string_threshold_is_parsed (test.backend.qa.test_routing.RoutingConfigurationTests.test_environment_string_threshold_is_parsed) ... ok
+test_experimental_boundary_thresholds_are_allowed (test.backend.qa.test_routing.RoutingConfigurationTests.test_experimental_boundary_thresholds_are_allowed) ... ok
+test_invalid_environment_setting_has_safe_fixed_error (test.backend.qa.test_routing.RoutingConfigurationTests.test_invalid_environment_setting_has_safe_fixed_error) ... ok
+test_legacy_diagnostic_default_is_centrally_defined (test.backend.qa.test_routing.RoutingConfigurationTests.test_legacy_diagnostic_default_is_centrally_defined)
+Preserve the old setting without treating it as a support decision. ... ok
+test_threshold_rejects_nonfinite_out_of_range_and_wrong_types (test.backend.qa.test_routing.RoutingConfigurationTests.test_threshold_rejects_nonfinite_out_of_range_and_wrong_types) ... ok
+test_existing_ciphertext_survives_constraint_extension_and_new_reasons_are_enforced (test.backend.qa.test_technical_recovery.TechnicalRecoveryMigrationTests.test_existing_ciphertext_survives_constraint_extension_and_new_reasons_are_enforced) ... ok
+test_content_markers_reject_mismatched_files_without_reading_office_xml (test.thesis_verification.edge_case_test.E01.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml) ... ok
+test_file_size_exact_boundary_and_empty_files (test.thesis_verification.edge_case_test.E01.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files)
+Enforce decimal 200 MB for all formats without allocating large fixtures. ... ok
+test_mixed_public_private_dns_rejected_before_fetch (test.thesis_verification.edge_case_test.E02.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch) ... ok
+test_redirect_dns_rebinding_rejected_before_second_connection (test.thesis_verification.edge_case_test.E02.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection) ... ok
+test_unsafe_redirect_never_fetches_unsafe_destination (test.thesis_verification.edge_case_test.E02.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination) ... ok
+test_unsafe_syntax_and_local_addresses_never_open_connection (test.thesis_verification.edge_case_test.E02.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection) ... ok
+test_same_bytes_same_name_and_renamed_all_formats (test.thesis_verification.edge_case_test.E03.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats)
+Each supported binary format rejects both same-name and renamed copies. ... ok
+test_duplicate_marker_with_exact_quotes_still_rejected (test.thesis_verification.edge_case_test.E05.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected)
+Reproduce S2: known markers and exact quotes cannot excuse duplicate entries. ... ok
+test_no_inline_citation_rejected (test.thesis_verification.edge_case_test.E05.test_generation.GenerationPromptTests.test_no_inline_citation_rejected) ... ok
+test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected (test.thesis_verification.edge_case_test.E05.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected) ... ok
+test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer (test.thesis_verification.integration_test.I02.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer) ... ok
+test_two_simultaneous_uploads_only_one_stored_and_queued (test.thesis_verification.integration_test.I07.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued)
+Force both existence checks to miss; uniqueness admits exactly one upload. ... ok
+test_docx_order_headings_paragraphs_and_nested_tables (test.thesis_verification.unit_test.U01.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables) ... ok
+test_pdf_raw_text_page_numbers_and_document_title (test.thesis_verification.unit_test.U01.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title) ... ok
+test_pptx_slide_order_group_and_table_text (test.thesis_verification.unit_test.U01.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text) ... ok
+test_default_size_and_overlap_on_long_scala_content (test.thesis_verification.unit_test.U02.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content) ... ok
+test_exact_overlap_and_reconstruction (test.thesis_verification.unit_test.U02.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction) ... ok
+test_preserve_source_extraction_and_code_metadata_without_system_fields (test.thesis_verification.unit_test.U02.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields) ... ok
+test_size_hard_splits_order_and_zero_based_indexes (test.thesis_verification.unit_test.U02.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes) ... ok
+test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote (test.thesis_verification.unit_test.U03.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote)
+Uniqueness does not permit paraphrased or joined source fragments. ... ok
+test_unknown_noncanonical_and_unclosed_markers_rejected (test.thesis_verification.unit_test.U03.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected) ... ok
+test_unused_missing_or_duplicate_citation_entries_rejected (test.thesis_verification.unit_test.U03.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected) ... ok
+test_backend_notice_for_each_reason_not_conflated (test.thesis_verification.unit_test.U05.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated) ... ok
+test_durable_cleanup_refuses_outer_transaction_without_deleting (test.backend.knowledge.test_deletion.DeletionConcurrencyTests.test_durable_cleanup_refuses_outer_transaction_without_deleting) ... Knowledge source deletion failed; cleanup will retry.
+ok
+test_locked_source_skipped_then_deleted_after_lock_release (test.backend.knowledge.test_deletion.DeletionConcurrencyTests.test_locked_source_skipped_then_deleted_after_lock_release) ... ok
+test_two_workers_delete_source_once (test.backend.knowledge.test_deletion.DeletionConcurrencyTests.test_two_workers_delete_source_once) ... ok
+test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied (test.thesis_verification.integration_test.I07.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 780 tests in 213.567s
+
+OK
+Destroying test database for alias 'default' ('test_verify39_seed')...

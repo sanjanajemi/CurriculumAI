@@ -17,12 +17,28 @@ class RoutingOutcome(StrEnum):
     TIER_2_INSUFFICIENT_EVIDENCE = 'TIER_2_INSUFFICIENT_EVIDENCE'
     TIER_2_RETRIEVAL_FAILURE = 'TIER_2_RETRIEVAL_FAILURE'
     TIER_2_EMPTY_CORPUS = 'TIER_2_EMPTY_CORPUS'
+    TIER_2_CITATION_VALIDATION_FAILURE = 'TIER_2_CITATION_VALIDATION_FAILURE'
+    TIER_2_RESPONSE_VALIDATION_FAILURE = 'TIER_2_RESPONSE_VALIDATION_FAILURE'
+    TIER_2_SOURCE_VERIFICATION_FAILURE = 'TIER_2_SOURCE_VERIFICATION_FAILURE'
 
 
 class FallbackReason(StrEnum):
     INSUFFICIENT_EVIDENCE = 'INSUFFICIENT_EVIDENCE'
     RETRIEVAL_FAILURE = 'RETRIEVAL_FAILURE'
     EMPTY_CORPUS = 'EMPTY_CORPUS'
+    CITATION_VALIDATION_FAILURE = 'CITATION_VALIDATION_FAILURE'
+    RESPONSE_VALIDATION_FAILURE = 'RESPONSE_VALIDATION_FAILURE'
+    SOURCE_VERIFICATION_FAILURE = 'SOURCE_VERIFICATION_FAILURE'
+
+
+# Technical recovery is distinct from retrieval/evidence insufficiency. Shared by
+# dispatch and decision validation so arbitrary errors cannot become fallback.
+TECHNICAL_RECOVERY = {
+    'INVALID_CITATION': (RoutingOutcome.TIER_2_CITATION_VALIDATION_FAILURE, FallbackReason.CITATION_VALIDATION_FAILURE),
+    'INVALID_RESPONSE': (RoutingOutcome.TIER_2_RESPONSE_VALIDATION_FAILURE, FallbackReason.RESPONSE_VALIDATION_FAILURE),
+    'EMPTY_ANSWER': (RoutingOutcome.TIER_2_RESPONSE_VALIDATION_FAILURE, FallbackReason.RESPONSE_VALIDATION_FAILURE),
+    'STALE_EVIDENCE': (RoutingOutcome.TIER_2_SOURCE_VERIFICATION_FAILURE, FallbackReason.SOURCE_VERIFICATION_FAILURE),
+}
 
 
 _MESSAGES = {
@@ -95,9 +111,18 @@ def _config(config):
 def evaluate_evidence(chunks, *, config=None) -> EvidenceAssessment:
     """Validate candidates without a similarity cutoff or a model call.
 
-    Return copied candidates and diagnostic scores. Invalid contracts raise
-    InvalidEvidence; invalid configuration raises ValueError. The returned
-    sufficient flag means candidates exist, not that they answer the question."""
+    Args:
+        chunks: List or tuple of RetrievedChunk candidates in retrieval order.
+        config: Optional RoutingConfig; its threshold is diagnostic only.
+
+    Returns:
+        EvidenceAssessment with independent candidate copies and diagnostic scores.
+        The sufficient flag means candidates exist, not that they answer the question.
+
+    Raises:
+        InvalidEvidence: A candidate has invalid text, metadata or inconsistent scores.
+        ValueError: The configuration is not a RoutingConfig.
+    """
     config = _config(config)
     if not isinstance(chunks, (tuple, list)):
         raise InvalidEvidence()

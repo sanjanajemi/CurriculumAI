@@ -110,12 +110,39 @@ def _store_embeddings(source_id, chunk_id=None, *, provider=None):
 
 
 def embed_source_chunks(source: KnowledgeSource, *, provider=None) -> tuple[DocumentChunk, ...]:
-    """Replace all source vectors together; leave chunk IDs/text and source state intact."""
+    """Generate and atomically replace all stored chunk vectors for one source.
+
+    Args:
+        source: Persisted source; fresh database state is read using its primary key.
+        provider: Optional ordered batch adapter; defaults to OpenAI.
+
+    Returns:
+        Updated DocumentChunks in chunk-index order, with IDs/text/state unchanged.
+
+    Raises:
+        EmbeddingError: Missing/empty source, disallowed INDEXED/PENDING_DELETION
+            state, chunk limit, provider/vector failure, stale data or storage failure.
+
+    Provider batches run before write locks. Only a completely validated result is
+    stored; a failed attempt does not replace existing embeddings.
+    """
     return _store_embeddings(source.pk, provider=provider)
 
 
 def embed_chunk(chunk: DocumentChunk, *, provider=None) -> DocumentChunk:
-    """Embed/re-embed one current stored chunk without recreating it."""
+    """Embed one stored chunk using its current database text, not the passed snapshot.
+
+    Args:
+        chunk: Saved DocumentChunk identifying the source and row to refresh.
+        provider: Optional ordered batch adapter; defaults to OpenAI.
+
+    Returns:
+        Updated DocumentChunk without recreating its text or primary key.
+
+    Raises:
+        EmbeddingError: Unsaved/missing chunk or the same state, provider, freshness
+            and storage failures as embed_source_chunks. Old vectors survive failure.
+    """
     if chunk.pk is None:
         raise EmbeddingError('SOURCE_NOT_FOUND')
     return _store_embeddings(chunk.source_id, chunk.pk, provider=provider)[0]

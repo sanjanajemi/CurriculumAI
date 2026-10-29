@@ -1,0 +1,73 @@
+api-1       | Performing system checks...
+api-1       | 
+api-1       | System check identified no issues (0 silenced).
+api-1       | October 28, 2026 - 07:34:31
+api-1       | Django version 6.1.1, using settings 'test.helpers.settings'
+api-1       | Starting WSGI development server at http://0.0.0.0:8000/
+api-1       | Quit the server with CONTROL-C.
+api-1       | 
+api-1       | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+api-1       | For more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/
+api-1       | [28/Oct/2026 07:34:31] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1       | Forbidden: /api/auth/me/
+api-1       | [28/Oct/2026 07:34:34] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1       | [28/Oct/2026 07:34:35] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1       | [28/Oct/2026 07:34:36] "POST /api/auth/login/ HTTP/1.1" 200 145
+api-1       | [28/Oct/2026 07:34:36] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1       | [28/Oct/2026 07:34:36] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1       | [28/Oct/2026 07:34:36] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 52
+api-1       | [28/Oct/2026 07:34:36] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1       | [28/Oct/2026 07:34:36] "POST /api/knowledge/sources/upload/ HTTP/1.1" 201 391
+api-1       | [28/Oct/2026 07:34:36] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 490
+api-1       | [28/Oct/2026 07:34:36] "GET /api/knowledge/sources/8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7/ HTTP/1.1" 200 438
+api-1       | [28/Oct/2026 07:34:37] "GET /api/knowledge/sources/8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7/ HTTP/1.1" 200 479
+api-1       | [28/Oct/2026 07:34:37] "GET /api/knowledge/sources/8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7/ HTTP/1.1" 200 487
+api-1       | [28/Oct/2026 07:34:38] "GET /api/knowledge/sources/8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7/ HTTP/1.1" 200 487
+api-1       | [28/Oct/2026 07:34:38] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 539
+api-1       | [28/Oct/2026 07:34:40] "GET /api/knowledge/sources/8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7/ HTTP/1.1" 200 507
+api-1       | [28/Oct/2026 07:34:40] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 559
+api-1       | [28/Oct/2026 07:34:41] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1       | [28/Oct/2026 07:34:41] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1       | [28/Oct/2026 07:34:41] "GET /api/auth/admin/users/?page=1 HTTP/1.1" 200 109
+api-1       | [28/Oct/2026 07:34:41] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 559
+frontend-1  | 
+frontend-1  | > curriculumai-frontend@0.1.0 preview
+frontend-1  | > vite preview --host localhost --host 0.0.0.0 --port 5173 --strictPort
+frontend-1  | 
+frontend-1  |   ➜  Local:   http://localhost:5173/
+frontend-1  |   ➜  Network: http://172.25.0.2:5173/  eth0
+frontend-1  |   ➜  Network: http://172.23.0.4:5173/  eth1
+frontend-1  | 7:34:29 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:30 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:30 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:30 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:30 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:30 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:31 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+frontend-1  | 7:34:31 AM [vite] http proxy error: /api/auth/csrf/
+frontend-1  | Error: connect ECONNREFUSED 172.23.0.5:8000
+frontend-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING FILE_VALIDATION
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING FILE_STORAGE
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING TEXT_EXTRACTION
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING CLEANING
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING CHUNKING
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING METADATA_ATTACHMENT
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING EMBEDDING_GENERATION
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING VECTOR_INDEXING
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 PROCESSING FINAL_VERIFICATION
+worker-1    | 8cd69d9e-1553-48b7-b2ba-2a51c6fb4ce7 INDEXED FINAL_VERIFICATION

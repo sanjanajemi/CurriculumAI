@@ -68,11 +68,49 @@
 .subtle-note + .button { margin-top: 28px; }
 .start-over { display: block; margin: 16px auto 0; }
 .back-link { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; margin-top: 30px; }
-.startup { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #152442 0, var(--navy) 52%); }
-.startup-content { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 29px; }
-.startup-light { position: absolute; inset: -65px -85px; z-index: -1; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse, rgb(37 99 235 / 24%), transparent 70%); }
-.startup-emblem { box-shadow: 0 0 45px #2563eb16; border-radius: 28px; }
-.startup .brand-wordmark { font-size: 30px; letter-spacing: -1px; }
+.startup { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #152442 0, var(--navy) 52%); }
+.startup-content { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px; }
+.startup-wordmark { width: 260px; height: 48px; display: grid; place-items: center; }
+.startup .brand-wordmark { font-size: 34px; line-height: 48px; letter-spacing: -1px; }
+/* Scope the entry treatment to login; registration and recovery retain their shared layout. */
+.auth-layout:has(.entry-card) { grid-template-columns: minmax(360px, 46%) minmax(0, 1fr); }
+.auth-layout:has(.entry-card) .brand-panel { padding: 44px 11% 36px; background: radial-gradient(ellipse at 0 85%, #1e40af26, transparent 58%), radial-gradient(ellipse at 100% 25%, #1b345d80, transparent 65%), var(--navy); }
+.auth-layout:has(.entry-card) .brand-panel .brand-icon { width: 52px; height: 52px; }
+.auth-layout:has(.entry-card) .brand-panel .brand-wordmark { font-size: 24px; }
+.auth-layout:has(.entry-card) .brand-story { padding-block: 60px 38px; }
+.auth-layout:has(.entry-card) .brand-story h2 { font-size: clamp(34px, 3.3vw, 52px); line-height: 1.2; letter-spacing: -1.8px; }
+.auth-layout:has(.entry-card) .brand-description { max-width: 340px; font-size: 15px; color: #b5c3d8; }
+.auth-layout:has(.entry-card) .knowledge-illustration { height: 190px; margin-block: 32px 24px; }
+.auth-layout:has(.entry-card) .illustration-center { width: 82px; height: 82px; border-radius: 24px; box-shadow: 0 12px 32px #00000024, 0 0 0 10px #60a5fa05; }
+.auth-layout:has(.entry-card) .orbit-one { width: 280px; height: 112px; border-color: #537fb64d; }
+.auth-layout:has(.entry-card) .orbit-two { width: 190px; height: 170px; border-color: #537fb633; }
+.auth-layout:has(.entry-card) .brand-principles { border-top: 1px solid #ffffff14; padding-top: 22px; gap: 24px; font-size: 11px; }
+.auth-layout:has(.entry-card) .auth-surface { background: radial-gradient(ellipse at 100% 0, #eaf1ff, transparent 58%), var(--page); }
+.auth-layout:has(.entry-card) .auth-main { padding-block: 40px; }
+.entry-card { max-width: 480px; padding: 36px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 20px 60px #14223b08, 0 3px 12px #14223b04; }
+.entry-card .card-heading { padding-bottom: 26px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.entry-card .form-eyebrow { color: var(--primary-hover); letter-spacing: 1.4px; }
+.entry-card .card-heading h1 { font-size: 34px; }
+.entry-card .divider { margin-block: 25px 20px; }
+.entry-card .guest-link { border-color: #c9d6ea; background: #f8faff; }
+@media (max-width: 1100px) and (min-width: 741px) {
+  .auth-layout:has(.entry-card) { grid-template-columns: minmax(290px, 42%) minmax(0, 1fr); }
+  .auth-layout:has(.entry-card) .brand-panel { padding-inline: 9%; }
+  .auth-layout:has(.entry-card) .brand-story h2 { font-size: 34px; }
+  .auth-layout:has(.entry-card) .brand-description { font-size: 13px; }
+  .entry-card { padding: 28px; }
+}
+@media (max-width: 740px) {
+  .auth-layout:has(.entry-card) { display: block; }
+  .auth-layout:has(.entry-card) .auth-header { padding: 24px 24px 0; }
+  .auth-layout:has(.entry-card) .auth-main { padding: 30px 20px; }
+  .entry-card { padding: 28px 24px; border-radius: 18px; }
+  .entry-card .card-heading h1 { font-size: 30px; }
+}
+@media (max-width: 360px) {
+  .auth-layout:has(.entry-card) .auth-main { padding-inline: 14px; }
+  .entry-card { padding-inline: 20px; }
+}
 @media (min-width: 1600px) {
   .brand-panel { padding-left: 15%; padding-right: 15%; }
   .auth-card { max-width: 430px; }

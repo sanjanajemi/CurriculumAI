@@ -1,0 +1,59 @@
+ Image curriculumai-verify39-frontend:v39-20261028t071200z-c653d5 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 707B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 465B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:24-alpine
+#3 ...
+
+#4 [auth] library/node:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-alpine
+#3 DONE 3.5s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 176B 0.0s done
+#5 DONE 0.1s
+
+#6 [1/6] FROM docker.io/library/node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
+#6 resolve docker.io/library/node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 434.94kB 0.2s done
+#7 DONE 0.2s
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [4/6] RUN npm ci --no-audit --no-fund
+#10 CACHED
+
+#11 [5/6] COPY . .
+#11 CACHED
+
+#12 [6/6] RUN npm run build     && mkdir -p node_modules/.vite-temp     && chown -R node:node node_modules/.vite-temp
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:8fae68b57fdebba2662745102696f58a7fa130a2e0eb934955daded5c12ab80c 0.0s done
+#13 exporting config sha256:7f5496c7963ce4c4c7b9351361228f1ba8387119b11b6c9c87aaf4d8aed50858 0.0s done
+#13 exporting attestation manifest sha256:36c1833c8da83b99e87c3850bbb0a8e9fa388e224ec20c8f3b7059182474cc23 0.0s done
+#13 exporting manifest list sha256:a1be669261ca3eaefae5b8bd4b9a9dc1ec9ca3564d90c5d480463b2b2ba27f7e
+#13 exporting manifest list sha256:a1be669261ca3eaefae5b8bd4b9a9dc1ec9ca3564d90c5d480463b2b2ba27f7e 0.0s done
+#13 naming to docker.io/library/curriculumai-verify39-frontend:v39-20261028t071200z-c653d5 done
+#13 unpacking to docker.io/library/curriculumai-verify39-frontend:v39-20261028t071200z-c653d5 done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image curriculumai-verify39-frontend:v39-20261028t071200z-c653d5 Built 

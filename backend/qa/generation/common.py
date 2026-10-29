@@ -20,6 +20,16 @@ class GenerationError(Exception):
         super().__init__('Course-grounded generation could not be completed.')
 
 
+class CitationQuoteMismatch(GenerationError):
+    """A nonblank quote is not a contiguous substring of its known evidence chunk.
+
+    Retain the public INVALID_CITATION contract while allowing the service to
+    distinguish this recoverable condition from unrelated citation failures.
+    """
+    def __init__(self):
+        super().__init__('INVALID_CITATION')
+
+
 @dataclass(frozen=True)
 class GenerationPrompt:
     """Provider-neutral instructions, serialized input and expected JSON schema.

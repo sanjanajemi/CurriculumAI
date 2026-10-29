@@ -1,0 +1,53 @@
+ Image curriculumai-verify39:v39-20261028t063830z-3b9c71 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 689B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 693B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim-bookworm
+#3 DONE 0.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.13-slim-bookworm@sha256:4178fea840d0d85a1f4d4e768b4cc2ad71b5df43954e1836650c6d239039a4a3
+#5 resolve docker.io/library/python:3.13-slim-bookworm@sha256:4178fea840d0d85a1f4d4e768b4cc2ad71b5df43954e1836650c6d239039a4a3 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 34.15kB 0.0s done
+#6 DONE 0.1s
+
+#7 [3/6] COPY backend/requirements.txt /app/requirements.txt
+#7 CACHED
+
+#8 [4/6] RUN python -m pip install --no-cache-dir -r requirements.txt     && groupadd --gid 10001 app     && useradd --uid 10001 --gid app --no-create-home --home-dir /app app     && mkdir /app/media && chown app:app /app/media
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [5/6] COPY backend/ /app/
+#10 CACHED
+
+#11 [6/6] COPY test/ /workspace/test/
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:d76072b2085bf182a45f1116bad40ad368dcefa7ab2b78cda541e74f3c1ec5ce 0.0s done
+#12 exporting config sha256:68a1e489f1bf87b2ec0bedeeeee80e37d90bc7b031b82a09c7665920c790ed8e 0.0s done
+#12 exporting attestation manifest sha256:0b3ac170fbc8057202f1958cac95ba25471bac9323a40af03b4017a743651e7f 0.0s done
+#12 exporting manifest list sha256:f267915e33130d17530e3bab6ad5da02b06eaf730fca4fac9b4e1b4685d36ce8 0.0s done
+#12 naming to docker.io/library/curriculumai-verify39:v39-20261028t063830z-3b9c71
+#12 naming to docker.io/library/curriculumai-verify39:v39-20261028t063830z-3b9c71 0.0s done
+#12 unpacking to docker.io/library/curriculumai-verify39:v39-20261028t063830z-3b9c71 0.0s done
+#12 DONE 0.3s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image curriculumai-verify39:v39-20261028t063830z-3b9c71 Built 

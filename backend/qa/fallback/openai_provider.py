@@ -13,3 +13,4 @@ class OpenAITier2Provider(OpenAIJSONProvider):
     markers.
     """
     schema_name = 'external_answer'
+    tier = 'TIER_2'

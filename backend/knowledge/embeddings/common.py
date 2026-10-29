@@ -59,8 +59,20 @@ def validate_text(text):
 def validate_vectors(vectors, expected_count):
     """Return input-ordered vectors rounded to finite float32 values with the fixed dimension.
 
-    Reject malformed batches via EmbeddingError. This does not unit-normalise
-    vectors or reject zero norm; ingestion/retrieval enforce cosine eligibility."""
+    Args:
+        vectors: List/tuple of list/tuple vectors in the provider's input order.
+        expected_count: Required number of vectors, one per submitted text.
+
+    Returns:
+        New lists of finite float32 values with the fixed embedding dimension.
+
+    Raises:
+        EmbeddingError: INVALID_RESPONSE for wrong batch/dimension, nonnumeric
+            values (including booleans), float32 overflow or nonfinite values.
+
+    This does not unit-normalise vectors or reject zero norm; ingestion/retrieval
+    enforce cosine eligibility. No provider or database operations occur here.
+    """
     if not isinstance(vectors, (list, tuple)) or len(vectors) != expected_count:
         raise EmbeddingError('INVALID_RESPONSE')
     result = []

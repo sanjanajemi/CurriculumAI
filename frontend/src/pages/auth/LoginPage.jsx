@@ -11,13 +11,19 @@ import FormField from '../../components/common/FormField';
 import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 
-/** Establish a Django session, then verify /me before choosing the role's workspace. */
+/**
+ * Present email/password sign-in plus registration, recovery and memory-only guest entry links.
+ * useForm validates input and publishes pending/safe field feedback. After login, clear the password
+ * and refresh /me before choosing the role's workspace; a successful POST alone does not establish
+ * client identity. Django creates the cookie session; this page does not persist credentials or infer a role.
+ */
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const form = useForm();
   const { refreshIdentity } = useAuth();
   const navigate = useNavigate();
+  /** Submit once through useForm, then navigate only after authoritative identity verification. */
   const submit = (event) => {
     event.preventDefault();
     form.run(async () => {
@@ -28,7 +34,7 @@ export default function LoginPage() {
       navigate(homeFor(user), { replace: true });
     }, { ...emailErrors(email), ...(!password ? { password: 'Enter your password.' } : {}) });
   };
-  return <AuthCard title="Welcome back." eyebrow="GOOD TO SEE YOU AGAIN" description="Sign in and pick up where your curiosity left off.">
+  return <AuthCard className="entry-card" title="Welcome back." eyebrow="GOOD TO SEE YOU AGAIN" description="Sign in and pick up where your curiosity left off.">
     <Notice error>{form.error}</Notice>
     <form onSubmit={submit} noValidate aria-busy={form.pending}>
       <FormField name="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} error={form.fields.email} disabled={form.pending} />

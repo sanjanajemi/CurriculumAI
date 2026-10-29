@@ -1,0 +1,165 @@
+TAP version 13
+# Subtest: metadata-only document validation accepts the supported formats at the size boundary
+ok 1 - metadata-only document validation accepts the supported formats at the size boundary
+  ---
+  duration_ms: 11.9182
+  ...
+# Subtest: website syntax validation rejects credentials and unsupported schemes, leaving address safety to Django
+ok 2 - website syntax validation rejects credentials and unsupported schemes, leaving address safety to Django
+  ---
+  duration_ms: 1.6551
+  ...
+# Subtest: undo uses backend eligibility and deadline, never a restarted client grace period
+ok 3 - undo uses backend eligibility and deadline, never a restarted client grace period
+  ---
+  duration_ms: 5.4097
+  ...
+# Subtest: poll only live lifecycle states and derive pagination without trusting link origin
+ok 4 - poll only live lifecycle states and derive pagination without trusting link origin
+  ---
+  duration_ms: 4.5851
+  ...
+# Subtest: reset validation and completion send proof only in CSRF-protected JSON bodies
+ok 5 - reset validation and completion send proof only in CSRF-protected JSON bodies
+  ---
+  duration_ms: 108.5743
+  ...
+# Subtest: question validation uses the backend UTF-8 budget and preserves programming text
+ok 6 - question validation uses the backend UTF-8 budget and preserves programming text
+  ---
+  duration_ms: 5.4445
+  ...
+# Subtest: stored roles are normalized separately from guest roles
+ok 7 - stored roles are normalized separately from guest roles
+  ---
+  duration_ms: 1.5697
+  ...
+# Subtest: pagination extracts a page number without following arbitrary URLs
+ok 8 - pagination extracts a page number without following arbitrary URLs
+  ---
+  duration_ms: 1.4265
+  ...
+# Subtest: overlapping pages merge by id without losing order
+ok 9 - overlapping pages merge by id without losing order
+  ---
+  duration_ms: 2.6812
+  ...
+# Subtest: guest history is a recent suffix bounded by message count and JSON bytes
+ok 10 - guest history is a recent suffix bounded by message count and JSON bytes
+  ---
+  duration_ms: 10.2637
+  ...
+# Subtest: fresh citation markers and stored positions retain the same identity
+ok 11 - fresh citation markers and stored positions retain the same identity
+  ---
+  duration_ms: 0.6197
+  ...
+# Subtest: all six fallback explanations remain distinct and both historical/current headers display only once
+ok 12 - all six fallback explanations remain distinct and both historical/current headers display only once
+  ---
+  duration_ms: 1.6523
+  ...
+# Subtest: technical recovery notices never claim insufficiency and unknown reasons are not displayed
+ok 13 - technical recovery notices never claim insufficiency and unknown reasons are not displayed
+  ---
+  duration_ms: 0.8808
+  ...
+# Subtest: failed QA retains only its numeric retry anchor, never internal response details
+ok 14 - failed QA retains only its numeric retry anchor, never internal response details
+  ---
+  duration_ms: 88.2656
+  ...
+# Subtest: only the allowlisted duplicate code becomes specific safe upload feedback
+ok 15 - only the allowlisted duplicate code becomes specific safe upload feedback
+  ---
+  duration_ms: 113.3382
+  ...
+# Subtest: each mutation bootstraps a fresh CSRF token and includes browser credentials
+ok 16 - each mutation bootstraps a fresh CSRF token and includes browser credentials
+  ---
+  duration_ms: 6.8066
+  ...
+# Subtest: GET identity includes cookies without unnecessary CSRF mutation setup
+ok 17 - GET identity includes cookies without unnecessary CSRF mutation setup
+  ---
+  duration_ms: 2.2466
+  ...
+# Subtest: a failed CSRF bootstrap prevents mutation entirely
+ok 18 - a failed CSRF bootstrap prevents mutation entirely
+  ---
+  duration_ms: 2.3352
+  ...
+# Subtest: a missing CSRF token prevents mutation
+ok 19 - a missing CSRF token prevents mutation
+  ---
+  duration_ms: 6.5843
+  ...
+# Subtest: server error bodies and network exception details never become UI messages
+ok 20 - server error bodies and network exception details never become UI messages
+  ---
+  duration_ms: 4.6411
+  ...
+# Subtest: password policy field errors are preserved while unknown fields and details are discarded
+ok 21 - password policy field errors are preserved while unknown fields and details are discarded
+  ---
+  duration_ms: 7.5697
+  ...
+# Subtest: throttling preserves Retry-After including HTTP dates
+ok 22 - throttling preserves Retry-After including HTTP dates
+  ---
+  duration_ms: 4.4254
+  ...
+# Subtest: 204 logout is accepted; malformed success bodies are controlled errors
+ok 23 - 204 logout is accepted; malformed success bodies are controlled errors
+  ---
+  duration_ms: 4.3294
+  ...
+# Subtest: mutations are not automatically retried after failure
+ok 24 - mutations are not automatically retried after failure
+  ---
+  duration_ms: 3.8802
+  ...
+# Subtest: multipart uses the existing credential/CSRF transport and lets the browser set boundaries
+ok 25 - multipart uses the existing credential/CSRF transport and lets the browser set boundaries
+  ---
+  duration_ms: 4.4757
+  ...
+# Subtest: timeout and explicit cancellation return safe errors without replaying requests
+ok 26 - timeout and explicit cancellation return safe errors without replaying requests
+  ---
+  duration_ms: 43.5484
+  ...
+# Subtest: worker uses binary SHA-256 independently of the filename
+ok 27 - worker uses binary SHA-256 independently of the filename
+  ---
+  duration_ms: 30.4409
+  ...
+# Subtest: hash adapter sends File to a module worker and terminates after success
+ok 28 - hash adapter sends File to a module worker and terminates after success
+  ---
+  duration_ms: 6.8929
+  ...
+# Subtest: cancelled or invalid worker output terminates safely without leaking details
+ok 29 - cancelled or invalid worker output terminates safely without leaking details
+  ---
+  duration_ms: 9.3081
+  ...
+# Subtest: DRF empty and populated pages preserve the server envelope
+ok 30 - DRF empty and populated pages preserve the server envelope
+  ---
+  duration_ms: 3.2462
+  ...
+# Subtest: malformed pagination fails without exposing returned data
+ok 31 - malformed pagination fails without exposing returned data
+  ---
+  duration_ms: 4.0841
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 582.1546

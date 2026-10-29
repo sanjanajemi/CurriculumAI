@@ -398,7 +398,7 @@ The MVP supports:
 
 Maximum uploaded file size for the MVP:
 
-**200 MB per uploaded file** (209,715,200 bytes; binary megabytes)
+**200 MB per uploaded file** (200,000,000 bytes; decimal megabytes)
 
 The administrator source-ingestion interface must clearly display:
 
@@ -765,6 +765,25 @@ Where useful for debugging and testing, the backend may record internal categori
 - `OPENAI_FAILURE`
 
 These internal details do not need to be exposed verbatim to students.
+
+### 21.6 Validated Technical Recovery
+
+Tier 1 citation-validation, malformed-response and stale/ineligible-source failures
+may attempt one Tier 2 general AI answer with a distinct safe explanation:
+`CITATION_VALIDATION_FAILURE`, `RESPONSE_VALIDATION_FAILURE` or
+`SOURCE_VERIFICATION_FAILURE`. They must not be labelled insufficient evidence.
+Exact non-empty quotation mismatches first retain the existing single Tier 1
+regeneration attempt. Failed citation recovery, including an insufficient-support
+repair response, retains the citation-failure reason.
+
+Tier 2 receives the original question and bounded history, never the rejected
+answer or retrieved evidence. It uses its independently selected model and no
+course citations. Rejected Tier 1 answers are not stored; successful student
+fallbacks use encrypted persistence with their actual reason. Guests persist nothing.
+Permissions, conversation integrity, database/query failures, encryption, persistence,
+provider outages and explicit safety refusals must not trigger this new recovery.
+Unsuccessful Tier 2 generation remains a controlled error; no fallback loops or
+additional retrieval are introduced.
 
 ---
 

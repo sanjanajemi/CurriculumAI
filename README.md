@@ -7,7 +7,7 @@ The system retrieves evidence from approved course materials and generates cours
 The application combines a React/Vite frontend, Django REST Framework backend, PostgreSQL with pgvector, and OpenAI models for embeddings and answer generation.
 
 - [Product Specification](PRODUCT.md)
-- [API Documentation](backend/docs/OPENAPI.md)
+- [API and Swagger Guide](API_AND_SWAGGER_GUIDE.md)
 
 ---
 
@@ -65,18 +65,22 @@ CurriculumAI/
 │   ├── knowledge/      # Sources, uploads, extraction and ingestion
 │   ├── qa/             # Retrieval, routing and answer generation
 │   ├── config/         # Django settings and shared API infrastructure
-│   ├── docs/           # API documentation
 │   ├── manage.py
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/            # React application
 │   ├── public/
-│   ├── tests/          # Unit and browser tests
 │   ├── Dockerfile
 │   ├── package.json
 │   └── package-lock.json
+├── test/              # All backend/frontend tests, fixtures and verification runners
+│   ├── backend/       # Django regression assertions, grouped by application
+│   ├── frontend/      # Node.js unit tests and Playwright regression tests
+│   ├── thesis_verification/ # Actual dissertation tests, separated by category
+│   └── README.md      # Isolated execution and evidence instructions
 ├── docker/
 │   └── postgres/
+├── API_AND_SWAGGER_GUIDE.md # API contracts, authentication and Swagger usage
 ├── .env.example
 ├── .dockerignore
 ├── Dockerfile
@@ -153,7 +157,7 @@ Administrators can upload:
 The raw file upload limit is:
 
 ```text
-200 MB = 209715200 bytes
+200 MB = 200000000 bytes
 ```
 
 The limit is inclusive. Independent archive and parser security limits still apply.
@@ -377,13 +381,27 @@ Browser tests use synthetic application APIs and mocked AI responses.
 
 ### Backend
 
-Backend tests should use a dedicated PostgreSQL test environment rather than the application database.
+The dissertation's selected cases and their actual assertions live under
+`test/thesis_verification/`, with separate unit, integration, functional, edge,
+browser and system categories. Other Django regressions remain in `test/backend/`,
+and additional frontend tests remain in `test/frontend/`.
+`test/thesis_verification/TEST_SOURCE_INDEX.md` links case IDs directly to methods;
+its `MOVE_MAP.json` records the method moves without rewriting historical evidence.
 
-Run the standard Django test suite using the configured isolated test database:
+From the project root, run the complete isolated verification without loading the
+normal application's database credentials or provider keys:
 
 ```powershell
-python manage.py test
+.\test\run_all.ps1
 ```
+
+For only the dissertation cases, use `.\test\thesis_verification\run_tests.ps1`.
+
+Use `-Category backend` for the 28 selected backend scenarios, `-Category browser`
+for eight selected browser scenarios, or `-Category regression` for the complete
+backend/frontend regression suites. The default run also checks lint, build and
+Django configuration. Three live-provider scenarios remain blocked unless
+separately approved. See `test/README.md` for prerequisites and detailed commands.
 
 The automated test suite covers areas including:
 
@@ -411,7 +429,7 @@ Provider-dependent automated tests use mocks rather than live OpenAI calls.
 
 Detailed REST API documentation is available in:
 
-- [backend/docs/OPENAPI.md](backend/docs/OPENAPI.md)
+- [API and Swagger Guide](API_AND_SWAGGER_GUIDE.md)
 
 When the backend is running:
 
@@ -463,7 +481,7 @@ Never commit `.env`, publish private credentials or expose encryption keys in fr
 ## Project Documentation
 
 - [PRODUCT.md](PRODUCT.md) — detailed product specification and behaviour
-- [backend/docs/OPENAPI.md](backend/docs/OPENAPI.md) — REST API contracts
+- [API_AND_SWAGGER_GUIDE.md](API_AND_SWAGGER_GUIDE.md) — REST API contracts and Swagger usage
 - Swagger UI — interactive API documentation while the backend is running
 
 ---
@@ -496,3 +514,67 @@ CurriculumAI is an educational research prototype.
 AI-generated responses may contain errors. Grounding, citation validation and fallback labelling improve transparency but do not guarantee that every generated statement is correct.
 
 Students should verify important academic information against authoritative course materials and instructor guidance.
+
+### Administrator generation model selection
+
+The **AI Model Configuration** page at `/admin/ai-model` controls independent Tier 1
+(course-grounded support assessment/generation) and Tier 2 (external answer)
+models. `OPENAI_CHAT_MODEL` remains the default for each tier until an administrator
+saves its database override. The split migration copies the previous shared choice
+to both tiers, preserving existing behaviour. `GET`/`PATCH /api/qa/admin/model-configuration/` require the existing
+administrator session; writes require CSRF, `confirm=true`, `tier_1_model_id` and
+`tier_2_model_id`. Both choices commit atomically; each changed tier is audited with
+previous/new IDs, administrator and time. Legacy audit entries remain labelled SHARED.
+Changes apply to subsequent questions without restarting services. One database read
+freezes both choices per QA request: Tier 1 regeneration retains its Tier 1 model and
+fallback uses the captured Tier 2 model, even if settings change mid-request.
+
+The backend allowlist includes economy choices `gpt-5.4-nano` and `gpt-5.4-mini`,
+existing choices `gpt-6-luna`, `gpt-6-sol`, `gpt-6-astra`, and the higher-capability
+`gpt-6.1-sol`. Lower token prices do not guarantee fewer tokens per answer;
+answer length and reasoning also affect usage. The existing 4,096 output-token
+limit is unchanged. No model is selected automatically on cost grounds.
+Official model documentation checked on 21 October 2026 lists Responses API and
+structured-output support: [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna),
+[Sol](https://developers.openai.com/api/docs/models/gpt-6-sol), and
+[Astra](https://developers.openai.com/api/docs/models/gpt-6-astra),
+[5.4 nano](https://developers.openai.com/api/docs/models/gpt-5.4-nano),
+[5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini), and
+[6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol). The adapter keeps
+strict JSON Schema, `instructions`, `max_output_tokens`, `store=False`, and no tools;
+it does not add temperature or reasoning-specific parameters. Account access,
+provider availability and answer quality have not been tested with live calls.
+Approval indicates documented API compatibility, not calibrated RAG performance.
+Review model changes before formal evaluation; model aliases may evolve upstream.
+
+Actual model IDs for each attempted tier are included in privacy-safe failure/recovery diagnostics and
+successful-answer diagnostics at Python logging level `INFO` (enable that level
+for `qa.diagnostics` when retaining research logs). Change history is stored in
+`qa.GenerationModelChange`. Credentials remain environment-only; generation choices
+do not change the embedding model, dimensions, indexed material or existing chats.
+
+### Tier 1 validation recovery
+
+The backend rejects invalid Tier 1 output before returning or persisting it. Eligible
+rejections can attempt a separately labelled **Tier 2 · General AI Answer** with no
+course citations. API/history `fallback_reason` distinguishes
+`CITATION_VALIDATION_FAILURE`, `RESPONSE_VALIDATION_FAILURE` and
+`SOURCE_VERIFICATION_FAILURE` from the existing empty-corpus, insufficient-evidence
+and retrieval-failure reasons. Exact non-empty quotation mismatches still receive
+at most one Tier 1 regeneration attempt before technical fallback. An insufficient
+or malformed citation repair retains the citation-failure classification.
+
+Recovery reuses the original question and bounded history, without another retrieval
+or rejected output/evidence in the Tier 2 prompt. It uses the saved Tier 2 model.
+Authentication/ownership, safety refusals, provider outages, database/query integrity,
+encryption and persistence failures remain controlled errors. Tier 2 is attempted
+once; if generation or encrypted storage fails, no success is reported.
+
+Chat migration `0005_message_technical_fallback_reasons` expands the permitted reason
+choices and database constraint without rewriting existing encrypted messages.
+Old and new Tier 2 origin headers remain readable without duplicate notices.
+Privacy-safe diagnostics distinguish evidence fallback, retrieval fallback, technical
+recovery, original Tier 1 failure/stage, quotation repair and final Tier 2 outcome.
+This changes evaluation policy: technical recoveries must not be counted as Tier 1
+successes. Recovery can add one generation call (three logical generation calls in
+the worst quotation-repair path), in addition to normal SDK retries.

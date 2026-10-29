@@ -1,0 +1,42 @@
+{
+  "relocated_backend_files": 34,
+  "relocated_frontend_files": 19,
+  "python_test_method_definitions_preserved": 780,
+  "all_destination_hashes_verified": true,
+  "all_original_test_sources_removed": true,
+  "remaining_backend_test_sources": 0,
+  "production_application_source_unchanged": true,
+  "only_non_test_path_changes": [
+    "backend/docs/OPENAPI.md",
+    "frontend/package.json",
+    "frontend/playwright.config.js"
+  ],
+  "javascript_body_check": {
+    "files": 19,
+    "unchanged_except_import_paths": true
+  },
+  "historical_evidence_unchanged": true,
+  "fixture_path_adjustments": {
+    "files": 2,
+    "expressions": 4,
+    "purpose": "Preserve original backend media root after moving test modules"
+  },
+  "test_bodies_preserved_after_import_and_fixture_path_normalization": true,
+  "historical_artifacts_verified_unchanged": 3673,
+  "successful_post_relocation_run": "v39-20261028t193358z-458621",
+  "selected_counts": {
+    "PASS": 36,
+    "FAIL": 0,
+    "SKIP": 0,
+    "BLOCKED": 3,
+    "NOT_EXECUTED": 0
+  },
+  "regression_results": {
+    "backend": 780,
+    "frontend_unit": 31,
+    "browser": 160
+  },
+  "all_validation_steps_exit_zero": true,
+  "application_changes_during_execution": [],
+  "external_provider_calls": 0
+}

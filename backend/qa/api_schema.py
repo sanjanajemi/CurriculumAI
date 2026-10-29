@@ -9,8 +9,9 @@ from config.schema import DetailSerializer, operation
 from .fallback.common import FRIENDLY_ERROR, NOTICES
 from .generation_config import TIER_1_LABEL, TIER_2_LABEL
 from .serializers import AnswerCitationSerializer, AnswerRequestSerializer
+from .routing import FallbackReason
 
-REASONS = ('INSUFFICIENT_EVIDENCE', 'RETRIEVAL_FAILURE', 'EMPTY_CORPUS')
+REASONS = tuple(reason.value for reason in FallbackReason)
 
 
 @extend_schema_field({'type': 'string', 'nullable': True, 'x-always-null': True})
@@ -81,6 +82,10 @@ ANSWER_SCHEMA = operation('Question answering', 'Answer a question with bounded 
         'Tier 1 uses retrieved evidence and validated [S1] citation snapshots. Tier 2 is explicitly external with no '
         'course citations: INSUFFICIENT_EVIDENCE means retrieval worked but evidence was inadequate; '
         'RETRIEVAL_FAILURE means course retrieval was unavailable; EMPTY_CORPUS means no usable indexed material. '
+        'CITATION_VALIDATION_FAILURE, RESPONSE_VALIDATION_FAILURE and SOURCE_VERIFICATION_FAILURE '
+        'identify technical recovery after Tier 1 rejection; they do not imply insufficient evidence. '
+        'Exact quotation mismatches retain one Tier 1 repair attempt before recovery. '
+        'Permissions, safety refusals, database, encryption and persistence failures do not trigger technical fallback. '
         'Authenticated messages are encrypted at rest and stored once; guests receive null message IDs. '
         'Questions must fit 8191 UTF-8 bytes; request body limit is 128 KiB. Configurable request budgets '
         'default to ten guest requests/minute per IP and twenty student requests/minute per account. '

@@ -10,9 +10,9 @@
     "dev": "vite --host localhost --port 5173 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host localhost",
-    "lint": "eslint .",
-    "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test auth.spec.js chat.spec.js account.spec.js admin.spec.js admin-account.spec.js robustness.spec.js upload.spec.js",
+    "lint": "eslint . && node ../test/helpers/lint_frontend.mjs",
+    "test": "node --test ../test/frontend/unit/*.test.js",
+    "test:e2e": "playwright test auth.spec.js chat.spec.js copy-message.spec.js archive-chat.spec.js account.spec.js admin.spec.js admin-account.spec.js admin-model.spec.js robustness.spec.js upload.spec.js",
     "test:integration": "playwright test live.spec.js"
   },
   "dependencies": {

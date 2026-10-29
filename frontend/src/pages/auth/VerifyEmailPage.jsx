@@ -13,7 +13,12 @@ import Button from '../../components/common/Button';
 import Notice from '../../components/common/Notice';
 import RegistrationSteps from '../../components/common/RegistrationSteps';
 
-/** Exchange a six-digit code for server-side proof; UI progress alone grants no account. */
+/**
+ * Verify the registration email from RegistrationProvider using one accessible six-digit input.
+ * Missing/wrong-stage progress redirects to registration. Successful server verification advances
+ * to password entry; invalid/expired codes stay here with safe feedback. Verification throttling
+ * and resend cooldowns use separate display deadlines, with useForm serializing both operations.
+ */
 export default function VerifyEmailPage() {
   const { progress, setProgress, clear } = useRegistration();
   const [code, setCode] = useState('');
@@ -25,6 +30,7 @@ export default function VerifyEmailPage() {
   const navigate = useNavigate();
   if (!progress.email || progress.stage !== 'verify') return <Navigate to="/register" replace />;
 
+  /** Exchange the code for a server-side grant before advancing UI progress; no User is created here. */
   const submit = (event) => {
     event.preventDefault();
     if (verifyWait) return;
@@ -42,6 +48,7 @@ export default function VerifyEmailPage() {
       }
     }, /^\d{6}$/.test(code) ? {} : { code: 'Enter the six digits from your email.' });
   };
+  /** Request another code after cooldown; reset the input and honour server Retry-After without navigation. */
   const resend = () => {
     if (seconds) return;
     form.run(async () => {

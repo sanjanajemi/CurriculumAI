@@ -1,0 +1,33 @@
+{
+  "selected_scenarios": 39,
+  "distinct_backend_thesis_methods": 83,
+  "selected_check_references": 87,
+  "moved_original_regression_methods": 81,
+  "remaining_backend_regression_methods": 699,
+  "original_full_backend_regression_count_preserved": 780,
+  "additional_I01_I06_methods": 2,
+  "all_780_original_regression_method_bodies_AST_verified_unchanged": true,
+  "source_Word_file_unchanged": true,
+  "application_source_changes": [],
+  "actual_methods_inside_thesis_folder": true,
+  "old_forwarding_category_directories_removed": true,
+  "external_test_implementation_imports_in_thesis": 0,
+  "browser_system_fixture_bodies_unchanged": true,
+  "external_provider_calls": 0,
+  "successful_run": "v39-20261028t214535z-42f2c5",
+  "selected_result": {
+    "PASS": 36,
+    "FAIL": 0,
+    "SKIP": 0,
+    "BLOCKED": 3,
+    "NOT_EXECUTED": 0
+  },
+  "regression_result": {
+    "backend_passed": 780,
+    "frontend_unit_passed": 31,
+    "browser_passed": 160
+  },
+  "all_validation_steps_passed": true,
+  "source_changes_during_execution": [],
+  "normal_application_sources_unchanged": true
+}

@@ -1,0 +1,54 @@
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING FILE_VALIDATION
+api-1     | Performing system checks...
+api-1     | 
+api-1     | System check identified no issues (0 silenced).
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING FILE_STORAGE
+api-1     | October 28, 2026 - 07:42:17
+api-1     | Django version 6.1.1, using settings 'test.helpers.settings'
+api-1     | Starting WSGI development server at http://0.0.0.0:8000/
+api-1     | Quit the server with CONTROL-C.
+api-1     | 
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING TEXT_EXTRACTION
+api-1     | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING CLEANING
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING CHUNKING
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING METADATA_ATTACHMENT
+api-1     | For more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING EMBEDDING_GENERATION
+api-1     | [28/Oct/2026 07:42:17] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING VECTOR_INDEXING
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:42:20] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:42:21] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:42:21] "POST /api/auth/login/ HTTP/1.1" 200 145
+api-1     | [28/Oct/2026 07:42:22] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1     | [28/Oct/2026 07:42:22] "GET /api/auth/me/ HTTP/1.1" 200 57
+api-1     | [28/Oct/2026 07:42:22] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 52
+api-1     | [28/Oct/2026 07:42:23] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b PROCESSING FINAL_VERIFICATION
+worker-1  | eb18ea8a-9c9d-4ba2-90f8-32347d21558b INDEXED FINAL_VERIFICATION
+api-1     | [28/Oct/2026 07:42:23] "POST /api/knowledge/sources/upload/ HTTP/1.1" 201 393
+api-1     | [28/Oct/2026 07:42:23] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 492
+api-1     | [28/Oct/2026 07:42:23] "GET /api/knowledge/sources/eb18ea8a-9c9d-4ba2-90f8-32347d21558b/ HTTP/1.1" 200 440
+api-1     | [28/Oct/2026 07:42:23] "GET /api/knowledge/sources/eb18ea8a-9c9d-4ba2-90f8-32347d21558b/ HTTP/1.1" 200 440
+api-1     | [28/Oct/2026 07:42:24] "GET /api/knowledge/sources/eb18ea8a-9c9d-4ba2-90f8-32347d21558b/ HTTP/1.1" 200 477
+api-1     | [28/Oct/2026 07:42:25] "GET /api/knowledge/sources/eb18ea8a-9c9d-4ba2-90f8-32347d21558b/ HTTP/1.1" 200 489
+api-1     | [28/Oct/2026 07:42:25] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 541
+api-1     | [28/Oct/2026 07:42:27] "GET /api/knowledge/sources/eb18ea8a-9c9d-4ba2-90f8-32347d21558b/ HTTP/1.1" 200 509
+api-1     | [28/Oct/2026 07:42:27] "GET /api/knowledge/sources/?page=1 HTTP/1.1" 200 561
+api-1     | [28/Oct/2026 07:42:27] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:42:27] "POST /api/auth/logout/ HTTP/1.1" 204 0
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:42:27] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | Forbidden: /api/auth/me/
+api-1     | [28/Oct/2026 07:42:27] "GET /api/auth/me/ HTTP/1.1" 403 58
+api-1     | [28/Oct/2026 07:42:27] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:42:28] "POST /api/auth/login/ HTTP/1.1" 200 149
+api-1     | [28/Oct/2026 07:42:28] "GET /api/auth/me/ HTTP/1.1" 200 61
+api-1     | [28/Oct/2026 07:42:28] "GET /api/chat/conversations/?page=1 HTTP/1.1" 200 52
+api-1     | [28/Oct/2026 07:42:28] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | [28/Oct/2026 07:42:28] "POST /api/chat/conversations/ HTTP/1.1" 201 169
+api-1     | [28/Oct/2026 07:42:28] "GET /api/auth/csrf/ HTTP/1.1" 200 80
+api-1     | {"attempted_tier": "TIER_1", "citation_regeneration_attempted": false, "citation_regeneration_succeeded": false, "context_message_count": 0, "error_code": "PROVIDER_FAILURE", "event": "qa_answer_failure", "fallback_category": null, "fallback_reason": null, "model_id": "gpt-6-luna", "outcome": "CONTROLLED_ERROR", "persistence_involved": true, "request_id": "59efa83957fc4e96a7ba55c53bb5ded1", "response_validation_failed": false, "retrieval_completed": true, "retrieval_context_used": false, "retrieval_status": "SUCCESS", "retry_requested": false, "stage": "PROVIDER_REQUEST", "technical_fallback_initiated": false, "tier_1_failure_code": null, "tier_1_failure_stage": null, "tier_1_model_id": "gpt-6-luna", "tier_2_model_id": null, "tier_2_status": null}
+api-1     | Service Unavailable: /api/qa/answer/
+api-1     | [28/Oct/2026 07:42:30] "POST /api/qa/answer/ HTTP/1.1" 503 212

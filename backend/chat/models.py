@@ -22,6 +22,8 @@ class Conversation(models.Model):
     title_ciphertext = models.BinaryField(editable=False)
     # Preserve explicit renames, including a manual title of "New chat".
     title_is_manual = models.BooleanField(default=False)
+    # Archiving changes list membership only; encrypted history remains intact.
+    archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -52,6 +54,9 @@ class Message(models.Model):
         INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE", "Insufficient evidence"
         RETRIEVAL_FAILURE = "RETRIEVAL_FAILURE", "Retrieval unavailable"
         EMPTY_CORPUS = "EMPTY_CORPUS", "No indexed course material"
+        CITATION_VALIDATION_FAILURE = "CITATION_VALIDATION_FAILURE", "Course citations could not be validated"
+        RESPONSE_VALIDATION_FAILURE = "RESPONSE_VALIDATION_FAILURE", "Course response could not be validated"
+        SOURCE_VERIFICATION_FAILURE = "SOURCE_VERIFICATION_FAILURE", "Course evidence changed or became unavailable"
 
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
     sequence = models.PositiveIntegerField()
@@ -68,7 +73,7 @@ class Message(models.Model):
             models.CheckConstraint(
                 condition=models.Q(role="STUDENT", tier="", fallback_reason="")
                 | models.Q(role="ASSISTANT", tier="TIER_1", fallback_reason="")
-                | models.Q(role="ASSISTANT", tier="TIER_2", fallback_reason__in=["INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILURE", "EMPTY_CORPUS"]),
+                | models.Q(role="ASSISTANT", tier="TIER_2", fallback_reason__in=["INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILURE", "EMPTY_CORPUS", "CITATION_VALIDATION_FAILURE", "RESPONSE_VALIDATION_FAILURE", "SOURCE_VERIFICATION_FAILURE"]),
                 name="message_response_metadata_valid",
             ),
         ]

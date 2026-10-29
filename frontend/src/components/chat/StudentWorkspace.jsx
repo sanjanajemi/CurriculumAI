@@ -1,6 +1,3 @@
-/** Shared student/guest frame: one sidebar and chat state across workspace screens.
- * Account forms remain in their own routes; identity gates still come from StudentEntry.
- */
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { logout } from '../../api/auth';
@@ -13,6 +10,12 @@ import ConversationDialog from './ConversationDialog';
 import Dialog from '../common/Dialog';
 import LoadingIndicator from '../common/LoadingIndicator';
 
+/**
+ * Own one useChat instance, sidebar/dialog state and logout feedback across chat/account routes.
+ * StudentEntry supplies the verified user (null for guests) and keys this frame by owner.
+ * Session rechecks hide/inert its contents without discarding drafts or verification inputs;
+ * outlet context shares the chat actions and navigation controls with child screens.
+ */
 export default function StudentWorkspace({ user, sessionReady, sessionStatus }) {
   const { refreshIdentity } = useAuth();
   const navigate = useNavigate();
@@ -27,12 +30,14 @@ export default function StudentWorkspace({ user, sessionReady, sessionStatus }) 
   // Account settings always retain desktop navigation; chat keeps its collapse preference.
   const sidebarCollapsed = collapsed && !accountView;
 
+  /** Clear the visible thread before leaving chat; refresh identity without replaying logout. */
   const leaveAccount = async () => {
     // Discard private workspace memory before rendering the public login screen.
     chat.newChat();
     navigate('/login', { replace: true });
     await refreshIdentity().catch(() => {});
   };
+  /** Submit logout once, preserving each workspace's refresh sequence and safe failure feedback. */
   const signOut = async () => {
     if (accountBusy) return;
     setAccountBusy(true); setAccountErrorMessage('');

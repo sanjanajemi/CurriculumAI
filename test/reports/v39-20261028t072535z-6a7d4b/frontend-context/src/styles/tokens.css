@@ -1,0 +1,38 @@
+:root {
+  font-family: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --navy: #0a0f1d;
+  --navy-soft: #0f172a;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --accent: #60a5fa;
+  --cyan: #38bdf8;
+  --page: #f8fafc;
+  --surface: #ffffff;
+  --text: #14223b;
+  --muted: #59677d;
+  --subtle: #58677e;
+  --border: #dce3ed;
+  --success: #10724f;
+  --success-surface: #effaf5;
+  --warning: #996015;
+  --danger: #b42336;
+  --danger-surface: #fff3f4;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 22px;
+  --shadow: 0 3px 10px rgb(15 23 42 / 4%);
+  --shadow-primary: 0 4px 14px rgb(37 99 235 / 17%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+}

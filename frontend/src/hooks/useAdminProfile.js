@@ -1,8 +1,12 @@
-/** Fetch only the session owner's safe profile. Abort stale reads on page departure. */
 import { useEffect, useState } from 'react';
 import { getProfile } from '../api/admin';
 import { adminError } from '../utils/admin';
 
+/**
+ * Fetch the current administrator's own safe profile, cancelling reads on reload/unmount.
+ * @returns {object} profile is null until loaded; error is safe display text; reload requests
+ * another read without first clearing the previous profile. No other user's data is requested.
+ */
 export default function useAdminProfile() {
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');

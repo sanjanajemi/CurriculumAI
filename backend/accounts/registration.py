@@ -44,6 +44,13 @@ def request_code(email):
     """Lock/create a pending challenge, enforce resend timing and email a securely random
     six-digit code whose database value is hashed.
 
+    Args:
+        email: Serializer-validated mailbox; canonicalized before challenge lookup.
+
+    Returns:
+        None. The view supplies a generic receipt, including for existing accounts;
+        those mailboxes receive an existing-account notice instead of a usable code.
+
     Raises:
         ResendTooSoon: The same mailbox is still in its cooldown.
         EmailDeliveryUnavailable: Sending failed; the challenge transaction rolls
@@ -97,6 +104,10 @@ def verify_code(email, code):
     """Consume a valid unexpired code and return a challenge-bound completion grant; commit
     failed-attempt increments before raising.
 
+    Args:
+        email: Canonical mailbox from the registration serializer.
+        code: Submitted six-digit code, checked against the stored password hash.
+
     Returns:
         A challenge-bound grant dictionary for server-managed session storage.
 
@@ -134,6 +145,13 @@ def verify_code(email, code):
 def complete_registration(email, password, grant):
     """Match the session grant to the verified challenge and atomically create a user only
     after verification, then consume the challenge.
+
+    Args:
+        email: Canonical mailbox matching both the challenge and browser grant.
+        password: New password already checked by the completion serializer against
+            Django policy; this service hashes it through UserManager.
+        grant: Dictionary read from the server session after verify_code, not from
+            client-submitted JSON.
 
     Returns:
         The new User; the HTTP completion adapter establishes the Django session.

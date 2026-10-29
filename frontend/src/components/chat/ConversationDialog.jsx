@@ -3,6 +3,11 @@ import Dialog from '../common/Dialog';
 import Button from '../common/Button';
 import { chatError, TITLE_LENGTH } from '../../utils/chat';
 
+/**
+ * Confirm deletion or edit the title of the selected saved conversation.
+ * Await the workspace's mutation callback before closing; retain the dialog with safe
+ * feedback on failure. Busy state prevents repeated submission and modal dismissal.
+ */
 export default function ConversationDialog({ action, conversation, onClose, onRename, onDelete }) {
   const [title, setTitle] = useState(conversation.title);
   const [busy, setBusy] = useState(false);

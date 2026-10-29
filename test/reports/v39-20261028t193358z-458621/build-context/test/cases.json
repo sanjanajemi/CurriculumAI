@@ -1,0 +1,603 @@
+[
+  {
+    "id": "U01",
+    "category": "unit_test",
+    "title": "Document extraction preserves text and locations",
+    "requirements": [
+      "FR08",
+      "NFR06"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_extraction.FileExtractionTests.test_pdf_raw_text_page_numbers_and_document_title",
+      "test.backend.knowledge.test_extraction.FileExtractionTests.test_pptx_slide_order_group_and_table_text",
+      "test.backend.knowledge.test_extraction.FileExtractionTests.test_docx_order_headings_paragraphs_and_nested_tables"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "U02",
+    "category": "unit_test",
+    "title": "Chunk size, overlap, ordering and metadata",
+    "requirements": [
+      "FR08",
+      "NFR06"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_chunking.ChunkingTests.test_default_size_and_overlap_on_long_scala_content",
+      "test.backend.knowledge.test_chunking.ChunkingTests.test_exact_overlap_and_reconstruction",
+      "test.backend.knowledge.test_chunking.ChunkingTests.test_size_hard_splits_order_and_zero_based_indexes",
+      "test.backend.knowledge.test_chunking.ChunkingTests.test_preserve_source_extraction_and_code_metadata_without_system_fields"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "U03",
+    "category": "unit_test",
+    "title": "Citation marker and contiguous quotation validation",
+    "requirements": [
+      "FR03",
+      "NFR02"
+    ],
+    "checks": [
+      "test.backend.qa.test_generation.GenerationPromptTests.test_unknown_noncanonical_and_unclosed_markers_rejected",
+      "test.backend.qa.test_generation.GenerationPromptTests.test_unused_missing_or_duplicate_citation_entries_rejected",
+      "test.backend.qa.test_generation.ConstructorCitationRegressionTests.test_unique_marker_cannot_use_reconstructed_or_noncontiguous_quote"
+    ],
+    "legacy": [
+      "F10",
+      "F11"
+    ]
+  },
+  {
+    "id": "U04",
+    "category": "unit_test",
+    "title": "Controlled whole-question judgements override similarity alone",
+    "requirements": [
+      "FR02",
+      "FR03",
+      "FR04"
+    ],
+    "checks": [
+      "test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_low_similarity_supported_answer_reaches_both_validation_layers",
+      "test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_high_similarity_still_requires_semantic_support",
+      "test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations"
+    ],
+    "legacy": [
+      "F05",
+      "F06"
+    ]
+  },
+  {
+    "id": "U05",
+    "category": "unit_test",
+    "title": "Fallback categories and protected errors remain distinct",
+    "requirements": [
+      "FR04",
+      "FR05"
+    ],
+    "checks": [
+      "test.backend.qa.test_fallback.FallbackPromptTests.test_backend_notice_for_each_reason_not_conflated",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_retrieval_failure_has_its_own_diagnostic_category"
+    ],
+    "legacy": [
+      "F09"
+    ]
+  },
+  {
+    "id": "U06",
+    "category": "unit_test",
+    "title": "Request-local independent tier model snapshots",
+    "requirements": [
+      "FR11",
+      "NFR07"
+    ],
+    "checks": [
+      "test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_request_snapshot_and_context_isolation",
+      "test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_both_tier1_attempts_freeze_model_even_when_admin_changes_during_generation",
+      "test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_tier1_insufficient_then_tier2_uses_original_snapshot"
+    ],
+    "legacy": [
+      "F07"
+    ]
+  },
+  {
+    "id": "I01",
+    "category": "integration_test",
+    "title": "Synthetic PDF upload to indexed pgvector retrieval",
+    "requirements": [
+      "FR02",
+      "FR08",
+      "NFR03"
+    ],
+    "checks": [
+      "test.fixtures.integration.IngestionRetrievalTests.test_uploaded_pdf_is_extracted_indexed_and_found_by_real_pgvector"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "I02",
+    "category": "integration_test",
+    "title": "Retrieved upload to validated encrypted answer and citations",
+    "requirements": [
+      "FR01",
+      "FR03",
+      "FR07",
+      "FR08",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.qa.test_ingestion_answer_integration.IngestionAnswerIntegrationTests.test_uploaded_pdf_becomes_retrievable_and_saves_one_validated_encrypted_answer"
+    ],
+    "legacy": [
+      "F16"
+    ]
+  },
+  {
+    "id": "I03",
+    "category": "integration_test",
+    "title": "One quotation repair and exhausted repair recovery",
+    "requirements": [
+      "FR03",
+      "FR05",
+      "NFR03"
+    ],
+    "checks": [
+      "test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_quote_regeneration_returns_http200_with_same_inputs_and_one_encrypted_pair",
+      "test.backend.qa.test_conversation_diagnostics.ConversationDiagnosticTests.test_two_bad_quotes_stop_at_two_calls_and_save_only_tier2"
+    ],
+    "legacy": [
+      "F12",
+      "F13"
+    ]
+  },
+  {
+    "id": "I04",
+    "category": "integration_test",
+    "title": "Private history encryption and denial before decryption",
+    "requirements": [
+      "FR07",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.chat.test_storage.ConversationStorageTests.test_unauthorized_access_never_attempts_decryption",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_direct_postgresql_ciphertext_has_no_title_message_or_key_plaintext",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_ciphertext_cannot_be_copied_to_another_chat_message_or_title"
+    ],
+    "legacy": [
+      "F14"
+    ]
+  },
+  {
+    "id": "I05",
+    "category": "integration_test",
+    "title": "Historical citations survive source deletion",
+    "requirements": [
+      "FR03",
+      "FR09",
+      "NFR02"
+    ],
+    "checks": [
+      "test.backend.qa.test_generation.GroundedGenerationTests.test_source_deletion_preserves_snapshots_and_encrypted_answer",
+      "test.backend.qa.test_generation.GroundedGenerationTests.test_snapshots_for_website_pptx_docx_and_multiple_citations"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "I06",
+    "category": "integration_test",
+    "title": "Tier models, audit, rollback and real Django process restart",
+    "requirements": [
+      "FR11",
+      "NFR07"
+    ],
+    "checks": [
+      "test.fixtures.integration.RestartPersistenceTests.test_configuration_survives_stopping_and_restarting_django_server",
+      "test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_each_tier_changes_independently_and_unchanged_tier_is_not_reaudited",
+      "test.backend.qa.test_model_selection.GenerationModelSelectionTests.test_audit_failure_rolls_back_configuration"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "I07",
+    "category": "integration_test",
+    "title": "Concurrent duplicate registration and worker exclusion",
+    "requirements": [
+      "FR08",
+      "NFR03"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_duplicates.DuplicateConcurrencyTests.test_two_simultaneous_uploads_only_one_stored_and_queued",
+      "test.backend.knowledge.test_ingestion.IngestionCommitTests.test_stages_are_committed_visible_to_another_session_and_second_worker_is_denied"
+    ],
+    "legacy": [
+      "F01",
+      "F02"
+    ]
+  },
+  {
+    "id": "I08",
+    "category": "integration_test",
+    "title": "Real cosine-distance ranking and indexed-source eligibility",
+    "requirements": [
+      "FR02",
+      "NFR03"
+    ],
+    "checks": [
+      "test.backend.qa.test_retrieval.RetrievalTests.test_relevant_chunk_ranks_above_irrelevant_chunk_with_real_cosine_scores"
+    ],
+    "legacy": [
+      "F04"
+    ]
+  },
+  {
+    "id": "FT01",
+    "category": "functional_test",
+    "title": "Student registration, verification, authentication and account lifecycle",
+    "requirements": [
+      "FR06",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.accounts.test_registration.RegistrationTests.test_full_flow_creates_student_only_after_verification_and_logs_in",
+      "test.backend.accounts.test_auth.AuthenticationTests.test_email_login_rotates_session_and_returns_only_safe_identity",
+      "test.backend.accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session",
+      "test.backend.accounts.test_account_management.PasswordRecoveryTests.test_request_reset_then_new_password_login_and_token_replay_rejected",
+      "test.backend.accounts.test_student_account.StudentAccountTests.test_completion_updates_same_owner_role_permissions_history_session_and_login",
+      "test.backend.accounts.test_student_account.StudentAccountTests.test_password_is_hashed_timestamp_server_controlled_preserves_role_history_and_session",
+      "test.backend.accounts.test_student_account.StudentAccountTests.test_deletion_is_durable_idempotent_and_undo_keeps_account"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "FT02",
+    "category": "functional_test",
+    "title": "Guest answers create no registered conversation records",
+    "requirements": [
+      "FR01",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.qa.test_api.AnswerAPITests.test_guest_tier1_returns_only_safe_citation_snapshots",
+      "test.backend.qa.test_api.AnswerAPITests.test_guest_empty_corpus_tier2_notice_and_no_citations"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "FT03",
+    "category": "functional_test",
+    "title": "Continue, reopen, rename and delete owned conversations",
+    "requirements": [
+      "FR01",
+      "FR07",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.chat.test_storage.ConversationStorageTests.test_later_question_keeps_first_title_and_sequence_order",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_rename_after_first_question_encrypts_title_and_keeps_messages",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_reopen_after_logout_and_login_restores_decrypted_history",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_chat_deletion_requires_confirmation_and_cascades_only_owned_history",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "FT04",
+    "category": "functional_test",
+    "title": "Tier 1 labels, trusted source identity and locations",
+    "requirements": [
+      "FR03",
+      "NFR02"
+    ],
+    "checks": [
+      "test.backend.qa.test_api.AnswerAPITests.test_authenticated_tier1_persists_encrypted_messages_and_citations",
+      "test.backend.qa.test_generation.GroundedGenerationTests.test_citation_position_is_original_marker_not_renumbered"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "FT05",
+    "category": "functional_test",
+    "title": "Tier 2 unsupported-question notices and citation exclusion",
+    "requirements": [
+      "FR04",
+      "FR05",
+      "NFR02"
+    ],
+    "checks": [
+      "test.backend.qa.test_fallback.RoutedAnswerTests.test_actual_empty_corpus_routes_to_external_without_embedding_call",
+      "test.backend.qa.test_fallback.RoutedAnswerTests.test_tier1_declared_insufficient_support_attempts_external_once_and_persists_tier2",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_malformed_structure_empty_answer_and_invalid_citation_shape_recover"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "FT06",
+    "category": "functional_test",
+    "title": "Administrator authentication, account changes and permissions",
+    "requirements": [
+      "FR12",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.accounts.test_auth.AuthenticationTests.test_staff_uses_same_login_with_admin_role_and_no_internal_metadata",
+      "test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_success_preserves_account_role_permissions_session_and_consumes_proof",
+      "test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_password_change_is_hashed_timestamped_retains_session_without_email",
+      "test.backend.accounts.test_admin_account.AdminAccountSecurityTests.test_guest_student_and_disabled_admin_are_rejected",
+      "test.backend.accounts.test_auth.AuthenticationTests.test_logout_requires_post_and_current_csrf_then_invalidates_session"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E01",
+    "category": "edge_case_test",
+    "title": "Invalid structure, formats and actual byte overflow rejected",
+    "requirements": [
+      "FR08",
+      "NFR03",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_uploads.SourceUploadTests.test_missing_empty_unsupported_and_mismatched_files_rejected",
+      "test.backend.knowledge.test_uploads.SourceUploadTests.test_actual_stream_limit_returns_413_without_file_or_source",
+      "test.backend.knowledge.test_uploads.SourceValidationTests.test_content_markers_reject_mismatched_files_without_reading_office_xml",
+      "test.backend.knowledge.test_uploads.SourceValidationTests.test_file_size_exact_boundary_and_empty_files"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E02",
+    "category": "edge_case_test",
+    "title": "Unsafe destinations and redirects rejected before connection",
+    "requirements": [
+      "FR08",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_syntax_and_local_addresses_never_open_connection",
+      "test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_mixed_public_private_dns_rejected_before_fetch",
+      "test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_unsafe_redirect_never_fetches_unsafe_destination",
+      "test.backend.knowledge.test_extraction.WebsiteExtractionTests.test_redirect_dns_rebinding_rejected_before_second_connection"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E03",
+    "category": "edge_case_test",
+    "title": "Duplicate protection, invalid vectors, failure isolation and retry",
+    "requirements": [
+      "FR08",
+      "NFR03"
+    ],
+    "checks": [
+      "test.backend.knowledge.test_duplicates.DuplicateApiTests.test_same_bytes_same_name_and_renamed_all_formats",
+      "test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_zero_vector_fails_and_next_source_still_indexes",
+      "test.backend.knowledge.test_ingestion.IngestionPipelineTests.test_retry_restarts_extraction_and_replaces_partial_chunks"
+    ],
+    "legacy": [
+      "F03"
+    ]
+  },
+  {
+    "id": "E04",
+    "category": "edge_case_test",
+    "title": "Empty corpus and partial or absent support remain distinct",
+    "requirements": [
+      "FR02",
+      "FR04",
+      "FR05"
+    ],
+    "checks": [
+      "test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_empty_corpus_remains_distinct_and_skips_embedding",
+      "test.backend.qa.test_hybrid_routing.HybridRoutingTests.test_partial_support_dispatches_external_without_course_citations",
+      "test.backend.qa.test_api.AnswerAPITests.test_insufficient_evidence_is_distinct_from_retrieval_failure"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E05",
+    "category": "edge_case_test",
+    "title": "Fabricated, duplicate, inconsistent and altered citations rejected",
+    "requirements": [
+      "FR03",
+      "FR05",
+      "NFR02"
+    ],
+    "checks": [
+      "test.backend.qa.test_generation.GenerationPromptTests.test_wrong_chunk_quote_unknown_marker_and_blank_quote_rejected",
+      "test.backend.qa.test_generation.GenerationPromptTests.test_no_inline_citation_rejected",
+      "test.backend.qa.test_generation.ConstructorCitationRegressionTests.test_duplicate_marker_with_exact_quotes_still_rejected",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_citation_failures_recover_without_regeneration_or_guest_persistence"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E06",
+    "category": "edge_case_test",
+    "title": "Provider, safety, encryption, access and persistence failures protected",
+    "requirements": [
+      "FR05",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_provider_failure_or_refusal_during_quotation_repair_does_not_recover",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_security_provider_and_integrity_failures_never_trigger_recovery",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_tier2_persistence_failure_cannot_report_success",
+      "test.backend.qa.test_generation.GroundedGenerationTests.test_encryption_failure_after_provider_does_not_write_partial_answer",
+      "test.backend.qa.test_generation.GroundedGenerationTests.test_citation_insert_failure_rolls_back_assistant_and_conversation_timestamp"
+    ],
+    "legacy": []
+  },
+  {
+    "id": "E07",
+    "category": "edge_case_test",
+    "title": "Owner-only history, administrator restrictions and CSRF",
+    "requirements": [
+      "FR07",
+      "FR12",
+      "NFR04"
+    ],
+    "checks": [
+      "test.backend.chat.test_storage.ConversationStorageTests.test_foreign_and_unknown_chat_are_404_for_every_owner_operation",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_staff_superusers_and_disabled_accounts_denied_even_owned_records",
+      "test.backend.chat.test_storage.ConversationStorageTests.test_csrf_and_cross_origin_required_for_mutations",
+      "test.backend.accounts.test_auth.AuthenticationTests.test_login_requires_csrf_even_for_anonymous_requests"
+    ],
+    "legacy": [
+      "F15"
+    ]
+  },
+  {
+    "id": "E08",
+    "category": "edge_case_test",
+    "title": "Stale evidence rejected and recovered without rejected content",
+    "requirements": [
+      "FR03",
+      "FR05",
+      "FR09",
+      "NFR03"
+    ],
+    "checks": [
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_stale_sources_recover_after_transaction_with_original_bounded_context",
+      "test.backend.qa.test_technical_recovery.TechnicalRecoveryTests.test_final_source_query_failure_is_controlled_and_does_not_recover"
+    ],
+    "legacy": [
+      "F08"
+    ]
+  },
+  {
+    "id": "B01",
+    "category": "browser_test",
+    "title": "Registration, verification and login interface",
+    "requirements": [
+      "FR06",
+      "NFR01"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "B02",
+    "category": "browser_test",
+    "title": "Guest submission, loading, answer and tier display",
+    "requirements": [
+      "FR01",
+      "NFR01",
+      "NFR02"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "B03",
+    "category": "browser_test",
+    "title": "Conversation navigation, reopening, rename and deletion",
+    "requirements": [
+      "FR07",
+      "NFR01"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "B04",
+    "category": "browser_test",
+    "title": "Expandable citations after source deletion",
+    "requirements": [
+      "FR03",
+      "FR09",
+      "NFR02"
+    ],
+    "checks": [],
+    "legacy": [
+      "F17"
+    ]
+  },
+  {
+    "id": "B05",
+    "category": "browser_test",
+    "title": "Tier 2 labels and all reason-specific notices",
+    "requirements": [
+      "FR04",
+      "FR05",
+      "NFR02"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "B06",
+    "category": "browser_test",
+    "title": "Administrator source states, stages and aggregate usage",
+    "requirements": [
+      "FR08",
+      "FR10",
+      "NFR01"
+    ],
+    "checks": [],
+    "legacy": [
+      "F18"
+    ]
+  },
+  {
+    "id": "B07",
+    "category": "browser_test",
+    "title": "Independent Tier 1 and Tier 2 settings interface",
+    "requirements": [
+      "FR11",
+      "NFR07"
+    ],
+    "checks": [],
+    "legacy": [
+      "F19"
+    ]
+  },
+  {
+    "id": "B08",
+    "category": "browser_test",
+    "title": "Registration avoids unavailable deferred chat bundle",
+    "requirements": [
+      "FR06",
+      "NFR01"
+    ],
+    "checks": [],
+    "legacy": [
+      "F20"
+    ]
+  },
+  {
+    "id": "S01",
+    "category": "system_test",
+    "title": "Real student Tier 1 answer, citations and reopened history",
+    "requirements": [
+      "FR01",
+      "FR03",
+      "FR07"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "S02",
+    "category": "system_test",
+    "title": "Real external Tier 2 fallback and notice",
+    "requirements": [
+      "FR04",
+      "FR05"
+    ],
+    "checks": [],
+    "legacy": []
+  },
+  {
+    "id": "S03",
+    "category": "system_test",
+    "title": "Real administrator upload, worker indexing and cited retrieval",
+    "requirements": [
+      "FR02",
+      "FR03",
+      "FR08"
+    ],
+    "checks": [],
+    "legacy": []
+  }
+]

@@ -13,6 +13,7 @@ __pycache__/
 # Uploaded private knowledge files and isolated upload-test storage.
 /backend/media/
 
-# Private development planning / phase notes
-CODEX_IMPLEMENTATION_PLAN.md
-backend/PHASE_*.md
+# Local supervisor packages, exported images, backups and private runtime files.
+/handover/
+
+env.zip

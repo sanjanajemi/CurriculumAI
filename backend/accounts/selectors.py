@@ -14,6 +14,11 @@ from django.utils import timezone
 def students_with_activity_status():
     """Calculate Active/Inactive in SQL from the inclusive 90-day interval without exposing
     the exact timestamp.
+
+    Returns a lazy User queryset ordered by email, excluding staff/superusers but
+    including disabled accounts. Its activity_status annotation describes recent
+    successful activity, not the is_active permission flag. The serializer exposes
+    only email/status; this query neither decrypts nor reads conversations.
     """
     now = timezone.now()
     return get_user_model().objects.filter(is_staff=False, is_superuser=False).annotate(

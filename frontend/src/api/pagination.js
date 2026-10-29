@@ -1,6 +1,10 @@
 /** Validate the shared DRF envelope before malformed data reaches list components. */
 import { ApiError } from './client.js';
 
+/**
+ * Check count/results/link types in a DRF list envelope, without validating domain fields.
+ * @returns {object} The original page object; throws a safe ApiError if the envelope is malformed.
+ */
 export function paginated(data) {
   if (!data || !Number.isSafeInteger(data.count) || data.count < 0 || !Array.isArray(data.results)
       || !data.results.every((row) => row && typeof row === 'object' && !Array.isArray(row))

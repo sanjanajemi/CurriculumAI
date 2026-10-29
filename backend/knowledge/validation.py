@@ -58,8 +58,21 @@ def safe_filename(name):
 
 
 def validate_upload(upload):
-    """Check file size, supported extension and PDF/Office package structure, then rewind
-    the stream for storage/extraction.
+    """Check upload size and format without extracting document text.
+
+    Args:
+        upload: Seekable Django file object exposing name and byte size.
+
+    Returns:
+        Tuple of sanitized display filename and KnowledgeSource source-type value.
+
+    Raises:
+        InvalidSourceInput: Empty/oversized file, unsupported extension or mismatched
+            PDF signature/Office package entries.
+
+    Content-Type is not trusted. These are registration checks, not full parser or
+    malware validation; extraction enforces additional budgets. The stream is
+    rewound after content inspection so hashing/storage can read from its start.
     """
     name = safe_filename(getattr(upload, 'name', None))
     if not isinstance(upload.size, int) or upload.size <= 0:
@@ -89,6 +102,10 @@ def validate_upload(upload):
 def validate_website_url(value):
     """Reject malformed/non-HTTP(S), credential-bearing, alternate-port and obvious
     internal/local/numeric-obfuscated destinations.
+
+    Returns the original URL or raises InvalidSourceInput with a safe source_url
+    field error. No DNS lookup or HTTP request occurs here: extraction must also
+    check resolved addresses and every redirect before opening sockets.
     """
     if (not isinstance(value, str) or len(value) > 2048
             or any(c.isspace() or unicodedata.category(c).startswith('C') for c in value)

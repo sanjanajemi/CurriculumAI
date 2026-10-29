@@ -24,13 +24,21 @@ class TextField(serializers.CharField):
 
 
 class HistoryTurnSerializer(StrictInputSerializer):
-    """Accept ordinary conversation roles only, preventing system-message injection."""
+    """Accept only user/assistant roles and bounded text, rejecting system-role fields.
+
+    History text remains untrusted; role validation alone does not prevent prompt
+    injection. Generation instructions keep history separate from course evidence.
+    """
     role = serializers.ChoiceField(choices=('user', 'assistant'))
     content = TextField(max_length=MESSAGE_LIMIT, trim_whitespace=False)
 
 
 class AnswerRequestSerializer(StrictInputSerializer):
-    """Validate question and either an owned conversation or bounded guest history."""
+    """Validate question shape and separate student IDs from bounded guest history.
+
+    Ownership is checked by the view/service, not by this serializer. Authenticated
+    callers must select a stored conversation; guests cannot submit stored IDs.
+    """
     question = TextField(max_length=EMBEDDING_MAX_INPUT_BYTES, trim_whitespace=False)
     conversation_id = serializers.UUIDField(required=False)
     student_message_id = serializers.IntegerField(required=False, min_value=1, max_value=2**63 - 1)

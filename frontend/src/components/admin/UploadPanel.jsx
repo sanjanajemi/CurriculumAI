@@ -1,4 +1,3 @@
-/** Submission UI: browser queue states deliberately differ from server ingestion states. */
 import { useState } from 'react';
 import { UploadCloud, CheckCircle2, Globe, FileUp } from 'lucide-react';
 import Dialog from '../common/Dialog';
@@ -7,6 +6,11 @@ import Button from '../common/Button';
 import { registerWebsite } from '../../api/knowledge';
 import { websiteError, adminError } from '../../utils/admin';
 
+/**
+ * Validate URL shape and register one website with an optional title through the source API.
+ * Keep field/general errors locally; clear accepted values and notify the shell to refresh.
+ * DNS/SSRF checks and subsequent fetching/extraction belong to Django, not this form.
+ */
 function WebsiteSourceForm({ onSubmitted }) {
   const [url, setUrl] = useState(''); const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false); const [errors, setErrors] = useState({}); const [notice, setNotice] = useState('');
@@ -29,8 +33,11 @@ function WebsiteSourceForm({ onSubmitted }) {
   </form></section>;
 }
 
-/** Render the shell-owned file queue and independent website submission form.
- * Closing this dialog does not discard Files or stop accepted backend processing.
+/**
+ * Present useUploadQueue's file picker/dropzone, checking/transfer states and explicit upload/retry actions.
+ * The shell owns the queue, so closing preserves selected Files and does not stop accepted ingestion.
+ * suspended keeps the native input mounted across identity rechecks. WebsiteSourceForm has separate
+ * submission state; browser 'submitted' confirms source acceptance, not backend indexing completion.
  */
 export default function UploadPanel({ queue, onClose, onSubmitted, suspended = false }) {
   const [dragging, setDragging] = useState(false);
@@ -41,7 +48,7 @@ export default function UploadPanel({ queue, onClose, onSubmitted, suspended = f
         <UploadCloud size={32} aria-hidden="true" /><strong>Course materials, ready to share</strong><span>PDF, PowerPoint (.pptx) or Word (.docx) · Up to 200 MB each</span>
         <label className="admin-file-picker">Choose files<input aria-label="Choose course files" type="file" accept=".pdf,.pptx,.docx" multiple onChange={(event) => { queue.add(event.target.files); event.target.value = ''; }} /></label><small>or drag and drop here</small>
       </div>
-      {queue.items.length > 0 && <div className="admin-upload-queue"><div className="admin-section-heading"><h4>Submission queue</h4><button className="admin-text-button" onClick={queue.clearFinished}>Clear finished</button></div><p>Review your selection, then choose Upload files. Transfers run one at a time; backend processing continues after submission.</p><ul aria-label="File submission queue">{queue.items.map((item) => <li key={item.id}><div><strong title={item.name}>{item.name}</strong><small>{(item.size / (1024 * 1024)).toFixed(1)} MB</small>{item.error && <p className="field-error" role="alert">{item.error}</p>}</div><span className={`upload-state upload-${item.status}`}>{item.status === 'submitted' && <CheckCircle2 size={15} aria-hidden="true" />}{item.status === 'submitted' ? 'Submitted' : item.status === 'uploading' ? 'Uploading…' : item.status === 'checking' ? 'Checking file…' : item.status === 'duplicate' ? (item.duplicateKind === 'local' ? 'Duplicate selected' : 'Already uploaded') : item.status === 'waiting' ? 'Waiting' : item.status === 'selected' ? 'Ready to upload' : 'Failed'}</span>{item.status === 'failed' && item.file && <button className="admin-text-button" onClick={() => queue.retry(item.id)}>Retry upload</button>}{['checking', 'selected', 'failed', 'duplicate'].includes(item.status) && <button className="admin-text-button" aria-label={`Remove ${item.name}`} onClick={() => queue.remove(item.id)}>Remove</button>}</li>)}</ul><Button type="button" onClick={queue.start} disabled={!queue.selected || queue.running || queue.checking}>Upload files</Button></div>}
+      {queue.items.length > 0 && <div className="admin-upload-queue"><div className="admin-section-heading"><h4>Submission queue</h4><button className="admin-text-button" onClick={queue.clearFinished}>Clear finished</button></div><p>Review your selection, then choose Upload files. Transfers run one at a time; backend processing continues after submission.</p><ul aria-label="File submission queue">{queue.items.map((item) => <li key={item.id}><div><strong title={item.name}>{item.name}</strong><small>{(item.size / (1000 * 1000)).toFixed(1)} MB</small>{item.error && <p className="field-error" role="alert">{item.error}</p>}</div><span className={`upload-state upload-${item.status}`}>{item.status === 'submitted' && <CheckCircle2 size={15} aria-hidden="true" />}{item.status === 'submitted' ? 'Submitted' : item.status === 'uploading' ? 'Uploading…' : item.status === 'checking' ? 'Checking file…' : item.status === 'duplicate' ? (item.duplicateKind === 'local' ? 'Duplicate selected' : 'Already uploaded') : item.status === 'waiting' ? 'Waiting' : item.status === 'selected' ? 'Ready to upload' : 'Failed'}</span>{item.status === 'failed' && item.file && <button className="admin-text-button" onClick={() => queue.retry(item.id)}>Retry upload</button>}{['checking', 'selected', 'failed', 'duplicate'].includes(item.status) && <button className="admin-text-button" aria-label={`Remove ${item.name}`} onClick={() => queue.remove(item.id)}>Remove</button>}</li>)}</ul><Button type="button" onClick={queue.start} disabled={!queue.selected || queue.running || queue.checking}>Upload files</Button></div>}
       <p className="sr-only" role="status">{queue.items.filter((item) => item.status === 'submitted').length} submitted. {queue.pending} selected, waiting or uploading. {queue.items.filter((item) => item.status === 'checking').length} checking. {queue.items.filter((item) => item.status === 'duplicate').length} duplicates. {queue.items.filter((item) => item.status === 'failed').length} failed.</p>
     </section><WebsiteSourceForm onSubmitted={onSubmitted} />
   </Dialog>;
