@@ -14,7 +14,7 @@ if User.objects.exists() or KnowledgeSource.objects.exists() or Conversation.obj
     raise RuntimeError('System bootstrap requires a new empty database; never reset existing records.')
 User.objects.create_user('admin39@example.invalid', os.environ['VERIFY39_SYSTEM_PASSWORD'], is_staff=True)
 User.objects.create_user('student39@example.invalid', os.environ['VERIFY39_SYSTEM_PASSWORD'])
-destination = Path('/reports/system-fixtures')
+destination = Path(os.environ['VERIFY39_RESULTS']) / 'system-fixtures'
 destination.mkdir(exist_ok=True)
 (destination / 'recursion39.pdf').write_bytes(pdf_bytes([
     'In Scala, recursion occurs when a function calls itself. A base case stops recursion. '

@@ -1,0 +1,253 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/workspace/frontend/node_modules/playwright/cli.js",
+      "test",
+      "--config",
+      "/workspace/test/playwright.config.mjs",
+      "--grep",
+      "(S01|S02|S03) "
+    ],
+    "configFile": "/workspace/test/playwright.config.mjs",
+    "rootDir": "/workspace/test/thesis_verification/system_test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/test/thesis_verification/system_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/test/thesis_verification/system_test",
+        "snapshotDir": "/workspace/test/thesis_verification/system_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:51597",
+          "serviceWorkers": "block",
+          "trace": "off",
+          "launchOptions": {}
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/system.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/system.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/system-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "S_workflows.spec.js",
+      "file": "S_workflows.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S03 — live administrator upload, independent worker and newly cited evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15418,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:05:27.617Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/browser-artifacts/S_workflows-S03-—-live-adm-7812e-er-and-newly-cited-evidence/attachments/Actual-browser-screenshot-c4da08a8616f6b4f40b778f6dc825da35a8974fe.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-ca4da410925abfb3200e",
+          "file": "S_workflows.spec.js",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "S01 — live Tier 1 answer, expanded citations and reopened registered history",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5138,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:05:43.304Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/browser-artifacts/S_workflows-S01-—-live-Tie-bd57a-reopened-registered-history/attachments/Actual-browser-screenshot-1885d4662a52f1a43393000927b3e71989cf0ebb.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-92b31ef5f917df0c77f5",
+          "file": "S_workflows.spec.js",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "S02 — live unsupported question routes to labelled external answer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9244,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:05:48.472Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110454z-abee72/results/browser-artifacts/S_workflows-S02-—-live-uns-9e4ec-to-labelled-external-answer/attachments/Actual-browser-screenshot-340fbec6f63bee459ded75f1900613360c1e5940.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "29918fec7c425cd117f8-2513028db6499dffbc6c",
+          "file": "S_workflows.spec.js",
+          "line": 92,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-30T11:05:26.610Z",
+    "duration": 31174.568,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

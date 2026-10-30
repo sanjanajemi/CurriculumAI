@@ -1,0 +1,11 @@
+# Include only with an explicitly approved new paid run. Never build credentials in.
+services:
+  verifier:
+    command: [--scope, thesis, --approve-live]
+    environment:
+      VERIFY39_DOCKER_LIVE: approved
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Explicit live-provider configuration required}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:?Explicit live model required}
+    networks: [test_only, provider]
+networks:
+  provider: {}

@@ -1,0 +1,33 @@
+FROM node:24-bookworm-slim AS node_runtime
+FROM python:3.13-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace:/workspace/backend \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
+    PYTHON_DOTENV_DISABLED=1
+COPY --from=node_runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node_runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+WORKDIR /workspace/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund \
+    && node node_modules/playwright/cli.js install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+COPY backend/requirements.txt /workspace/backend/requirements.txt
+RUN python -m pip install --no-cache-dir -r /workspace/backend/requirements.txt
+
+WORKDIR /workspace
+COPY backend/ ./backend/
+COPY frontend/ ./frontend/
+COPY test/ ./test/
+RUN groupadd --gid 10001 app \
+    && ln -s /workspace/backend /app \
+    && useradd --uid 10001 --gid app --no-create-home --home-dir /tmp app \
+    && mkdir -p /workspace/backend/media /workspace/test/reports \
+    && chown app:app /workspace/backend/media /workspace/test/reports \
+    && python -m test.helpers.docker_provenance
+USER 10001:10001
+ENTRYPOINT ["python", "-m", "test.helpers.docker_runner"]
+CMD ["--scope", "thesis"]

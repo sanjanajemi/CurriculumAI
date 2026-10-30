@@ -1,5 +1,0 @@
-NAME                                     IMAGE                                                        COMMAND                  SERVICE    CREATED          STATUS                    PORTS
-v39-20261028t075257z-09a3dd-api-1        curriculumai-verify39:v39-20261028t075257z-09a3dd            "python manage.py ru…"   api        34 seconds ago   Up 33 seconds             
-v39-20261028t075257z-09a3dd-db-1         pgvector/pgvector:0.8.6-pg17                                 "docker-entrypoint.s…"   db         57 seconds ago   Up 56 seconds (healthy)   5432/tcp
-v39-20261028t075257z-09a3dd-frontend-1   curriculumai-verify39-frontend:v39-20261028t075257z-09a3dd   "docker-entrypoint.s…"   frontend   34 seconds ago   Up 34 seconds             127.0.0.1:59464->5173/tcp
-v39-20261028t075257z-09a3dd-worker-1     curriculumai-verify39:v39-20261028t075257z-09a3dd            "python manage.py pr…"   worker     34 seconds ago   Up 34 seconds             

@@ -1,0 +1,464 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/workspace/frontend/node_modules/playwright/cli.js",
+      "test",
+      "--config",
+      "/workspace/test/playwright.config.mjs",
+      "--grep",
+      "(B01|B02|B03|B04|B05|B06|B07|B08) "
+    ],
+    "configFile": "/workspace/test/playwright.config.mjs",
+    "rootDir": "/workspace/test/thesis_verification/browser_test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/test/thesis_verification/browser_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/test/thesis_verification/browser_test",
+        "snapshotDir": "/workspace/test/thesis_verification/browser_test",
+        "testIgnore": [
+          "**/live.spec.js"
+        ],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:54413",
+          "serviceWorkers": "block",
+          "trace": "off",
+          "launchOptions": {
+            "args": [
+              "--proxy-server=http://127.0.0.1:9",
+              "--proxy-bypass-list=127.0.0.1"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"/workspace/frontend/node_modules/vite/bin/vite.js\" --config \"/workspace/test/helpers/vite.config.mjs\" --configLoader runner",
+      "cwd": "/workspace//frontend",
+      "url": "http://127.0.0.1:54413",
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "B_cases.spec.js",
+      "file": "B_cases.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "B01 — student registration, verification, logout and login interface",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3384,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:26.231Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B01-—-student-regi-5fe74--logout-and-login-interface/attachments/Actual-browser-screenshot-d09bec6cd1b1febd237d2408087011068d19ca08.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-60f204e715be48d8086e",
+          "file": "B_cases.spec.js",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "B02 — guest submission, pending state, answer and tier identification",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1019,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:30.849Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B02-—-guest-submis-7906e-wer-and-tier-identification/attachments/Actual-browser-screenshot-eab287613ba23873a37e114f924e268767277ba2.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-ea8899fd14ea38715d1b",
+          "file": "B_cases.spec.js",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "B03 — conversation navigation, reopen, rename and confirmed deletion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:31.889Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B03-—-conversation-6cda4-name-and-confirmed-deletion/attachments/Actual-browser-screenshot-c5640b76bbc429caf669cdaf82e7da01bf0aa6f3.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-df022065799b18371f0b",
+          "file": "B_cases.spec.js",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "B04 — expanded citations retain historical metadata after source deletion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1366,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:35.181Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B04-—-expanded-cit-c7330-adata-after-source-deletion/attachments/Actual-browser-screenshot-b6877ab938f7692e146bdc7edc27a029a96adaef.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-7d0db029bb56e517ad7a",
+          "file": "B_cases.spec.js",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "B05 — all six external fallback explanations appear without course citations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2762,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:36.590Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B05-—-all-six-exte-4bdfb-ar-without-course-citations/attachments/Actual-browser-screenshot-9cd6d241d196bae66433dcae5c7fedb5add82ab5.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-a928e73f2af57e60873d",
+          "file": "B_cases.spec.js",
+          "line": 116,
+          "column": 1
+        },
+        {
+          "title": "B06 — source lifecycle, ingestion stages and aggregate usage displays",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2307,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:39.379Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B06-—-source-lifec-139ea-nd-aggregate-usage-displays/attachments/Actual-browser-screenshot-250357973c730f9edf6ffca7bc12ae312cb8199d.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-2c80fe24203749394125",
+          "file": "B_cases.spec.js",
+          "line": 131,
+          "column": 1
+        },
+        {
+          "title": "B07 — independent tier model controls, confirmation and saved API contract",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3830,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:41.714Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B07-—-independent--d7745-tion-and-saved-API-contract/attachments/Actual-browser-screenshot-b36041f148608c1aecc5b0ee17023543339978e1.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-427b6ef7b05c2635de73",
+          "file": "B_cases.spec.js",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "B08 — registration opens chat without requesting an unavailable old deferred bundle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2344,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-30T11:04:45.574Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Actual browser screenshot",
+                      "contentType": "image/png",
+                      "path": "/workspace/test/reports/docker-thesis-20261030t110412z-3b693d/results/browser-artifacts/B_cases-B08-—-registration-1e6a9-ailable-old-deferred-bundle/attachments/Actual-browser-screenshot-d5c8b163a373995b20df168f68caa99e1a00f3d1.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cac0fe6dac597db28852-dfb99bfd754ae2569e0f",
+          "file": "B_cases.spec.js",
+          "line": 168,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-30T11:04:23.277Z",
+    "duration": 24760.796,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

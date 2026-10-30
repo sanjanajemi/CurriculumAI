@@ -365,6 +365,17 @@ These commands provide system and migration consistency checks without creating 
 
 ## Testing
 
+For a Docker-only test environment, see
+[Thesis verification with Docker](test/thesis_verification/DOCKER_START_HERE.md).
+The host needs Docker Desktop/Compose, with no Python, Node.js or browser installation:
+
+```powershell
+.\test\thesis_verification\run_docker_tests.ps1
+```
+
+The default verifies 36 controlled thesis scenarios; three paid-provider system
+cases require explicit opt-in. Reports distinguish executed passes from blocked cases.
+
 ### Frontend
 
 From `frontend`:

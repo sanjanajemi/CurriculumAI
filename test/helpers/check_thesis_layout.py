@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,10 @@ def main():
     assert len(checks) == 83 and checks == {m['new_check'] for m in moves['methods']}
     for record in moves['methods']:
         current = method(record['new_check'])
-        assert hashlib.sha256(ast.dump(current).encode()).hexdigest() == record['ast_sha256'], record['new_check']
+        # Python 3.13 omits empty fields by default; retain the original 3.12
+        # representation so the same unchanged code has the same strict checksum.
+        dump_options = {'show_empty': True} if sys.version_info >= (3, 13) else {}
+        assert hashlib.sha256(ast.dump(current, **dump_options).encode()).hexdigest() == record['ast_sha256'], record['new_check']
         old_module, old_class, old_name = record['old_check'].rsplit('.', 2)
         old_path = ROOT.joinpath(*old_module.split('.')).with_suffix('.py')
         if old_path.exists():

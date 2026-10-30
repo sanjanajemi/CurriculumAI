@@ -77,7 +77,7 @@ class Run:
         self.records = {case['id']: {'status': 'NOT_EXECUTED', 'actual': 'Outside this invocation.'} for case in self.cases}
         self.before = source_identity()
         self.revision = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
-        self.git_before = subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain=v1'], text=True)
+        self.git_before = self.git_status()
         self.started = datetime.now(timezone.utc).isoformat()
         self.project_started = False
         self.live_executed = False
@@ -98,7 +98,7 @@ class Run:
         except OSError as error:
             output, code = f'{type(error).__name__}: {error}', 127
         # Live credentials, if separately authorised, must never enter logs.
-        for key in ('VERIFY39_OPENAI_API_KEY', 'VERIFY39_SYSTEM_PASSWORD'):
+        for key in ('VERIFY39_OPENAI_API_KEY', 'OPENAI_API_KEY', 'VERIFY39_SYSTEM_PASSWORD'):
             secret = (env or {}).get(key)
             if secret:
                 output = output.replace(secret, '[REDACTED]')
@@ -142,9 +142,7 @@ class Run:
                       'functional_test': 'FunctionalCases', 'edge_case_test': 'EdgeCases'}
             labels = [f"test.helpers.selection.{groups[c['category']]}.test_{c['id']}" for c in selected]
             try:
-                self.step('selected-backend', self.compose + ['run', '--rm', '--no-deps', 'tests',
-                    'python', 'manage.py', 'test', *labels, '--settings=test.helpers.settings',
-                    '--noinput', '--verbosity=2'], env=self.runtime)
+                self.step('selected-backend', self.backend_command(labels), env=self.runtime)
             finally:
                 path = self.results / 'backend-cases.jsonl'
                 if path.exists():
@@ -208,9 +206,7 @@ class Run:
         # Include those 81 methods with the remaining 699, preserving the original 780.
         # The two additional I01/I06 methods remain in selected-thesis verification.
         moved = sorted({check for case in self.cases for check in case['regression_checks']})
-        self.step('existing-backend-regression', self.compose + ['run', '--rm', '--no-deps', 'tests',
-            'python', 'manage.py', 'test', 'test.backend', *moved,
-            '--settings=test.helpers.settings', '--noinput', '--verbosity=2'], env=self.runtime)
+        self.step('existing-backend-regression', self.backend_command(['test.backend', *moved]), env=self.runtime)
         node = shutil.which('node')
         units = sorted((SPEC / 'frontend' / 'unit').glob('*.test.js'))
         self.step('existing-frontend-unit', [node, '--test', *units], cwd=ROOT / 'frontend')
@@ -354,6 +350,16 @@ class Run:
             self.step(name, self.compose + ['run', '--rm', '--no-deps', 'tests',
                 'python', 'manage.py', *arguments, '--settings=test.helpers.settings'], env=self.runtime)
 
+    def backend_command(self, labels):
+        return self.compose + ['run', '--rm', '--no-deps', 'tests', 'python', 'manage.py',
+            'test', *labels, '--settings=test.helpers.settings', '--noinput', '--verbosity=2']
+
+    def git_status(self):
+        return subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain=v1'], text=True)
+
+    def matrix_path(self):
+        return SPEC / 'TEST_CASE_MATRIX.md'
+
     def finish(self):
         if self.live_services_started:
             try:
@@ -372,7 +378,7 @@ class Run:
             self.system_media.cleanup()
         after = source_identity()
         changed = [name for name in set(self.before) | set(after) if self.before.get(name) != after.get(name)]
-        git_after = subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain=v1'], text=True)
+        git_after = self.git_status()
         counts = Counter(r['status'] for r in self.records.values())
         summary = {'run_id': self.id, 'started_utc': self.started,
             'finished_utc': datetime.now(timezone.utc).isoformat(), 'git_revision': self.revision,
@@ -421,7 +427,7 @@ class Run:
             lines.append(f"| {old} | {', '.join(c['id'] for c in self.cases if old in c['legacy']) or 'No direct equivalent selected'} |")
         markdown = '\n'.join(lines) + '\n'
         (self.directory / 'SUMMARY.md').write_text(markdown, encoding='utf-8')
-        (SPEC / 'TEST_CASE_MATRIX.md').write_text(markdown, encoding='utf-8')
+        self.matrix_path().write_text(markdown, encoding='utf-8')
         json_write(SPEC / 'reports' / 'latest.json', {'run_id': self.id, 'summary': str((self.results / 'summary.json').relative_to(ROOT))})
         print(f'Final selected counts: {summary["counts"]}\nEvidence: {self.directory}', flush=True)
         return any(r['status'] == 'FAIL' for r in self.records.values()) or bool(changed)

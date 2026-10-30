@@ -1,0 +1,1 @@
+PASS: 39 thesis scenarios; 83 distinct backend methods physically moved; unchanged assertion ASTs; no external regression-test imports or duplicate old definitions.

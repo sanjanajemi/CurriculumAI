@@ -1,0 +1,52 @@
+# Docker-only verification. Never merge with the application's compose.yaml.
+name: curriculumai-thesis-verification
+services:
+  db:
+    image: pgvector/pgvector:0.8.6-pg17
+    environment:
+      POSTGRES_USER: verify39
+      POSTGRES_PASSWORD: synthetic-disposable-only
+      POSTGRES_DB: verify39_seed
+    tmpfs: [/var/lib/postgresql/data]
+    volumes:
+      - ./fixtures/init-vector.sql:/docker-entrypoint-initdb.d/10-vector.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U verify39 -d verify39_seed']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    networks: [test_only]
+  verifier:
+    image: curriculumai-thesis-verifier:${THESIS_RUN_ID:-local}
+    build:
+      context: ..
+      dockerfile: test/Dockerfile.thesis
+    init: true
+    read_only: true
+    shm_size: 1gb
+    tmpfs: [/tmp:mode=1777, /workspace/backend/media:mode=1777]
+    volumes:
+      - ./reports:/workspace/test/reports
+    environment:
+      VERIFY39_DOCKER_ONLY: '1'
+      VERIFY39_DOCKER_RUN_ID: ${THESIS_RUN_ID:-}
+      VERIFY39_ISOLATED: '1'
+      DB_NAME: verify39_seed
+      DB_HOST: db
+      DB_USER: verify39
+      DB_PASSWORD: synthetic-disposable-only
+      DB_PORT: '5432'
+      OPENAI_API_KEY: ''
+      OPENAI_CHAT_MODEL: gpt-6-luna
+      PYTHON_DOTENV_DISABLED: '1'
+      HOME: /tmp
+      XDG_CACHE_HOME: /tmp/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [test_only]
+networks:
+  test_only:
+    internal: true
