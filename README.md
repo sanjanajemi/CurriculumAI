@@ -244,6 +244,11 @@ Administrator source-usage statistics expose aggregate usage information without
 
 ## Running with Docker
 
+For the examiner deployment using versioned Docker Hub images, follow
+[the release setup instructions](docker/release/README.md). The release package
+contains an image-only Compose configuration and environment setup instructions.
+See its verification record for publication and test status.
+
 ### Prerequisites
 
 Install:

@@ -33,3 +33,6 @@ frontend/
 
 # Image archives/backups are handover artifacts, never backend build inputs.
 handover/
+
+# Evaluation materials remain in Git but are excluded from application builds.
+Evaluation/
